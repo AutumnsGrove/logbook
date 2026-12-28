@@ -36,8 +36,8 @@ func TestHealthcheck(t *testing.T) {
 func TestSnapshotAndDoctor(t *testing.T) {
 	dir := t.TempDir()
 	getenv := env(map[string]string{
-		"TRACKER_DATA_DIR":   filepath.Join(dir, "data"),
-		"TRACKER_UPDATE_DIR": filepath.Join(dir, "signal"),
+		"LOGBOOK_DATA_DIR":   filepath.Join(dir, "data"),
+		"LOGBOOK_UPDATE_DIR": filepath.Join(dir, "signal"),
 	})
 	var out bytes.Buffer
 	if err := run(t.Context(), []string{"snapshot"}, getenv, &out); err != nil {

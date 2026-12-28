@@ -1,4 +1,4 @@
-# Tracker
+# Logbook
 
 To-dos, habits and when you last did things.
 
@@ -7,16 +7,16 @@ features are not built yet: see [PLAN.md](PLAN.md).
 
 ## Run it
     make build
-    ./bin/tracker            # http://127.0.0.1:8906
+    ./bin/logbook            # http://127.0.0.1:8906
 
 ## Settings
 | Variable | Default | What |
 |---|---|---|
-| `TRACKER_ADDR` | `127.0.0.1:8906` | loopback only |
-| `TRACKER_DATA_DIR` | `data` | database and snapshots |
-| `TRACKER_UPDATE_DIR` | `update-signal` | the update handshake |
-| `TRACKER_ALLOWED_HOSTS` | none | names accepted besides loopback |
-| `TRACKER_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
+| `LOGBOOK_ADDR` | `127.0.0.1:8906` | loopback only |
+| `LOGBOOK_DATA_DIR` | `data` | database and snapshots |
+| `LOGBOOK_UPDATE_DIR` | `update-signal` | the update handshake |
+| `LOGBOOK_ALLOWED_HOSTS` | none | names accepted besides loopback |
+| `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
 
 ## Layout
 | Path | What |

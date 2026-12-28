@@ -1,6 +1,6 @@
 {
-  "name": "Tracker",
-  "short_name": "Tracker",
+  "name": "Logbook",
+  "short_name": "Logbook",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

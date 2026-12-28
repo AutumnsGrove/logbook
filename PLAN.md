@@ -1,9 +1,9 @@
 # Plan
 
 ## Intake
-- Name: Tracker
+- Name: Logbook
 - One sentence: To-dos, habits and when you last did things.
-- Homelab doc: homelab/docs/tracker.md
+- Homelab doc: homelab/docs/logbook.md
 - Port: 8906 (reserved 2026-12-28)
 - Backend: Go
 - Frontend: SvelteKit
@@ -42,5 +42,4 @@ as watering the plants. It may take over from the older ProjectReminder project,
 | 6 The product | next |
 
 ## Open
-- A better name, if one turns up.
 - Reminders: whether the phone should be notified, and how.

@@ -1,11 +1,11 @@
 {
-  "_comment": "Add this entry inside \"targets\" in /etc/meridian/targets.json (root-owned). Meridian then shows Start, Stop, Restart and Update for Tracker.",
-  "tracker": {
+  "_comment": "Add this entry inside \"targets\" in /etc/meridian/targets.json (root-owned). Meridian then shows Start, Stop, Restart and Update for Logbook.",
+  "logbook": {
     "kind": "compose",
-    "dir": "/home/autumn/Tracker",
-    "service": "tracker",
+    "dir": "/home/autumn/Logbook",
+    "service": "logbook",
     "actions": ["start", "stop", "restart", "update"],
     "criticality": "low",
-    "update": { "kind": "unit", "unit": "tracker-update.service" }
+    "update": { "kind": "unit", "unit": "logbook-update.service" }
   }
 }

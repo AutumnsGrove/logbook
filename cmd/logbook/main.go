@@ -1,4 +1,4 @@
-// Command tracker serves Tracker. "serve" runs it, "healthcheck" asks a running one whether it is up
+// Command logbook serves Logbook. "serve" runs it, "healthcheck" asks a running one whether it is up
 // (a distroless image has no curl), "snapshot" copies the database before an update and "doctor"
 // checks the install.
 package main
@@ -17,12 +17,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/AutumnsGrove/tracker/internal/config"
-	"github.com/AutumnsGrove/tracker/internal/server"
-	"github.com/AutumnsGrove/tracker/internal/store"
-	"github.com/AutumnsGrove/tracker/internal/update"
-	"github.com/AutumnsGrove/tracker/internal/version"
-	"github.com/AutumnsGrove/tracker/internal/webui"
+	"github.com/AutumnsGrove/logbook/internal/config"
+	"github.com/AutumnsGrove/logbook/internal/server"
+	"github.com/AutumnsGrove/logbook/internal/store"
+	"github.com/AutumnsGrove/logbook/internal/update"
+	"github.com/AutumnsGrove/logbook/internal/version"
+	"github.com/AutumnsGrove/logbook/internal/webui"
 )
 
 func main() {
@@ -30,7 +30,7 @@ func main() {
 	err := run(ctx, os.Args[1:], os.Getenv, os.Stdout)
 	stop()
 	if err != nil {
-		slog.Error("tracker", "err", err)
+		slog.Error("logbook", "err", err)
 		os.Exit(1)
 	}
 }

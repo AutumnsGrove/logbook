@@ -1,6 +1,6 @@
 # Notes for agents
 
-`tracker`: To-dos, habits and when you last did things. The house standard is `homelab/docs/project-start.md`; this file adds what is
+`logbook`: To-dos, habits and when you last did things. The house standard is `homelab/docs/project-start.md`; this file adds what is
 specific here and wins over `AGENTS.md` if they disagree.
 
 ## Start here, in this order

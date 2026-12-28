@@ -10,3 +10,4 @@ Appended, never edited.
 5. 2026-12-28: a habit counts times per week, not a streak, so one missed day resets nothing.
 6. 2026-12-28: a "last done" item may have a usual gap, and is marked in words and amber once it is
    past. Phone notifications are still open.
+7. 2026-12-28: renamed Tracker to Logbook. The old name was a working name.
