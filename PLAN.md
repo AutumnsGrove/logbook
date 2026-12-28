@@ -18,7 +18,7 @@
 - Irreversible actions in the UI: deleting anything confirms first
 - Limits: request timeouts 30 s (set); `mem_limit` 128m / `memswap_limit` 192m (a guess, measure on
   the box). Size limits: with the features
-- Mockups: none yet. They come before the first screen
+- Mockups: `mockups/`, chosen 2026-12-28
 - Meridian: everyday, build stamp, restart/stop/start/update
 - Installable app: yes (manifest, icons, shell worker)
 - Post-boot check: check_docker_health + check_http http://localhost:8906/healthz
@@ -38,8 +38,8 @@ as watering the plants. It may take over from the older ProjectReminder project,
 | 3 Data layer | empty database, snapshot and doctor |
 | 4 Meridian and homelab | snippets and doc written, not installed |
 | 5 Backups | before real data |
-| Mockups | next |
-| 6 The product | |
+| Mockups | done |
+| 6 The product | next |
 
 ## Open
 - A better name, if one turns up.

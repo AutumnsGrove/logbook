@@ -1,0 +1,182 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T03:50:00Z"
+ },
+ "title": "Tracker mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today",
+   "is_interactive": true
+  },
+  "phone-todos.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "To-dos",
+   "is_interactive": true
+  },
+  "phone-habits.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Habits",
+   "is_interactive": true
+  },
+  "phone-lasts.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Last done",
+   "is_interactive": true
+  },
+  "phone-empty.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Empty",
+   "is_interactive": true
+  },
+  "phone-add-todo.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Add a to-do",
+   "is_interactive": true
+  },
+  "phone-add-habit.dc.html": {
+   "x": 470,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Add a habit",
+   "is_interactive": true
+  },
+  "phone-add-last.dc.html": {
+   "x": 940,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Add a last done",
+   "is_interactive": true
+  },
+  "phone-todo.dc.html": {
+   "x": 0,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "A to-do",
+   "is_interactive": true
+  },
+  "phone-habit.dc.html": {
+   "x": 470,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "A habit",
+   "is_interactive": true
+  },
+  "phone-last.dc.html": {
+   "x": 940,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "A last done",
+   "is_interactive": true
+  },
+  "phone-delete.dc.html": {
+   "x": 1410,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Delete confirm",
+   "is_interactive": true
+  },
+  "phone-settings.dc.html": {
+   "x": 1880,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Settings",
+   "is_interactive": true
+  },
+  "desktop.dc.html": {
+   "x": 0,
+   "y": 3612,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer",
+   "is_interactive": true
+  },
+  "desktop-add.dc.html": {
+   "x": 1360,
+   "y": 3612,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, adding",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "phone-todos.dc.html",
+  "phone-habits.dc.html",
+  "phone-lasts.dc.html",
+  "phone-empty.dc.html",
+  "phone-add-todo.dc.html",
+  "phone-add-habit.dc.html",
+  "phone-add-last.dc.html",
+  "phone-todo.dc.html",
+  "phone-habit.dc.html",
+  "phone-last.dc.html",
+  "phone-delete.dc.html",
+  "phone-settings.dc.html",
+  "desktop.dc.html",
+  "desktop-add.dc.html"
+ ],
+ "notes": {
+  "n0": {
+   "x": 0,
+   "y": -240,
+   "text": "The four tabs",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n1": {
+   "x": 0,
+   "y": 964,
+   "text": "Adding",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n2": {
+   "x": 0,
+   "y": 2168,
+   "text": "One thing",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n3": {
+   "x": 0,
+   "y": 3372,
+   "text": "Computer",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}
