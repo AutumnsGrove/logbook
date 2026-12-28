@@ -1,4 +1,4 @@
 {
-  "_comment": "Add the path unit to /etc/meridian/observe.json so Meridian reports whether Tracker's update watcher is installed. Match the exact shape of the entries already in that file.",
-  "units": ["tracker-update.path"]
+  "_comment": "Add the path unit to /etc/meridian/observe.json so Meridian reports whether Logbook's update watcher is installed. Match the exact shape of the entries already in that file.",
+  "units": ["logbook-update.path"]
 }

@@ -22,21 +22,21 @@ ARG TARGETARCH=arm64
 ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
       -trimpath -buildvcs=false \
-      -ldflags "-s -w -X github.com/AutumnsGrove/tracker/internal/version.Version=${VERSION}" \
-      -o /out/tracker ./cmd/tracker
+      -ldflags "-s -w -X github.com/AutumnsGrove/logbook/internal/version.Version=${VERSION}" \
+      -o /out/logbook ./cmd/logbook
 
 FROM gcr.io/distroless/static-debian12:nonroot
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="Tracker" \
+LABEL org.opencontainers.image.title="Logbook" \
       org.opencontainers.image.description="To-dos, habits and when you last did things." \
       org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.source="https://github.com/AutumnsGrove/tracker"
-COPY --from=build /out/tracker /tracker
+      org.opencontainers.image.source="https://github.com/AutumnsGrove/logbook"
+COPY --from=build /out/logbook /logbook
 COPY --from=build --chown=nonroot:nonroot /out/data /data
-ENV TRACKER_DATA_DIR=/data TRACKER_UPDATE_DIR=/update-signal
+ENV LOGBOOK_DATA_DIR=/data LOGBOOK_UPDATE_DIR=/update-signal
 # Loopback only; `tailscale serve` on the host is the way in.
 EXPOSE 8906
 USER nonroot:nonroot
-HEALTHCHECK --interval=10s --timeout=5s --start-period=5s CMD ["/tracker", "healthcheck"]
-ENTRYPOINT ["/tracker"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s CMD ["/logbook", "healthcheck"]
+ENTRYPOINT ["/logbook"]
 CMD ["serve"]

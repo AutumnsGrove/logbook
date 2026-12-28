@@ -1,5 +1,5 @@
 [Unit]
-Description=Tracker update watcher (one-shot)
+Description=Logbook update watcher (one-shot)
 After=network-online.target
 Wants=network-online.target
 # The path unit can fire faster than a one-shot finishes. systemd's default

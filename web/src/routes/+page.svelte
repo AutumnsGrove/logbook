@@ -28,7 +28,7 @@
 </script>
 
 <main>
-  <h1>Tracker</h1>
+  <h1>Logbook</h1>
   <p>To-dos, habits and when you last did things.</p>
   <p>Nothing to do here yet.</p>
 

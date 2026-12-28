@@ -60,4 +60,4 @@ formatters:
     - gofumpt
   settings:
     gofumpt:
-      module-path: github.com/AutumnsGrove/tracker
+      module-path: github.com/AutumnsGrove/logbook

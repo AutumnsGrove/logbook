@@ -1,4 +1,4 @@
-// Package server is the HTTP face of Tracker: the health check, the guards and the embedded app.
+// Package server is the HTTP face of Logbook: the health check, the guards and the embedded app.
 //
 // There are no accounts. The tailnet is the access boundary, so the guards here only stop a browser
 // being used against it: an unknown Host (DNS rebinding) and a foreign Origin (cross-site writes).
@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/AutumnsGrove/tracker/internal/update"
+	"github.com/AutumnsGrove/logbook/internal/update"
 )
 
 // Config is everything the handler needs.

@@ -1,14 +1,14 @@
 # `docker compose up -d` from this folder. Host networking, so the container's 127.0.0.1 is the box's:
 # the loopback rule stays true and `tailscale serve` is the only way in. No ports, no build.
-name: tracker
+name: logbook
 
 services:
-  tracker:
+  logbook:
     # Pinned by digest in .env by the update watcher.
-    image: ${TRACKER_IMAGE:?TRACKER_IMAGE is not set; see docs/INSTALL.md}
-    container_name: tracker
+    image: ${LOGBOOK_IMAGE:?LOGBOOK_IMAGE is not set; see docs/INSTALL.md}
+    container_name: logbook
     network_mode: host
-    user: "${TRACKER_UID:-1000}:${TRACKER_GID:-1000}"
+    user: "${LOGBOOK_UID:-1000}:${LOGBOOK_GID:-1000}"
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -16,9 +16,9 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m,mode=1777
     environment:
-      TRACKER_ADDR: 127.0.0.1:8906
-      TRACKER_ALLOWED_HOSTS: ${TRACKER_ALLOWED_HOSTS:-}
-      TRACKER_FRAME_ORIGINS: ${TRACKER_FRAME_ORIGINS:-}
+      LOGBOOK_ADDR: 127.0.0.1:8906
+      LOGBOOK_ALLOWED_HOSTS: ${LOGBOOK_ALLOWED_HOSTS:-}
+      LOGBOOK_FRAME_ORIGINS: ${LOGBOOK_FRAME_ORIGINS:-}
     volumes:
       - ./data:/data
       - ./update-signal:/update-signal

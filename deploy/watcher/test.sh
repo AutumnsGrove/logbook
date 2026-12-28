@@ -14,7 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_SRC="$HERE/update.sh"
 D1="sha256:$(printf 'a%.0s' $(seq 1 64))"
 D2="sha256:$(printf 'b%.0s' $(seq 1 64))"
-REPO="ghcr.io/autumnsgrove/tracker"
+REPO="ghcr.io/autumnsgrove/logbook"
 
 PASS=0; FAIL=0; SKIP=0
 REAL_PATH="$PATH"
@@ -45,7 +45,7 @@ setup() {
 	export SB INST
 	export FAKE_DIGEST="$D2" FAKE_CURRENT="$D1" FAKE_RUNNING=yes FAKE_HEALTH=healthy
 	export FAKE_LATEST_FAIL=0 FAKE_PULL_FAIL=0 FAKE_UP_FAIL=0 FAKE_SNAPSHOT_FAIL=0 FAKE_BUSY_COUNT=0
-	export FAKE_ROLLBACK_UP_FAIL=0 FAKE_HEALTH_AFTER_UP="" TRACKER_HEALTH_SLEEP=0
+	export FAKE_ROLLBACK_UP_FAIL=0 FAKE_HEALTH_AFTER_UP="" LOGBOOK_HEALTH_SLEEP=0
 
 	cat >"$SB/bin/timeout" <<'T'
 #!/usr/bin/env bash
@@ -79,28 +79,28 @@ T
 	cat >"$SB/bin/docker" <<'T'
 #!/usr/bin/env bash
 echo "docker $*" >>"$SB/calls.log"
-pin() { grep '^TRACKER_IMAGE=' "$INST/.env" 2>/dev/null | head -1 | cut -d= -f2-; }
+pin() { grep '^LOGBOOK_IMAGE=' "$INST/.env" 2>/dev/null | head -1 | cut -d= -f2-; }
 case "$*" in
-"compose ps -q tracker") if [ "$FAKE_RUNNING" = "yes" ] || [ -f "$SB/state/started" ]; then echo cid123; fi ;;
+"compose ps -q logbook") if [ "$FAKE_RUNNING" = "yes" ] || [ -f "$SB/state/started" ]; then echo cid123; fi ;;
 "inspect --format {{.State.Running}} cid123") if [ "$FAKE_RUNNING" = "yes" ] || [ -f "$SB/state/started" ]; then echo true; else echo false; fi ;;
 "inspect --format {{.Image}} cid123") echo imgid ;;
-"inspect --format {{index .RepoDigests 0}} imgid") echo "ghcr.io/autumnsgrove/tracker@$FAKE_CURRENT" ;;
+"inspect --format {{index .RepoDigests 0}} imgid") echo "ghcr.io/autumnsgrove/logbook@$FAKE_CURRENT" ;;
 "inspect --format {{.State.Health.Status}} cid123")
 	if [ -f "$SB/state/upcount" ] && [ -n "$FAKE_HEALTH_AFTER_UP" ] && [ "$(cat "$SB/state/upcount")" -eq 1 ]; then echo "$FAKE_HEALTH_AFTER_UP"; else echo "$FAKE_HEALTH"; fi ;;
-"compose pull tracker")
+"compose pull logbook")
 	echo "pulling $(pin)" ; [ "$FAKE_PULL_FAIL" = "1" ] && { printf '%s\n' "${FAKE_PULL_MESSAGE:-pull access denied}"; exit 1; }; exit 0 ;;
-"compose up -d --force-recreate --no-deps tracker")
+"compose up -d --force-recreate --no-deps logbook")
 	n=$(( $(cat "$SB/state/upcount" 2>/dev/null || echo 0) + 1 )); echo $n >"$SB/state/upcount"
 	echo "up with image: $(pin)" >>"$SB/calls.log"
 	if [ "$n" -eq 1 ] && [ "$FAKE_UP_FAIL" = "1" ]; then echo "port is already allocated"; exit 1; fi
 	if [ "$n" -ge 2 ] && [ "$FAKE_ROLLBACK_UP_FAIL" = "1" ]; then echo "cannot start"; exit 1; fi
 	touch "$SB/state/started"   # like real Docker: after a successful up, a container exists
 	exit 0 ;;
-"compose exec -T tracker /tracker snapshot")
+"compose exec -T logbook /logbook snapshot")
 	[ "$FAKE_SNAPSHOT_FAIL" = "1" ] && { echo "database is locked"; exit 1; }
 	mkdir -p "$INST/data/backups"; echo SNAP >"$INST/data/backups/pre-update.db"; exit 0 ;;
-"compose stop tracker") exit 0 ;;
-"compose logs --no-color --tail=30 tracker") echo "panic: could not open database" ;;
+"compose stop logbook") exit 0 ;;
+"compose logs --no-color --tail=30 logbook") echo "panic: could not open database" ;;
 esac
 exit 0
 T
@@ -116,7 +116,7 @@ run_watcher() { # [args]
 }
 
 result_status() { sed -n 's/.*"status":"\([^"]*\)".*/\1/p' "$INST/update-signal/result" 2>/dev/null; }
-env_pin() { grep '^TRACKER_IMAGE=' "$INST/.env" 2>/dev/null | head -1 | cut -d= -f2-; }
+env_pin() { grep '^LOGBOOK_IMAGE=' "$INST/.env" 2>/dev/null | head -1 | cut -d= -f2-; }
 up_count() { grep -c '^docker compose up' "$SB/calls.log"; }
 
 # ---------------------------------------------------------------------------
@@ -126,7 +126,7 @@ run_watcher
 check "exits 0" test "$RC" -eq 0
 check "result is ok" test "$(result_status)" = "ok"
 check "pins the new digest" test "$(env_pin)" = "$REPO@$D2"
-check "pulled and recreated" contains "$SB/calls.log" "docker compose pull tracker"
+check "pulled and recreated" contains "$SB/calls.log" "docker compose pull logbook"
 check "available.json says up to date afterwards" contains "$INST/update-signal/available.json" '"update_available":false'
 check "heartbeat written" test -s "$INST/update-signal/heartbeat"
 teardown
@@ -152,7 +152,7 @@ teardown
 echo "check only"
 setup
 printf 'check\n' >"$INST/update-signal/check"
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
 run_watcher
 check "writes available.json" contains "$INST/update-signal/available.json" '"update_available":true'
 check "records the full latest digest" contains "$INST/update-signal/available.json" "$D2"
@@ -163,7 +163,7 @@ teardown
 
 echo "already on the newest version"
 setup
-echo "TRACKER_IMAGE=$REPO@$D2" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D2" >"$INST/.env"
 run_watcher
 check "result is skipped" test "$(result_status)" = "skipped"
 check "no pull" not_contains "$SB/calls.log" "compose pull"
@@ -189,7 +189,7 @@ teardown
 
 echo "pull fails"
 setup
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
 FAKE_PULL_FAIL=1; export FAKE_PULL_FAIL
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
@@ -222,7 +222,7 @@ teardown
 
 echo "recreate fails, rollback works"
 setup
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
 FAKE_UP_FAIL=1; export FAKE_UP_FAIL
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
@@ -235,7 +235,7 @@ teardown
 
 echo "recreate fails and rollback fails too"
 setup
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
 FAKE_UP_FAIL=1; FAKE_ROLLBACK_UP_FAIL=1; export FAKE_UP_FAIL FAKE_ROLLBACK_UP_FAIL
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
@@ -244,22 +244,22 @@ teardown
 
 echo "new version starts but is unhealthy"
 setup
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
-echo "NEW-DATABASE" >"$INST/data/tracker.db"
-echo "x" >"$INST/data/tracker.db-wal"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "NEW-DATABASE" >"$INST/data/logbook.db"
+echo "x" >"$INST/data/logbook.db-wal"
 FAKE_HEALTH_AFTER_UP=unhealthy; export FAKE_HEALTH_AFTER_UP
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
 check "says it never became healthy" contains "$INST/update-signal/result" "never reported healthy"
 check "previous pin restored" test "$(env_pin)" = "$REPO@$D1"
-check "database snapshot restored" test "$(cat "$INST/data/tracker.db")" = "SNAP"
-check "stale write-ahead file removed" test ! -e "$INST/data/tracker.db-wal"
+check "database snapshot restored" test "$(cat "$INST/data/logbook.db")" = "SNAP"
+check "stale write-ahead file removed" test ! -e "$INST/data/logbook.db-wal"
 check "rolled back" test "$(up_count)" -eq 2
 teardown
 
-echo "snapshot fails while Tracker is running"
+echo "snapshot fails while Logbook is running"
 setup
-echo "TRACKER_IMAGE=$REPO@$D1" >"$INST/.env"
+echo "LOGBOOK_IMAGE=$REPO@$D1" >"$INST/.env"
 FAKE_SNAPSHOT_FAIL=1; export FAKE_SNAPSHOT_FAIL
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
@@ -268,7 +268,7 @@ check "no pull" not_contains "$SB/calls.log" "compose pull"
 check "pin untouched" test "$(env_pin)" = "$REPO@$D1"
 teardown
 
-echo "Tracker is not running (an update may be the fix)"
+echo "Logbook is not running (an update may be the fix)"
 setup
 FAKE_RUNNING=no; FAKE_CURRENT=unknown; export FAKE_RUNNING FAKE_CURRENT
 run_watcher
@@ -286,7 +286,7 @@ teardown
 
 echo "following another tag (the rollback-test channel)"
 setup
-echo "TRACKER_UPDATE_TAG=broken-test" >"$INST/.env"
+echo "LOGBOOK_UPDATE_TAG=broken-test" >"$INST/.env"
 run_watcher
 check "asks GHCR for that tag" contains "$SB/calls.log" "/manifests/broken-test"
 check "never asked for latest" not_contains "$SB/calls.log" "/manifests/latest"
@@ -295,7 +295,7 @@ teardown
 
 echo "a malformed tag in .env is refused"
 setup
-echo "TRACKER_UPDATE_TAG=../../evil tag" >"$INST/.env"
+echo "LOGBOOK_UPDATE_TAG=../../evil tag" >"$INST/.env"
 run_watcher
 check "result is failed" test "$(result_status)" = "failed"
 check "says the tag is invalid" contains "$INST/update-signal/result" "not a valid tag"

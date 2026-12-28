@@ -1,5 +1,5 @@
 [Unit]
-Description=Tracker update watcher heartbeat (one-shot)
+Description=Logbook update watcher heartbeat (one-shot)
 After=network-online.target
 StartLimitIntervalSec=0
 

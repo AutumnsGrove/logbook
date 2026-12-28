@@ -1,6 +1,6 @@
 # Add under `services:` in ~/Meridian/config.yaml. The probe uses localhost, the link the tailnet name.
-  - id: tracker
-    name: Tracker
+  - id: logbook
+    name: Logbook
     section: everyday
     icon: list-checks
     description: to-dos and habits
@@ -14,5 +14,5 @@
       vitals:
         - {kind: json_field, label: build, url: "http://localhost:8906/healthz", path: version}
     control:
-      target: tracker
+      target: logbook
       actions: [restart, stop, start, update]

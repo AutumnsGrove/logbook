@@ -1,4 +1,4 @@
-module github.com/AutumnsGrove/tracker
+module github.com/AutumnsGrove/logbook
 
 go 1.27.5
 
