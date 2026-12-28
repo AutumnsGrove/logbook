@@ -16,7 +16,7 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | `LOGBOOK_DATA_DIR` | `data` | database and snapshots |
 | `LOGBOOK_UPDATE_DIR` | `update-signal` | the update handshake |
 | `LOGBOOK_ALLOWED_HOSTS` | none | names accepted besides loopback |
-| `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
+| `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as Atrium |
 
 ## Layout
 | Path | What |
