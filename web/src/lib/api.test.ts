@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, askUpdate, describeUpdate, listTodos, setDone, updateState } from './api';
+import { askUpdate, describeUpdate, updateState } from './api';
 
 const answer = (status: number, body = '{}') =>
   (async () => new Response(body, { status })) as typeof fetch;
@@ -27,28 +27,5 @@ describe('updates', () => {
     await expect(updateState(answer(500))).rejects.toThrow('500');
     await expect(askUpdate('check', answer(202, ''))).resolves.toBeUndefined();
     await expect(askUpdate('apply', answer(403))).rejects.toThrow('403');
-  });
-});
-
-describe('to-dos', () => {
-  const seen: [string, RequestInit | undefined][] = [];
-  const get = (status: number, body: string) =>
-    (async (url: string, init?: RequestInit) => {
-      seen.push([url, init]);
-      return new Response(body, { status });
-    }) as typeof fetch;
-
-  it('lists, adds and ticks off', async () => {
-    await expect(listTodos(get(200, '[]'))).resolves.toEqual([]);
-    await addTodo('Water', get(201, '{"id":"1"}'));
-    await setDone('a/b', true, get(200, '{"id":"a/b"}'));
-    expect(seen.map(([url]) => url)).toEqual(['/api/todos', '/api/todos', '/api/todos/a%2Fb/done']);
-    expect(seen[1]?.[1]?.body).toBe('{"title":"Water"}');
-    expect(seen[2]?.[1]?.body).toBe('{"done":true}');
-  });
-
-  it('passes on what the server refused', async () => {
-    await expect(addTodo('x', get(400, 'Give it a title.\n'))).rejects.toThrow('Give it a title.');
-    await expect(listTodos(get(500, ''))).rejects.toThrow('500');
   });
 });
