@@ -42,9 +42,10 @@ own, and what needs a tap, is for the design session.
 |---|---|
 | 0 to 2 Skeleton, a way in, update handshake, image publishing | written, not yet run on the board |
 | Working together: two people, Windows, dev stack | done |
-| Web Push in `@autumnsgrove/shell` | in review |
+| Web Push in `@autumnsgrove/shell` | merged, not yet tried on a phone |
 
 ## First working version (2026-12-30)
+Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.
 In this order. Each is its own pull request, and each ends with something a person can try. Plain
 screens: the design session comes later. **Test data only** until backups exist and the name is final.
 
