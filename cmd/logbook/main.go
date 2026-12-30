@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -147,7 +148,8 @@ func doctor(ctx context.Context, cfg config.Config, now time.Time, out io.Writer
 	if err == nil {
 		_ = db.Close()
 		info, statErr := os.Stat(cfg.DatabasePath())
-		if statErr == nil && info.Mode().Perm()&0o077 != 0 {
+		// Windows has no Unix mode bits to check: it reports every file as readable.
+		if statErr == nil && runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
 			statErr = fmt.Errorf("mode is %o, run chmod 600", info.Mode().Perm())
 		}
 		report("database is private", statErr)
