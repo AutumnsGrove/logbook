@@ -392,12 +392,12 @@ func dev(ctx context.Context, args []string) error {
 
 	select {
 	case <-ctx.Done():
-		<-exited
-		<-exited
+		<-exited //nolint:errcheck // stopping on purpose, so the exit error is expected
+		<-exited //nolint:errcheck // stopping on purpose, so the exit error is expected
 		return nil
 	case err := <-exited:
 		cancel()
-		<-exited
+		<-exited //nolint:errcheck // stopping on purpose, so the exit error is expected
 		return fmt.Errorf("a dev server stopped: %w", err)
 	}
 }
