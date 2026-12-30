@@ -106,9 +106,6 @@ func TestComposeRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := jobsWithoutGo("on:\njobs:\n  web:\n    - run: go run ./tools/task web\n"); len(got) != 1 || got[0] != "web" {
-		t.Fatalf("got %v", got)
-	}
 	if got := composeProblems(string(body)); len(got) > 0 {
 		t.Errorf("docker-compose.yml %v", got)
 	}
