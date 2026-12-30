@@ -19,3 +19,6 @@ node_modules/
 !/internal/webui/dist/.gitkeep
 
 .DS_Store
+
+# Local dev stack
+/data-dev/
