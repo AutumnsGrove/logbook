@@ -6,11 +6,18 @@ import { defineConfig } from 'vitest/config';
 
 const webRoot = fileURLToPath(new URL('.', import.meta.url));
 
-export default defineConfig(async () => ({
+// `go run ./tools/task dev` runs the Go server here. The Host header is left alone, so the server's
+// Host and Origin guards see the same address the browser does.
+const api = { target: 'http://127.0.0.1:18906', changeOrigin: false };
+
+export default defineConfig(async ({ command }) => ({
+  server: { proxy: { '/api': api, '/healthz': api } },
   plugins: [
     await sveltekit({
       adapter: adapter({ fallback: 'index.html' }),
       version: { name: buildRevision(webRoot) },
+      // A cached shell would show the dev stack's reviewer yesterday's screen.
+      serviceWorker: { register: command !== 'serve' },
       csp: {
         mode: 'hash',
         directives: {
