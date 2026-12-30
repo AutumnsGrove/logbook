@@ -40,16 +40,22 @@ own, and what needs a tap, is for the design session.
 ## Slices
 | Slice | State |
 |---|---|
-| 0 Skeleton and rules | done |
-| 1 A way in | written, not yet run on the box |
-| 2 Update handshake and image publishing | written, not yet run on the box |
-| 3 Data layer | empty database, snapshot and doctor |
-| 4 Meridian and homelab | snippets and doc written, not installed |
-| 5 Backups | before real data |
-| Working together: two people, Windows, dev stack | this change |
-| Design session with both people, new mockups | next |
-| Windows release, install and in-app updater | next, before the design work adds features |
-| 6 The product | after the design |
+| 0 to 2 Skeleton, a way in, update handshake, image publishing | written, not yet run on the board |
+| Working together: two people, Windows, dev stack | done |
+| Web Push in `@autumnsgrove/shell` | in review |
+
+## First working version (2026-12-30)
+In this order. Each is its own pull request, and each ends with something a person can try. Plain
+screens: the design session comes later. **Test data only** until backups exist and the name is final.
+
+| Step | Done when |
+|---|---|
+| A. To-dos | add one, see the list, tick it off, on a phone |
+| B. Install on the board | on Autumn's iPhone, and a later change arrives through the Update button |
+| C. Windows release, install and updater | the same on Arturo's machine and Android phone |
+| D. Notification test | a button sends a notification to each phone |
+
+After that: the design session, then backups, then the rest of the product.
 
 ## Open
 See `docs/OPEN-QUESTIONS.md`.

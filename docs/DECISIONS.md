@@ -32,3 +32,8 @@ Appended, never edited.
 18. 2026-12-30 (Autumn): on Windows the app runs as a native `.exe`, not in Docker Desktop, which
     needs a signed-in user. This replaces the running part of decision 12. The board stays on Docker.
     Both builds are published by GitHub Actions, and both update from inside the app.
+19. 2026-12-30 (Autumn): notifications use Web Push for both people, through `@autumnsgrove/shell`.
+    No Telegram or other second channel for now. Location reminders are left for later: a web app
+    cannot watch location in the background.
+20. 2026-12-30 (Autumn): a working version first, today, with basic to-dos, install on both devices
+    and updates from inside the app. Iterate from there.
