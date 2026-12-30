@@ -7,3 +7,5 @@ failure puts back both the old image and the snapshot.
 
 By hand: `sudo systemctl start logbook-update.service`, then `cat update-signal/result` and
 `journalctl -u logbook-update.service`.
+
+This is the Linux updater. The Windows one is planned (`PLATFORMS.md`).
