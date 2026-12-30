@@ -10,7 +10,7 @@ files say what applies, and win where they differ from it.
 | Person | Runs it on | Phone | Harness |
 |---|---|---|---|
 | Autumn (she/her) | a Linux board, Docker | iPhone | Pi, sometimes Claude Code |
-| Arturo (he/him) | Windows 11, Docker Desktop | Android | Claude Code |
+| Arturo (he/him) | Windows 11, native `.exe` | Android | Claude Code |
 
 Find out who is driving with `git config user.name` before you record a decision. Whoever it is may
 not know git, the syntax or the internals: do that part for them and explain in plain words.

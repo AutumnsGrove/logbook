@@ -25,6 +25,7 @@ Uninstall: `docker compose down`, `sudo systemctl disable --now logbook-update.p
 remove the unit files.
 
 ## Windows 11
-**Not supported yet.** Do not adapt the Linux steps: `PLATFORMS.md` says why they would not be safe.
+**Not supported yet.** It will be a native program, not Docker: `PLATFORMS.md` has the plan. Do not
+adapt the Linux steps.
 The app has no features yet, so there is nothing to lose by waiting. To see it on Windows today, use
 the dev stack in `GETTING-STARTED.md`.
