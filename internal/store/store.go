@@ -9,16 +9,33 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"uuid"
 
 	_ "modernc.org/sqlite" // pure Go SQLite, so CGO stays off
 )
 
-// Store owns the database.
-type Store struct{ db *sql.DB }
+// Store owns the database: one writer, and a pool of readers so a slow read never queues the rest
+// (house sheet 2.4, trap 22).
+type Store struct {
+	db     *sql.DB
+	read   *sql.DB
+	origin string // this install's id, stamped on what it creates
+}
 
 // migrations are positional and append only. Never edit one that has shipped.
 var migrations = []string{
 	`CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT`,
+	// Ids are unique across installs, times are UTC and a delete leaves a row, so that sharing between
+	// two installs stays possible (docs/COLLABORATION.md).
+	`CREATE TABLE todos (
+		id         TEXT PRIMARY KEY,
+		title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL,
+		done_at    TEXT,
+		deleted_at TEXT
+	) STRICT`,
 }
 
 // Open creates the file private to its owner and brings it up to date.
@@ -37,19 +54,43 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
-	// One connection while there is nothing to read. Add a reader pool with the first real query
-	// (house sheet 2.4, trap 22).
 	db.SetMaxOpenConns(1)
 	s := &Store{db: db}
-	if err := s.migrate(ctx); err != nil {
-		_ = db.Close()
+	if err := s.setUp(ctx, path); err != nil {
+		_ = s.Close()
 		return nil, err
 	}
 	return s, nil
 }
 
+func (s *Store) setUp(ctx context.Context, path string) error {
+	if err := s.migrate(ctx); err != nil {
+		return err
+	}
+	if _, err := s.db.ExecContext(ctx, "INSERT INTO meta (key, value) VALUES ('install_id', ?) ON CONFLICT DO NOTHING",
+		uuid.NewV7().String()); err != nil {
+		return fmt.Errorf("name this install: %w", err)
+	}
+	if err := s.db.QueryRowContext(ctx, "SELECT value FROM meta WHERE key = 'install_id'").Scan(&s.origin); err != nil {
+		return fmt.Errorf("read the install id: %w", err)
+	}
+	read, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=query_only(1)")
+	if err != nil {
+		return fmt.Errorf("open readers: %w", err)
+	}
+	read.SetMaxOpenConns(4)
+	s.read = read
+	return nil
+}
+
 // Close releases the database.
-func (s *Store) Close() error { return s.db.Close() }
+func (s *Store) Close() error {
+	var readErr error
+	if s.read != nil {
+		readErr = s.read.Close()
+	}
+	return errors.Join(readErr, s.db.Close())
+}
 
 // Version is the number of migrations applied.
 func (s *Store) Version(ctx context.Context) (int, error) {
