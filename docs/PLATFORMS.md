@@ -4,7 +4,7 @@
 | | Autumn | Arturo |
 |---|---|---|
 | Develop | Linux | Windows 11, no WSL assumed |
-| Run | Linux board, Docker | Windows 11, Docker Desktop |
+| Run | Linux board, Docker | Windows 11, native `.exe`, no Docker |
 | Reach it | Tailscale serve | Tailscale serve |
 | Phone | iPhone (Safari, Home Screen app) | Android (Chrome, installed app) |
 | Extras | Meridian, watchers | none: assume no Meridian |
@@ -24,12 +24,19 @@
 - Test browsers in both engines: Chromium for Android, WebKit for iPhone.
 
 ## Running on Windows: planned, not built
-None of this has been run yet. The Linux compose file is not known to work on Windows.
-- **Data** goes in a Docker named volume, not a folder bind mount: SQLite can corrupt over the
-  Windows-to-Linux file bridge.
-- **Networking** is open: see `OPEN-QUESTIONS.md`.
-- **Updates** work like the board: the app writes a request, and a PowerShell script run by Task
-  Scheduler pulls by digest, snapshots first, waits for health and rolls back. It ports
+The same Go code as the board, packaged a second way. None of this has been run yet.
+
+- **Why not Docker:** Docker Desktop runs only while a Windows user is signed in, its host
+  networking is opt-in and had a reported restart bug, and SQLite on a Windows folder mount can
+  corrupt.
+- **Publishing:** GitHub Actions builds the `.exe` and its checksum on every merge to `main`, in the
+  same run that publishes the image, with the same version string.
+- **Running:** a Task Scheduler task starts it at boot under a limited account, with nobody signed
+  in. It listens on `127.0.0.1` like the board, so no rule needs an exception.
+- **Updating:** from inside the app, the same buttons and signal files as the board. A PowerShell
+  script run by Task Scheduler downloads the release, checks its checksum, snapshots the database,
+  stops the app, swaps the file, waits for health and rolls back if that fails. It ports
   `deploy/watcher/update.sh` with its tests.
-- **Start on boot** needs Docker Desktop set to start at sign-in, and the machine to sign in.
+- **Reaching it:** Tailscale with "Run unattended" on, and `tailscale serve --bg`.
+- **Testing:** the Windows CI job runs the real binary and the updater script.
 - **Backups** go to Arturo's own Cloudflare account.

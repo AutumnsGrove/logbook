@@ -48,7 +48,7 @@ own, and what needs a tap, is for the design session.
 | 5 Backups | before real data |
 | Working together: two people, Windows, dev stack | this change |
 | Design session with both people, new mockups | next |
-| Windows install and updater | before Arturo keeps real data |
+| Windows release, install and in-app updater | next, before the design work adds features |
 | 6 The product | after the design |
 
 ## Open

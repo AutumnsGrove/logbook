@@ -29,3 +29,6 @@ Appended, never edited.
 16. 2026-12-30: `AGENTS.md` holds all the rules and `CLAUDE.md` imports it, because Pi and Claude Code
     must read the same thing. The house sheet splits them; this repo does not.
 17. 2026-12-30: the name stays "Logbook" until a new one is chosen.
+18. 2026-12-30 (Autumn): on Windows the app runs as a native `.exe`, not in Docker Desktop, which
+    needs a signed-in user. This replaces the running part of decision 12. The board stays on Docker.
+    Both builds are published by GitHub Actions, and both update from inside the app.
