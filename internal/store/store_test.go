@@ -3,6 +3,7 @@ package store_test
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/AutumnsGrove/logbook/internal/store"
@@ -17,7 +18,7 @@ func TestOpenSnapshotRestore(t *testing.T) {
 	}
 	defer func() { _ = s.Close() }()
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 		t.Fatalf("database mode %v %v", info.Mode(), err)
 	}
 	copyTo := filepath.Join(dir, "restore", "a.db")
