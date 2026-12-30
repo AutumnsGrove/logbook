@@ -1,5 +1,8 @@
 # Mockups
 
+**Superseded 2026-12-30. Do not build from these.** A design session with both people comes first
+(`PLAN.md`). They are kept as a record.
+
 The UI spec, chosen 2026-12-28: each frame becomes a named Playwright state. The look is the house style
 (`homelab/docs/project-start.md` §2.18). Data in them is made up.
 
