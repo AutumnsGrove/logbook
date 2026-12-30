@@ -13,6 +13,7 @@ var (
 	usesLine = regexp.MustCompile(`(?m)^\s*(?:-\s*)?uses:\s*(\S+)`)
 	pinned   = regexp.MustCompile(`@[0-9a-f]{40}$`)
 	buildKey = regexp.MustCompile(`(?m)^\s*build:`)
+	jobKey   = regexp.MustCompile(`^  ([\w-]+):\s*$`)
 )
 
 // unpinned lists actions not pinned by full commit SHA. The house reviewer is the one exception.
@@ -39,9 +40,44 @@ func composeProblems(compose string) []string {
 	return out
 }
 
+// jobsWithoutGo lists jobs that run Go without setting it up, which gets the runner's own version.
+func jobsWithoutGo(workflow string) []string {
+	_, jobs, _ := strings.Cut(strings.ReplaceAll(workflow, "\r\n", "\n"), "\njobs:\n")
+	var out []string
+	name, body := "", ""
+	check := func() {
+		if strings.Contains(body, "go run ./tools/task") && !strings.Contains(body, "actions/setup-go@") {
+			out = append(out, name)
+		}
+	}
+	for line := range strings.Lines(jobs) {
+		if key := jobKey.FindStringSubmatch(line); key != nil {
+			check()
+			name, body = key[1], ""
+			continue
+		}
+		body += line
+	}
+	check()
+	return out
+}
+
+func TestJobsSetUpGo(t *testing.T) {
+	body, err := os.ReadFile("../../.github/workflows/ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := jobsWithoutGo(string(body)); len(got) > 0 {
+		t.Errorf("jobs run Go without actions/setup-go: %v", got)
+	}
+}
+
 func TestGuardRulesReject(t *testing.T) {
 	sha := strings.Repeat("a", 40)
 	if got := unpinned("  - uses: actions/checkout@v7\r\n  - uses: a/b@" + sha + " # v1\r\n"); len(got) != 1 {
+		t.Fatalf("got %v", got)
+	}
+	if got := jobsWithoutGo("on:\njobs:\n  web:\n    - run: go run ./tools/task web\n"); len(got) != 1 || got[0] != "web" {
 		t.Fatalf("got %v", got)
 	}
 	if got := composeProblems("services:\n  x:\n    build: .\n"); len(got) != 2 {
@@ -69,6 +105,9 @@ func TestComposeRules(t *testing.T) {
 	body, err := os.ReadFile("../../docker-compose.yml")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got := jobsWithoutGo("on:\njobs:\n  web:\n    - run: go run ./tools/task web\n"); len(got) != 1 || got[0] != "web" {
+		t.Fatalf("got %v", got)
 	}
 	if got := composeProblems(string(body)); len(got) > 0 {
 		t.Errorf("docker-compose.yml %v", got)
