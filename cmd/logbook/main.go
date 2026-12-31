@@ -194,7 +194,7 @@ func doctor(ctx context.Context, cfg config.Config, now time.Time, out io.Writer
 	report("data directory and database", err)
 	if err == nil {
 		_ = db.Close()
-		info, statErr := os.Stat(cfg.DatabasePath())
+		info, statErr := os.Stat(cfg.DatabasePath()) //nolint:gosec // the operator's own data directory
 		// Windows has no Unix mode bits to check: it reports every file as readable.
 		if statErr == nil && runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
 			statErr = fmt.Errorf("mode is %o, run chmod 600", info.Mode().Perm())

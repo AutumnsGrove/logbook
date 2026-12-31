@@ -290,6 +290,8 @@ while ($true) {
         if (([DateTime]::UtcNow - $beat).TotalSeconds -ge 60) {
             Write-Signal 'heartbeat' (Get-Now)
             $beat = [DateTime]::UtcNow
+            # Bring the app back if it has died. Done here, between updates, so it cannot race one.
+            if (-not (Get-AppProcess)) { Start-App }
         }
         Invoke-Signals
     } catch {
