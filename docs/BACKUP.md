@@ -14,7 +14,7 @@ same shape in its own bucket (#28).
    and the script refuses to run over the good copy in R2.
 2. **Snapshot.** Through the running container:
    `docker compose exec -T logbook /logbook snapshot -out backups/nightly.db`. That is `VACUUM INTO`,
-   then the snapshot is opened read-only, `PRAGMA integrity_check`ed and its to-do count printed. The
+   then the copy is checked (`PRAGMA integrity_check` and its to-do count, opened read-only). The
    file name is deliberately not the watcher's `pre-update.db`.
 3. **Local retention.** The snapshot becomes `data/backups/logbook-YYYY-MM-DD.db`, and the newest 30
    dated snapshots are kept on the box. Pruning happens before anything remote, so an unreachable
@@ -77,13 +77,15 @@ NEWEST=$(rclone lsf r2logbook:logbook-backups/db | grep -E '^logbook-[0-9]{4}-[0
 mkdir -p /tmp/logbook-restore/data
 rclone copyto "r2logbook:logbook-backups/db/$NEWEST" /tmp/logbook-restore/data/logbook.db
 chmod 600 /tmp/logbook-restore/data/logbook.db
-docker run --rm -v /tmp/logbook-restore/data:/data --entrypoint /logbook \
+docker run --rm --user "$(id -u):$(id -g)" -v /tmp/logbook-restore/data:/data --entrypoint /logbook \
   ghcr.io/autumnsgrove/logbook:latest snapshot -out backups/checked.db
 ```
 
-`snapshot -out` opens the restored file read-only, runs its integrity check and prints the to-do
-count; compare that with the live app. (Or start the restored file on another loopback port and look
-at it in a browser.)
+`--user` matters: the image runs as nonroot (uid 65532), while the restored file and folder belong to
+you. `snapshot -out` opens the restored file through the app's own store (so it needs write access
+beside it for SQLite's `-wal`/`-shm` and any migration), writes a fresh checked copy and prints its
+`PRAGMA integrity_check` result and to-do count; compare that with the live app. (Or start the
+restored file on another loopback port and look at it in a browser.)
 
 ### Restore over `data/` on the box
 

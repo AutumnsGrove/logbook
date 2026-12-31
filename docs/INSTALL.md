@@ -26,7 +26,7 @@ up, `doctor` warns that no backup has run and the timer will fail; keep test dat
 Restore: `docker compose stop`, copy a snapshot over `data/logbook.db`, delete the `-wal` and `-shm`
 files beside it, `docker compose up -d`.
 
-Uninstall: `docker compose down`, `sudo systemctl disable --now logbook-update.path logbook-tick.timer`,
+Uninstall: `docker compose down`, `sudo systemctl disable --now logbook-update.path logbook-tick.timer logbook-backup.timer`,
 remove the unit files.
 
 ## Windows 11

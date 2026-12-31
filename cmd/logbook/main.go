@@ -195,8 +195,9 @@ func healthcheck(ctx context.Context, addr string) error {
 	return nil
 }
 
-// snapshot writes a consistent copy of the database inside the data directory. -out picks the file:
-// the updater's default is backups/pre-update.db, the nightly backup uses its own name.
+// snapshot writes a consistent copy of the database inside backups/ in the data directory. -out
+// picks the file: the updater's default is backups/pre-update.db, the nightly backup uses its own
+// name. Staying inside backups/ keeps a snapshot from overwriting the live database or its sidecars.
 func snapshot(ctx context.Context, cfg config.Config, args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("snapshot", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
@@ -208,8 +209,8 @@ func snapshot(ctx context.Context, cfg config.Config, args []string, out io.Writ
 		return fmt.Errorf("snapshot: unexpected argument %q", fs.Arg(0))
 	}
 	clean := filepath.Clean(*rel)
-	if filepath.IsAbs(clean) || clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
-		return fmt.Errorf("snapshot: -out must stay inside the data directory")
+	if filepath.IsAbs(clean) || !strings.HasPrefix(clean, "backups"+string(filepath.Separator)) {
+		return fmt.Errorf("snapshot: -out must be a file inside backups/ in the data directory")
 	}
 	dest := filepath.Join(cfg.DataDir, clean)
 	db, err := store.Open(ctx, cfg.DatabasePath())
