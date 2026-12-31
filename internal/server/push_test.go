@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 
@@ -19,6 +20,7 @@ import (
 )
 
 type fakePush struct {
+	mu     sync.Mutex
 	public string
 	sent   []webpush.Message
 	to     []webpush.Subscription
@@ -28,8 +30,10 @@ type fakePush struct {
 func (f *fakePush) PublicKey() string { return f.public }
 
 func (f *fakePush) Send(_ context.Context, sub webpush.Subscription, msg webpush.Message) error {
+	f.mu.Lock()
 	f.to = append(f.to, sub)
 	f.sent = append(f.sent, msg)
+	f.mu.Unlock()
 	return f.fail[sub.Endpoint]
 }
 
