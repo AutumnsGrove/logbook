@@ -95,6 +95,24 @@ function Test-Untouched([string]$Because) {
 }
 
 try {
+    # Started from PowerShell 7 (as in CI), 5.1 inherits a module path whose first Utility module it
+    # cannot load. A fresh process, because this one has the real module already.
+    Write-Host 'started from PowerShell 7'
+    $foreign = Join-Path $sandbox 'PowerShell 7 modules'
+    [void](New-Item -ItemType Directory -Force (Join-Path $foreign 'Microsoft.PowerShell.Utility'))
+    [IO.File]::WriteAllText((Join-Path $foreign 'Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1'),
+        "@{ ModuleVersion='7.0.0.0'; PowerShellVersion='3.0'; CmdletsToExport=@('Get-FileHash'); NestedModules=@('missing.dll') }")
+    $inherited = $env:PSModulePath
+    $env:PSModulePath = "$foreign;$inherited"
+    try {
+        $probe = Join-Path $sandbox 'probe.ps1'
+        [IO.File]::WriteAllText($probe, ". '$(Join-Path $PSScriptRoot 'update.ps1')' -InstallDir '$install' -Load`n(Get-FileHash -LiteralPath '$probe').Algorithm`n")
+        $ErrorActionPreference = 'Continue'
+        $got = "$(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $probe 2>&1)"
+        $ErrorActionPreference = 'Stop'
+    } finally { $env:PSModulePath = $inherited }
+    Assert-That 'can still hash a download' ($got -eq 'SHA256') $got
+
     Write-Host 'check'
     Reset-Install
     Set-Release $v2 $secondBuild
