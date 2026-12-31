@@ -1,13 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { version } from '$app/env';
+  import { disablePush, enablePush, pushState, type PushState } from '@autumnsgrove/shell/push';
   import {
     addTodo,
     askUpdate,
     describeUpdate,
     listTodos,
+    pushInfo,
+    pushSubscribe,
+    pushTest,
+    pushUnsubscribe,
     setDone,
     updateState,
+    type PushInfo,
     type Todo,
     type UpdateState,
   } from '../lib/api';
@@ -74,11 +80,74 @@
     }
   }
 
+  let push = $state<PushInfo>();
+  let notifications = $state<PushState>('unsupported');
+  let notice = $state('');
+  let notifying = $state(false);
+
+  async function loadPush() {
+    try {
+      push = await pushInfo();
+      notifications = await pushState();
+    } catch {
+      notice = 'Could not reach the server.';
+    }
+  }
+
+  async function turnOn() {
+    if (!push?.public_key) return;
+    notifying = true;
+    notice = '';
+    try {
+      const subscription = await enablePush(push.public_key);
+      await pushSubscribe(subscription);
+      notifications = await pushState();
+      notice = 'Notifications are on for this phone.';
+    } catch (error) {
+      notice = error instanceof Error ? error.message : 'Could not turn notifications on.';
+    }
+    notifying = false;
+  }
+
+  async function turnOff() {
+    notifying = true;
+    notice = '';
+    try {
+      const endpoint = await disablePush();
+      if (endpoint) await pushUnsubscribe(endpoint);
+      notifications = await pushState();
+      notice = 'Notifications are off for this phone.';
+    } catch {
+      notice = 'Could not turn notifications off.';
+    }
+    notifying = false;
+  }
+
+  async function sendTest() {
+    notifying = true;
+    notice = '';
+    try {
+      const sent = await pushTest();
+      notice =
+        sent.sent === 0
+          ? 'No phone has notifications on yet.'
+          : `Sent to ${sent.sent} ${sent.sent === 1 ? 'phone' : 'phones'}.`;
+    } catch (error) {
+      notice = error instanceof Error ? error.message : 'Could not send the notification.';
+    }
+    notifying = false;
+  }
+
   onMount(() => {
     void refresh();
     void load();
+    void loadPush();
     // An installed app is resumed far more often than it is opened.
-    const resume = () => document.visibilityState === 'visible' && void refresh();
+    const resume = () => {
+      if (document.visibilityState !== 'visible') return;
+      void refresh();
+      void loadPush();
+    };
     document.addEventListener('visibilitychange', resume);
     return () => document.removeEventListener('visibilitychange', resume);
   });
@@ -129,6 +198,31 @@
       </ul>
     </section>
   {/if}
+
+  <section aria-labelledby="notifications">
+    <h2 id="notifications">Notifications</h2>
+    {#if !push}
+      <p>Loading.</p>
+    {:else if !push.enabled}
+      <p>Notifications are not set up on this install.</p>
+    {:else if notifications === 'unsupported'}
+      <p>This browser cannot show notifications.</p>
+    {:else if notifications === 'install-first'}
+      <p>Add Logbook to your Home Screen first, then turn notifications on from there.</p>
+    {:else if notifications === 'denied'}
+      <p>Allow notifications for Logbook in your browser or phone settings.</p>
+    {:else if notifications === 'off'}
+      <p>Turn them on to get a test notification on this phone.</p>
+      <button type="button" onclick={turnOn} disabled={notifying}>Turn on notifications</button>
+    {:else}
+      <p>Notifications are on for this phone.</p>
+      <button type="button" onclick={sendTest} disabled={notifying}>
+        Send a test notification
+      </button>
+      <button type="button" onclick={turnOff} disabled={notifying}>Turn off</button>
+    {/if}
+    <p role="status">{notice}</p>
+  </section>
 
   <section aria-labelledby="updates">
     <h2 id="updates">Updates</h2>
@@ -203,6 +297,7 @@
   [role='alert'] {
     color: #ffb4ab;
   }
+  section[aria-labelledby='notifications'],
   section[aria-labelledby='updates'] {
     margin-top: 3rem;
     border-top: 1px solid #34343c;

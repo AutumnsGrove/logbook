@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@autumnsgrove/shell':
-        specifier: github:AutumnsGrove/shared-shell#c80cab1e2e629319052a8ee928b681ec7ab3fcc2
-        version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2
+        specifier: github:AutumnsGrove/shared-shell#aa3b5be3442839e930939f428af79d79dbfc155c
+        version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/aa3b5be3442839e930939f428af79d79dbfc155c
       '@sveltejs/adapter-static':
         specifier: ^4.0.1
         version: 4.0.2(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))
@@ -59,9 +59,9 @@ importers:
 
 packages:
 
-  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2':
-    resolution: {tarball: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2}
-    version: 0.3.0
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/aa3b5be3442839e930939f428af79d79dbfc155c':
+    resolution: {tarball: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/aa3b5be3442839e930939f428af79d79dbfc155c}
+    version: 0.4.0
 
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
@@ -1089,7 +1089,7 @@ packages:
 
 snapshots:
 
-  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/c80cab1e2e629319052a8ee928b681ec7ab3fcc2': {}
+  '@autumnsgrove/shell@https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/aa3b5be3442839e930939f428af79d79dbfc155c': {}
 
   '@cacheable/memory@2.2.2':
     dependencies:
