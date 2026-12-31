@@ -316,8 +316,8 @@ func (s *Store) AddEntry(ctx context.Context, goal, title, day string) (Goal, er
 	if day, err = CleanDay(day, time.Now()); err != nil {
 		return Goal{}, err
 	}
-	if err := s.exists(ctx, goal); err != nil {
-		return Goal{}, err
+	if found := s.exists(ctx, goal); found != nil {
+		return Goal{}, found
 	}
 	id, err := newID()
 	if err != nil {

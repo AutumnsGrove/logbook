@@ -235,8 +235,9 @@ func (s *Store) DeleteTodo(ctx context.Context, id string) error {
 // softDelete marks a row deleted. table is always one of this package's own names.
 func (s *Store) softDelete(ctx context.Context, table, id string, missing error) error {
 	now := time.Now().UTC().Format(stamp)
-	res, err := s.db.ExecContext(ctx, //nolint:gosec // table is a constant from this package
-		"UPDATE "+table+" SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL", now, now, id)
+	res, err := s.db.ExecContext(ctx,
+		"UPDATE "+table+" SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL", //nolint:gosec // table is a constant from this package
+		now, now, id)
 	if err != nil {
 		return fmt.Errorf("delete from %s: %w", table, err)
 	}

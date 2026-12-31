@@ -203,8 +203,8 @@ func TestSettingsAndCheckins(t *testing.T) {
 	if err != nil || c.Note != "" || c.SavedAt != nil {
 		t.Fatalf("got %+v %v", c, err)
 	}
-	if _, err := s.SaveCheckin(t.Context(), "2031-01", "A good month"); err != nil {
-		t.Fatal(err)
+	if _, saveErr := s.SaveCheckin(t.Context(), "2031-01", "A good month"); saveErr != nil {
+		t.Fatal(saveErr)
 	}
 	c, err = s.Checkin(t.Context(), "2031-01")
 	if err != nil || c.Note != "A good month" || c.SavedAt == nil {
