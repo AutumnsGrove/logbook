@@ -94,6 +94,28 @@ func TestOriginGuardOnStateChanges(t *testing.T) {
 	}
 }
 
+func TestAPIGuardRejectionsAreNotCached(t *testing.T) {
+	for _, tc := range []struct {
+		name, method, target, host string
+		header                     map[string]string
+		want                       int
+	}{
+		{"bad host", http.MethodGet, "/api/update", "evil.example", nil, http.StatusMisdirectedRequest},
+		{
+			"bad origin", http.MethodPost, "/api/update/check", "127.0.0.1",
+			map[string]string{"Origin": "https://evil.example"},
+			http.StatusForbidden,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := do(t, tc.method, tc.target, tc.host, tc.header)
+			if w.Code != tc.want || w.Header().Get("Cache-Control") != "no-store" {
+				t.Fatalf("got %d with Cache-Control %q", w.Code, w.Header().Get("Cache-Control"))
+			}
+		})
+	}
+}
+
 func TestShellCachingHeaders(t *testing.T) {
 	const host = "127.0.0.1"
 	shell := do(t, http.MethodGet, "/", host, nil)
