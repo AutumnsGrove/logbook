@@ -5,6 +5,7 @@ Every dependency, licence and reason. Go: standard library first.
 | Dependency | Licence | Why |
 |---|---|---|
 | modernc.org/sqlite | BSD-3-Clause | pure Go SQLite, house standard |
+| github.com/google/uuid | BSD-3-Clause | UUIDv7 ids, unique across installs |
 | svelte, @sveltejs/kit, @sveltejs/adapter-static, @sveltejs/vite-plugin-svelte | MIT | the frontend, house standard |
 | vite, vitest | MIT | build and unit tests |
 | typescript | Apache-2.0 | strict types |

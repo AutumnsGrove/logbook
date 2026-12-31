@@ -10,8 +10,10 @@ Rules for all of them:
 - Loopback and the tailnet only. The Host and Origin guards apply to everything except `/healthz`.
 - Nothing under `/api` or `/healthz` is ever cached (`Cache-Control: no-store`).
 - Times are UTC ISO 8601 strings. Ids are unique across installs, never a bare row counter.
-- A 400 reply is plain text saying how to fix the request. Today `api.ts` still throws
-  `The server answered <status>.` for any failure; the to-dos slice (#15) changes it to show that text.
+- A 400 reply is plain text saying how to fix the request. The to-do client functions show that
+  text as the error; the update functions still throw `The server answered <status>.`.
+- A write is JSON with `Content-Type: application/json`; anything else is 415. An oversized body
+  is 413.
 
 ## `GET /healthz`
 
@@ -43,3 +45,28 @@ Asks the watcher to check. Replies 202 with no body.
 
 Asks the watcher to update. Replies 202 with no body. The watcher answers later; read
 `GET /api/update` for the result.
+
+## To-dos
+
+A to-do is:
+
+```json
+{ "id": "<uuidv7>", "title": "Water the plants", "created_at": "2026-12-31T09:00:00.000000000Z", "done_at": "2026-12-31T10:00:00.000000000Z" }
+```
+
+`done_at` is absent while the to-do is open. Titles are trimmed, one line, 1 to 500 characters.
+
+### `GET /api/todos`
+
+Open to-dos oldest first, then up to 50 finished ones most recently done first. `[]` when there
+are none.
+
+### `POST /api/todos`
+
+Body `{"title": "..."}`. Replies 201 with the new to-do. A title that is blank, too long or has
+control characters is 400.
+
+### `POST /api/todos/{id}/done`
+
+Body `{"done": true}` or `{"done": false}`. Replies 200 with the to-do. Ticking an already
+finished to-do keeps its first `done_at`. A missing `done` is 400; an unknown id is 404.

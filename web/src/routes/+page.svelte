@@ -1,7 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { version } from '$app/env';
-  import { askUpdate, describeUpdate, updateState, type UpdateState } from '../lib/api';
+  import {
+    addTodo,
+    askUpdate,
+    describeUpdate,
+    listTodos,
+    setDone,
+    updateState,
+    type Todo,
+    type UpdateState,
+  } from '../lib/api';
 
   let updates = $state<UpdateState>();
   let problem = $state('');
@@ -24,13 +33,102 @@
     }
   }
 
-  onMount(load);
+  let todos = $state<Todo[]>();
+  let title = $state('');
+  let trouble = $state('');
+  let adding = $state(false);
+  const open = $derived(todos?.filter((t) => !t.done_at) ?? []);
+  const done = $derived(todos?.filter((t) => t.done_at) ?? []);
+
+  async function refresh() {
+    try {
+      todos = await listTodos();
+      trouble = '';
+    } catch {
+      trouble = 'Could not reach the server.';
+    }
+  }
+
+  async function add(event: SubmitEvent) {
+    event.preventDefault();
+    if (adding || !title.trim()) return;
+    adding = true;
+    try {
+      await addTodo(title);
+      title = '';
+      await refresh();
+    } catch (error) {
+      // The words stay in the box so nothing typed is lost.
+      trouble = error instanceof Error ? error.message : 'Could not add it.';
+    }
+    adding = false;
+  }
+
+  async function tick(todo: Todo, box: HTMLInputElement) {
+    try {
+      await setDone(todo.id, box.checked);
+      await refresh();
+    } catch {
+      box.checked = !!todo.done_at;
+      trouble = 'Could not save that.';
+    }
+  }
+
+  onMount(() => {
+    void refresh();
+    void load();
+    // An installed app is resumed far more often than it is opened.
+    const resume = () => document.visibilityState === 'visible' && void refresh();
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  });
 </script>
+
+{#snippet row(todo: Todo)}
+  <li>
+    <label class={{ done: !!todo.done_at }}>
+      <input
+        type="checkbox"
+        checked={!!todo.done_at}
+        onchange={(event) => tick(todo, event.currentTarget)}
+      />
+      <span>{todo.title}</span>
+    </label>
+  </li>
+{/snippet}
 
 <main>
   <h1>Logbook</h1>
-  <p>To-dos, habits and when you last did things.</p>
-  <p>Nothing to do here yet.</p>
+
+  <form onsubmit={add}>
+    <label for="title">New to-do</label>
+    <div>
+      <input id="title" bind:value={title} maxlength="500" autocomplete="off" />
+      <button type="submit" disabled={adding}>Add</button>
+    </div>
+  </form>
+  <p role="alert">{trouble}</p>
+
+  <section aria-labelledby="open">
+    <h2 id="open">To-dos</h2>
+    {#if !todos}
+      <p>Loading.</p>
+    {:else if open.length === 0}
+      <p>Nothing to do.</p>
+    {/if}
+    <ul>
+      {#each open as todo (todo.id)}{@render row(todo)}{/each}
+    </ul>
+  </section>
+
+  {#if done.length > 0}
+    <section aria-labelledby="done">
+      <h2 id="done">Done</h2>
+      <ul>
+        {#each done as todo (todo.id)}{@render row(todo)}{/each}
+      </ul>
+    </section>
+  {/if}
 
   <section aria-labelledby="updates">
     <h2 id="updates">Updates</h2>
@@ -57,7 +155,61 @@
   main {
     max-width: 36rem;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+  h2 {
+    font-weight: 400;
+    font-size: 1.25rem;
+  }
+  form > div {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    /* 16px or more, or iPhone zooms the page on focus. */
+    font: inherit;
+    background: #1c1c22;
+    color: inherit;
+    border: 1px solid #8a8a94;
+    border-radius: 4px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  li input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: #7a5cd6;
+  }
+  .done {
+    color: #a0a0aa;
+    text-decoration: line-through;
+  }
+  [role='alert'] {
+    color: #ffb4ab;
+  }
+  section[aria-labelledby='updates'] {
+    margin-top: 3rem;
+    border-top: 1px solid #34343c;
+  }
+  input:focus-visible {
+    outline: 3px solid #7a5cd6;
+    outline-offset: 2px;
   }
   h1 {
     font-weight: 300;

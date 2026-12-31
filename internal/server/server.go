@@ -31,6 +31,7 @@ type Config struct {
 	Version      string
 	Web          fs.FS
 	Update       update.Dir
+	Todos        Todos
 }
 
 var loopbackHosts = []string{"localhost", "127.0.0.1", "::1"}
@@ -43,6 +44,10 @@ func New(cfg Config) http.Handler {
 	mux.HandleFunc("GET /api/update", updateState(cfg.Update))
 	mux.HandleFunc("POST /api/update/check", updateAsk(cfg.Update.Check))
 	mux.HandleFunc("POST /api/update/apply", updateAsk(cfg.Update.Apply))
+
+	if cfg.Todos != nil {
+		todoRoutes(mux, cfg.Todos)
+	}
 
 	root := http.NewServeMux()
 	// Outside the guards so that Meridian and the post-boot check can always reach it.
