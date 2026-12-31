@@ -9,10 +9,14 @@ Autumn and Arturo. The 2026-12-28 mockups stay retired; this is the first set dr
 - `settings.html`: one phone frame. Appearance, the assistant, notifications, models and cost, data.
 - `more.html`: five phone frames. A busy day, a task's detail, delete confirm, a notification, the
   goals index.
+- `explorer.html`: one interactive page to click through every phone screen and the three desktop
+  screens, in light or dark, with live mood slider, ticks, toggles, the add flow, task detail and a
+  desktop add modal.
 
 Each page shows every frame in both themes: **light** (Arturo's pick) and **dark** (Autumn's). The dark
 frames are copies of the light ones with the other theme's variables. Open the files in a browser; the
-fonts come from Google Fonts.
+fonts come from Google Fonts. The desktop screens (1280 by 800) live in `explorer.html`: Today
+overview, a yearly goal and the monthly check-in, with a dark right rail that carries over from Orra.
 
 The look takes after the Orra dashboard by Vlad Polishchuk (seen on `@theuinspo`): calm grey cards and
 chips, a bold mixed-weight headline, two gradient stat cards for the headline things, status rows with
@@ -60,6 +64,8 @@ or goal from the session is written down here.
 
 - Autumn, on the first three pages: "that looks clean as hell".
 - Autumn, on the mood check-in: it should be a slider, not a series of buttons. (Drawn as a slider in
-  `dashboard.html`, 1 to 5 with half steps.)
+  `dashboard.html` and the explorer, 1 to 5 with half steps.)
+- Autumn, on the slider version: "that one looks amazing".
+- Autumn: asked for desktop mockups and one big interactive explorer to click through everything.
 
 Waiting on Arturo's comments. Add them here as they come in, with who said them.

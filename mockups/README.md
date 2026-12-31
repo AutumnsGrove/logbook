@@ -1,7 +1,8 @@
 # Mockups
 
 Current set: [2026-12-30](2026-12-30/NOTES.md) (add gesture, dashboard, goals and the monthly
-check-in; light and dark).
+check-in; light and dark). Open [explorer.html](2026-12-30/explorer.html) to click through the phone
+screens and the three desktop screens in one interactive page.
 
 **The 2026-12-28 mockups below are superseded. Do not build from them.** They are kept as a record.
 

@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: the interactive explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: #09090b; color: #e9e9ee; font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+
+  /* The explorer chrome, outside the mockups */
+  .chrome { display: flex; height: 100vh; }
+  .xside { width: 228px; flex: none; background: #101014; border-right: 1px solid rgba(233,233,238,.08);
+    display: flex; flex-direction: column; overflow: hidden; }
+  .xbrand { display: flex; align-items: baseline; gap: 7px; padding: 18px 18px 8px; font: 700 20px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .xbrand small { font: 500 11px 'Schibsted Grotesk', sans-serif; color: #8b8c96; letter-spacing: .08em; text-transform: uppercase; }
+  .xtheme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 8px 14px 12px; padding: 4px; border-radius: 999px; background: #1a1a20; }
+  .xtheme button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: #9a9ba5; font: 500 12.5px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .xtheme button.on { background: #ececf1; color: #141416; font-weight: 600; }
+  .xnav { flex: 1; overflow-y: auto; padding: 0 10px 16px; }
+  .xgroup { margin: 12px 8px 6px; font: 600 10px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #7f808a; }
+  .xitem { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent;
+    color: #c6c7cf; font: 500 13px 'Schibsted Grotesk', sans-serif; text-align: left; cursor: pointer; }
+  .xitem:hover { background: #17171c; color: #eef0f4; }
+  .xitem.on { background: #1d1d24; color: #ffffff; font-weight: 600; }
+  .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 26px 28px 30px; overflow: hidden; background: radial-gradient(700px 380px at 50% -120px, rgba(176,156,245,.08), transparent 70%), #0b0b0e; }
+  .stagetop { width: 100%; max-width: 1280px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .stagetop .kicker { color: #8b8c96; }
+  .scaler { position: relative; flex: none; }
+  .scaler > .frame { position: absolute; top: 0; left: 0; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    padding: 10px 18px; border-radius: 999px; background: #ececf1; color: #141416; font: 500 13px 'Schibsted Grotesk', sans-serif;
+    box-shadow: 0 12px 40px rgba(0,0,0,.4); transition: opacity .18s, transform .18s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Shared frame variables: the two themes (same as the static mockups) */
+  .frame { position: relative; overflow: hidden; color: var(--ink); line-height: 1.45;
+    background: var(--bg); border: 1px solid rgba(0,0,0,.14); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .frame.theme-light { --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
+    --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e; --coral: #c9391f;
+    --green-tint: rgba(63,154,73,.13); --amber-tint: rgba(211,90,18,.12); --indigo-tint: rgba(74,85,214,.10);
+    --wall: linear-gradient(165deg, #dfe4ff 0%, #f1ecff 50%, #fdf1e8 100%); }
+  .frame.theme-dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
+    --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f; --coral: #ff9a86;
+    --green-tint: rgba(108,196,111,.15); --amber-tint: rgba(240,163,94,.15); --indigo-tint: rgba(154,162,255,.14);
+    --wall: linear-gradient(165deg, #141a30 0%, #1e1630 55%, #2a1618 100%); border-color: rgba(242,242,245,.1); }
+
+  /* Phone frame */
+  .phone { width: 390px; height: 844px; border-radius: 36px; display: flex; flex-direction: column; padding: 18px 16px 14px; gap: 9px; }
+  .phone.screenmode { display: block; padding: 0; }
+  .phone.wall { background: var(--wall); }
+  .phone.lock { padding: 34px 20px 24px; gap: 10px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .brand .mark, .d-brand .mark { width: 28px; height: 28px; border-radius: 9px; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+    color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; cursor: pointer; }
+  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kicker { font: 600 10px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 29px/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .sub { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .tiny { margin: 0; font-size: 12px; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 7px 8px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line); }
+  .chipicon { width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .chiplabel { font: 600 8.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chipval { font: 600 14px/1.25 'Schibsted Grotesk', sans-serif; white-space: nowrap; }
+  .chipval small { font-weight: 400; font-size: 10.5px; color: var(--muted); }
+  .gradrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grad { display: flex; flex-direction: column; gap: 3px; padding: 12px 12px 10px; border-radius: 20px; min-height: 132px; color: #fff; }
+  .grad-orange { background: linear-gradient(135deg, #ff7a2f 0%, #d32a0f 55%, #7e1400 100%); }
+  .grad-green { background: linear-gradient(135deg, #b6f36a 0%, #4da649 55%, #13603c 100%); }
+  .gradtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gradlabel { font: 600 9.5px 'Schibsted Grotesk', sans-serif; letter-spacing: .11em; text-transform: uppercase; opacity: .9; }
+  .gpill { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.24); color: #fff;
+    font: 600 9px 'Schibsted Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .gradbig { margin-top: 4px; font: 600 19px/1.15 'Bricolage Grotesque', sans-serif; letter-spacing: -.2px; }
+  .gradbig .num { font-size: 31px; line-height: 1; }
+  .gradbig small { display: block; font: 500 11px 'Schibsted Grotesk', sans-serif; opacity: .88; }
+  .gradbottom { margin-top: auto; font-size: 11px; opacity: .88; }
+  .ticks { display: flex; gap: 3px; padding-top: 3px; }
+  .ticks i { height: 4px; flex: 1; border-radius: 2px; background: rgba(255,255,255,.28); display: block; }
+  .ticks i.on { background: rgba(255,255,255,.95); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px 12px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .cardmeta { font-size: 11.5px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--indigo); display: block; }
+  .ring.done { background: var(--indigo); }
+  .hb { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .square { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--green); display: flex;
+    align-items: center; justify-content: center; color: transparent; }
+  .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
+  .tt { font-weight: 600; font-size: 14.5px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 15px; flex: none; }
+  .meter i { width: 4px; border-radius: 2px; background: var(--ink); display: block; }
+  .meter i.off { background: var(--line); }
+  .amberbtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; flex: none; cursor: pointer;
+    background: var(--amber-tint); color: var(--amber); font: 600 13.5px 'Schibsted Grotesk', sans-serif; }
+  .bigago { font: 600 15px 'Bricolage Grotesque', sans-serif; color: var(--amber); }
+  .amberbar { width: 32px; height: 32px; border-radius: 11px; background: var(--amber-tint); color: var(--amber);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+    background: var(--chip); color: var(--muted); font: 600 9.5px 'Schibsted Grotesk', sans-serif;
+    letter-spacing: .09em; text-transform: uppercase; }
+  .pill.amber { background: var(--amber-tint); color: var(--amber); }
+  .pill.green { background: var(--green-tint); color: var(--green); }
+  .lastdone { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; }
+  .suggest { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px 10px 14px; }
+  .spark { width: 26px; height: 26px; border-radius: 50%; background: var(--chip); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .stt { font-weight: 500; font-size: 13.5px; }
+  .textbtn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--muted);
+    font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .textbtn.coral { color: var(--coral); }
+  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink);
+    color: var(--bg); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+  .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-weight: 500; font-size: 13.5px; cursor: pointer; }
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .spacer { flex: 1; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
+  .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .toggle { position: relative; width: 46px; height: 44px; border: 0; background: transparent; padding: 0 3px; flex: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: flex-start; }
+  .toggle::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; bottom: 9px; border-radius: 999px; background: var(--chip); }
+  .toggle i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); display: block; }
+  .toggle.on { justify-content: flex-end; }
+  .toggle.on::before { background: var(--ink); }
+  .toggle.on i { background: var(--bg); }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 2px 2px 4px 12px; }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: var(--muted); }
+  .day i { width: 22px; height: 22px; border-radius: 50%; background: var(--chip); display: block; }
+  .day.on i { background: var(--green); }
+  .day.today i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--green); }
+  .widget { position: relative; border: 1.5px dashed var(--soft); border-radius: 18px; padding: 11px 14px; background: var(--card); }
+  .grip { position: absolute; top: 8px; right: 10px; color: var(--muted); }
+  .wtitle { font-weight: 600; font-size: 14.5px; margin-top: 3px; }
+  .wline { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .wchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .wchips .pill { padding: 4px 9px; background: var(--chip); color: var(--ink); font: 500 12px 'Schibsted Grotesk', sans-serif; letter-spacing: 0; text-transform: none; }
+  .wgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .woption { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 999px;
+    background: var(--chip); color: var(--ink); font: 500 12.5px 'Schibsted Grotesk', sans-serif; }
+  .backdrop { position: absolute; inset: 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; opacity: .45; }
+  .bsheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--line); padding: 10px 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 -18px 50px rgba(0,0,0,.25); }
+  .handle { width: 40px; height: 4px; border-radius: 99px; background: var(--line); align-self: center; }
+  .askbox { min-height: 104px; padding: 16px 18px; border-radius: 22px; background: var(--card);
+    border: 1px solid var(--line); font: 400 18px/1.4 'Schibsted Grotesk', system-ui, sans-serif; color: var(--ink);
+    width: 100%; resize: none; display: block; }
+  .askbox:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  /* mood slider */
+  .moods { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  .moodslider { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+  .moodslider::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #93a0c8 0%, #f2b866 50%, #4da649 100%); }
+  .moodslider::-moz-range-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #93a0c8 0%, #f2b866 50%, #4da649 100%); }
+  .moodslider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 34px; height: 34px; margin-top: -12px;
+    border-radius: 50%; background: var(--card); border: 2px solid var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .moodslider::-moz-range-thumb { width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); }
+  .moodscale { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; color: var(--muted); }
+  .moodscale b { display: block; font: 600 13px 'Bricolage Grotesque', sans-serif; color: var(--ink); }
+  .moodscale span { font: 500 9.5px 'Schibsted Grotesk', sans-serif; }
+  .moodread { font: 600 14px 'Schibsted Grotesk', sans-serif; color: var(--muted); }
+  .moodread b { color: var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; }
+  /* chat */
+  .chat { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding-top: 6px; }
+  .bubble { max-width: 82%; padding: 11px 15px; border-radius: 20px; font-size: 14.5px; line-height: 1.4; }
+  .them { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .you { align-self: flex-end; background: var(--ink); color: var(--bg); border-bottom-right-radius: 6px; font-weight: 500; }
+  .replybar { display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .replybar input { flex: 1; min-width: 0; min-height: 42px; border: 0; background: transparent; color: var(--ink); font: 400 14px 'Schibsted Grotesk', sans-serif; }
+  .replybar input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .send { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
+  .dtitle { font-weight: 600; font-size: 17px; margin-bottom: 4px; }
+  .drow { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .drow:last-child { border-bottom: 0; }
+  .drow .k { color: var(--muted); flex: none; }
+  .drow .v { text-align: right; }
+  /* goal screens */
+  .year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+  .month { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 5px; border-radius: 8px; }
+  .month .m { font: 600 9px 'Schibsted Grotesk', sans-serif; color: var(--muted); }
+  .month .mdots { display: flex; flex-direction: column; gap: 2px; min-height: 12px; align-items: center; justify-content: flex-end; }
+  .month .mdots i { width: 4px; height: 4px; border-radius: 50%; background: var(--soft); display: block; }
+  .month .mdots i.on { background: var(--green); }
+  .month.now { background: var(--ink); color: var(--bg); }
+  .month.now .m { color: var(--bg); }
+  .month.now .mdots i { background: color-mix(in srgb, var(--bg) 45%, transparent); }
+  .month.now .mdots i.on { background: var(--bg); }
+  .loop { display: flex; align-items: center; gap: 6px; }
+  .loopitem { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 14px; background: var(--chip);
+    border: 1px solid var(--line); font-weight: 600; font-size: 13.5px; line-height: 1.25; }
+  .looparrow { color: var(--muted); flex: none; }
+  .loopback { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: var(--green); font: 600 11.5px 'Schibsted Grotesk', sans-serif; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); flex: none; margin: 0 8px 0 2px; }
+  .loopicon { width: 30px; height: 30px; border-radius: 10px; background: var(--green-tint); color: var(--green);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .loopicon.indigo { background: var(--indigo-tint); color: var(--indigo); border-radius: 50%; }
+  /* receipt */
+  .receipt { padding: 16px 18px; }
+  .dashes { border-top: 1.5px dashed var(--soft); margin: 10px 0; }
+  .rrow { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+  .rrow .rval { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rrow.total { font-weight: 600; }
+  .rfoot { margin-top: 4px; padding-top: 10px; border-top: 1.5px dashed var(--soft); font: 500 12.5px 'Schibsted Grotesk', sans-serif; color: var(--muted); text-align: center; }
+  .prompt { margin-top: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--chip);
+    color: var(--ink); font: 400 13.5px/1.4 'Schibsted Grotesk', sans-serif; width: 100%; min-height: 70px; resize: none; }
+  .prompt:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  /* notification frame */
+  .lock { background: var(--wall); display: flex; flex-direction: column; align-items: stretch; }
+  .clock { text-align: center; margin-top: 40px; }
+  .clock .time { font: 700 60px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -2px; }
+  .clock .date { font: 500 13px 'Schibsted Grotesk', sans-serif; color: var(--muted); margin-top: 6px; }
+  .notif { margin-top: 26px; background: color-mix(in srgb, var(--card) 82%, transparent); border: 1px solid var(--line);
+    border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .notiftop { display: flex; align-items: center; gap: 7px; font: 600 10px 'Schibsted Grotesk', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .notifapp { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; }
+  .notiftitle { font-weight: 600; font-size: 14.5px; }
+  .notifbody { font-size: 13px; color: var(--muted); }
+
+  /* Desktop frame, 1280 by 800 */
+  .desktop { width: 1280px; height: 800px; border-radius: 24px; display: flex; }
+  .d-rail { width: 212px; flex: none; background: #131316; color: #f2f2f5; padding: 24px 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .d-brand { display: flex; align-items: center; gap: 9px; font: 700 22px 'Bricolage Grotesque', sans-serif; letter-spacing: -.5px; }
+  .d-brand .mark { width: 30px; height: 30px; border-radius: 10px; background: #f2f2f5; color: #131316; }
+  .d-nav { display: flex; flex-direction: column; gap: 4px; }
+  .d-navbtn { min-height: 44px; border: 0; border-radius: 999px; padding: 0 14px; background: transparent; color: #a0a1aa;
+    display: flex; align-items: center; justify-content: space-between; font: 500 13.5px 'Schibsted Grotesk', sans-serif;
+    text-align: left; cursor: pointer; }
+  .d-navbtn.on { background: #f2f2f5; color: #141416; font-weight: 600; }
+  .d-count { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.09); color: #c7c8d0; }
+  .d-navbtn.on .d-count { background: rgba(20,20,22,.1); color: #141416; }
+  .d-spacer { flex: 1; }
+  .d-railnote { font-size: 11.5px; color: #8b8c96; border-top: 1px solid rgba(242,242,245,.08); padding-top: 12px; }
+  .d-build { font-size: 11px; color: #757680; }
+  .d-main { flex: 1; min-width: 0; padding: 26px 28px 22px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .d-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .d-main .headline { font-size: 38px; }
+  .d-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .d-chips .chip { min-height: 64px; padding: 10px 12px; border-radius: 18px; gap: 10px; }
+  .d-chips .chipicon { width: 30px; height: 30px; }
+  .d-chips .chiplabel { font-size: 9px; }
+  .d-chips .chipval { font-size: 18px; }
+  .d-chips .chipval small { font-size: 11.5px; }
+  .d-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .d-grid.two { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .d-left, .d-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .d-left .grad { min-height: 142px; padding: 16px 16px 12px; border-radius: 22px; }
+  .d-left .gradbig { font-size: 23px; }
+  .d-left .gradbig .num { font-size: 36px; }
+  .d-left .card, .d-right .card { padding: 14px 16px; }
+  .d-modalback { position: absolute; inset: 0; background: rgba(8,8,10,.45); display: flex; align-items: center; justify-content: center; padding: 40px; z-index: 5; }
+  .d-modal { width: 540px; max-width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .d-railswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.07); }
+  .d-railswitch button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: #a0a1aa; font: 500 12px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .d-railswitch button.on { background: #f2f2f5; color: #141416; font-weight: 600; }
+  .d-goalrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .d-goalrow:last-child { border-bottom: 0; }
+  .d-link { min-height: 44px; border: 0; background: transparent; color: var(--ink); font: 600 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .d-moodbars { display: flex; align-items: flex-end; gap: 10px; height: 110px; padding-top: 8px; }
+  .d-moodbar { flex: 1; border-radius: 8px 8px 4px 4px; background: var(--chip); position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .d-moodbar i { display: block; border-radius: 8px 8px 4px 4px; background: var(--ink); }
+  .d-moodlabel { display: flex; gap: 10px; padding-top: 6px; }
+  .d-moodlabel span { flex: 1; text-align: center; font: 500 10.5px 'Schibsted Grotesk', sans-serif; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <aside class="xside">
+    <div class="xbrand">logbook <small>explorer</small></div>
+    <div class="xtheme" role="group" aria-label="Theme">
+      <button id="tb-light" onclick="setTheme('light')">Light</button>
+      <button id="tb-dark" onclick="setTheme('dark')">Dark</button>
+    </div>
+    <nav class="xnav" id="xnav" aria-label="Screens"></nav>
+  </aside>
+  <main class="stage">
+    <div class="stagetop">
+      <span class="kicker" id="screentitle">Mood on open</span>
+      <span class="kicker">390 by 844 · interactive</span>
+    </div>
+    <div id="mount"></div>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const I = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  grip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  gripSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  drop: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a6 6 0 0 0-6 6c0 4 6 10 6 10s6-6 6-10a6 6 0 0 0-6-6z"/></svg>',
+  clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  checkSmall: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
+  loop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>',
+  arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  doc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h4"/></svg>',
+};
+
+const TODOS = [
+  { id: 'post', title: 'Post the parcel', when: '2 days late', weight: 3, group: 'today' },
+  { id: 'dentist', title: 'Ring the dentist', when: 'Due today', weight: 2, group: 'today' },
+  { id: 'plumber', title: 'Call the plumber', when: 'Due today', weight: 2, group: 'today' },
+  { id: 'register', title: 'Renew the car registration', when: 'Thursday 15 January', weight: 3, group: 'later', detail: true },
+  { id: 'photo', title: 'Sort the photo box', when: 'No date', weight: 1, group: 'later' },
+  { id: 'order', title: 'Order the new filters', when: 'Done today', weight: 1, group: 'done' },
+];
+
+const state = {
+  theme: 'light',
+  screen: 'mood',
+  mood: 4.5,
+  done: { order: true },
+  habits: { water: true, teeth: false, stretch: false },
+  didIt: {},
+  suggestionHidden: false,
+  postHidden: false,
+  chat: [
+    { who: 'you', text: 'get the car registration sorted' },
+    { who: 'them', text: 'When do you need it done by?' },
+    { who: 'you', text: 'the 15th' },
+    { who: 'them', text: 'Anything you need to do first?' },
+    { who: 'you', text: 'find the insurance details' },
+    { who: 'them', text: 'Got it. Ready when you are.' },
+  ],
+  entries: [
+    { title: 'Baked the first loaf', when: '2 days ago' },
+    { title: 'Kneaded for 15 minutes', when: 'Last week' },
+    { title: 'Tried a new recipe', when: 'Last week' },
+  ],
+  weight: 'heavy',
+  pin: true,
+  deletedRegister: false,
+  appearance: 'light',
+  settings: { weights: true, moodOn: true, reminders: true },
+  modalAdd: false,
+  checkinNote: '',
+  checkinSaved: false,
+  addText: 'renew the car registration before the 15th',
+};
+
+const SCREENS = [
+  { group: 'Phone', items: [
+    ['mood', 'Mood on open', 'phone', 'Mood check-in on opening the app'],
+    ['quiet', 'Quiet day', 'phone', 'The morning dashboard on a quiet day'],
+    ['busy', 'Busy day', 'phone', 'The dashboard on a full day'],
+    ['arrange', 'Arrange widgets', 'phone', 'Move widgets and add new ones'],
+    ['add', 'Add: ask', 'phone', 'One open text box'],
+    ['added', 'Add: added with weight', 'phone', 'Saved straight away with a suggested weight'],
+    ['interview', 'Add: a few questions', 'phone', 'The interview when more info is needed'],
+    ['draft', 'Add: your task', 'phone', 'The draft, built from your words'],
+    ['todos', 'To-dos', 'phone', 'To-dos in their indigo look'],
+    ['habits', 'Habits', 'phone', 'Habits in their green look'],
+    ['lasts', 'Last done', 'phone', 'Last done in its amber look'],
+    ['goals', 'Goals index', 'phone', 'Yearly goals, projects and chores'],
+    ['goal', 'A yearly goal', 'phone', 'Timeline, loop and I did a thing'],
+    ['checkin', 'Monthly check-in', 'phone', 'The receipt for the month'],
+    ['task', 'Task detail', 'phone', 'Weight, pin, details and delete'],
+    ['delete', 'Delete confirm', 'phone', 'Irreversible actions confirm first'],
+    ['notif', 'A notification', 'phone', 'A notification that lifts you up'],
+    ['settings', 'Settings', 'phone', 'Appearance, assistant, cost, data'],
+  ]},
+  { group: 'Desktop', items: [
+    ['d-overview', 'Overview', 'desktop', 'Today overview on a computer'],
+    ['d-goal', 'A yearly goal', 'desktop', 'The goal page on a computer'],
+    ['d-checkin', 'Monthly check-in', 'desktop', 'The check-in on a computer'],
+  ]},
+];
+
+/* ---------- helpers ---------- */
+function theme() { return 'theme-' + state.theme; }
+function ph(inner, extra = '') { return '<div class="frame phone ' + theme() + ' ' + extra + '">' + inner + '</div>'; }
+function dk(inner) { return '<div class="frame desktop ' + theme() + '">' + inner + '</div>'; }
+function fmtMood(v) { return String(v); }
+function moodReadout(v) {
+  const n = Number(v);
+  const words = { '1': 'Rough', '1.5': 'Rough, easing', '2': 'Low', '2.5': 'Low, lifting', '3': 'Okay', '3.5': 'Okay, nearly good', '4': 'Good', '4.5': 'Good, nearly great', '5': 'Great' };
+  return '<b>' + fmtMood(n) + '</b> · ' + (words[String(n)] || 'Good');
+}
+function meter(w) {
+  let out = '';
+  for (let k = 0; k < 3; k++) out += '<i class="' + (k < w ? '' : 'off') + '"></i>';
+  return '<div class="meter" aria-label="Weight">' + out + '</div>';
+}
+function ckbtn(id) {
+  const d = !!state.done[id];
+  return '<button class="check" aria-pressed="' + d + '" aria-label="' + (d ? 'Mark not done' : 'Mark done') + '" onclick="toggleDone(\'' + id + '\')"><span class="ring ' + (d ? 'done' : '') + '"></span></button>';
+}
+function todoRow(id) {
+  const t = TODOS.find(x => x.id === id);
+  if (!t) return '';
+  const d = !!state.done[id];
+  return '<div class="rowitem">' + ckbtn(id) +
+    '<div style="flex:1;min-width:0"><div class="tt" style="' + (d ? 'text-decoration:line-through' : '') + '">' + t.title + '</div><div class="meta">' + (d ? 'Done today' : t.when) + '</div></div>' +
+    meter(t.weight) + '</div>';
+}
+function habitRow(k, label, sub) {
+  const on = !!state.habits[k];
+  return '<div class="rowitem"><button class="hb ' + (on ? 'done' : '') + '" aria-pressed="' + on + '" aria-label="Done today" onclick="toggleHabit(\'' + k + '\')"><span class="square">' + I.check + '</span></button>' +
+    '<div style="flex:1"><div class="tt">' + label + '</div><div class="meta">' + sub + '</div></div>' +
+    '<span class="cardmeta">' + (on ? 'done' : 'not yet') + '</span></div>';
+}
+function habitCount() { return Object.keys(state.habits).filter(k => state.habits[k]).length; }
+function openTodayCount() {
+  return TODOS.filter(t => t.group === 'today' && !state.done[t.id]).length;
+}
+function chip(icon, label, value) {
+  return '<div class="chip"><span class="chipicon">' + icon + '</span><div><div class="chiplabel">' + label + '</div><div class="chipval">' + value + '</div></div></div>';
+}
+function pinnedCard() {
+  return '<div class="grad grad-orange"><div class="gradtop"><span class="gradlabel">PINNED</span><span class="gpill">HEAVY</span></div>' +
+    '<div class="gradbig">' + (state.postHidden ? 'Parcel posted' : 'Post the parcel') + '</div>' +
+    '<div class="gradbottom">' + (state.postHidden ? 'Done today · nice' : '2 days late · tick it off') + '</div>' +
+    '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>';
+}
+function weekCard() {
+  return '<div class="grad grad-green"><div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>' +
+    '<div class="gradbig"><span class="num">4</span><small>things done</small></div>' +
+    '<div class="gradbottom">+2 from last week</div>' +
+    '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>';
+}
+function suggestionCard() {
+  return '<div class="card suggest"><span class="spark" aria-hidden="true">' + I.spark + '</span>' +
+    '<div style="flex:1;min-width:0"><div class="stt">You could bake one new loaf today.</div><div class="meta">For your goal · Bake more bread</div></div>' +
+    '<button class="textbtn" onclick="hideSuggestion()">Not today</button></div>';
+}
+function lastDoneRow() {
+  const done = !!state.didIt.plants;
+  return '<div class="card lastdone"><div style="flex:1;min-width:0"><div class="tt">Water the plants</div>' +
+    '<div class="meta">' + (done ? 'Just now' : '6 days ago') + ' · usually every 5</div></div>' +
+    '<button class="amberbtn" onclick="toggleDidIt(\'plants\')">' + (done ? 'Did it again' : 'Did it') + '</button></div>';
+}
+function phoneTop() {
+  return '<div class="toprow"><div class="brand"><span class="mark">' + I.mark + '</span>logbook</div>' +
+    '<div style="display:flex;gap:6px"><button class="iconbtn" aria-label="Arrange widgets" onclick="goto(\'arrange\')">' + I.grip + '</button>' +
+    '<button class="iconbtn solid" aria-label="Add" onclick="goto(\'add\')">' + I.plus + '</button></div></div>';
+}
+function bottomNav(active) {
+  return '<nav class="nav" aria-label="Main">' +
+    '<button class="navbtn ' + (active === 'today' ? 'on' : '') + '" onclick="goto(\'quiet\')">Today</button>' +
+    '<button class="navbtn ' + (active === 'goals' ? 'on' : '') + '" onclick="goto(\'goals\')">Goals</button>' +
+    '<button class="navbtn ' + (active === 'checkin' ? 'on' : '') + '" onclick="goto(\'checkin\')">Check-in</button></nav>';
+}
+function dashboardBackdrop() {
+  return '<div class="backdrop" aria-hidden="true">' +
+    '<div class="toprow"><div class="brand"><span class="mark">' + I.mark + '</span>logbook</div><span class="iconbtn solid">+</span></div>' +
+    '<div class="kicker">WEDNESDAY 30 DECEMBER</div><h2 class="headline">Today <span>overview</span></h2>' +
+    '<div class="chips"><div class="chip"></div><div class="chip"></div><div class="chip"></div></div>' +
+    '<div class="gradrow"><div class="grad grad-orange"></div><div class="grad grad-green"></div></div>' +
+    '<div class="card" style="min-height:90px"></div><div class="card" style="min-height:96px"></div></div>';
+}
+function yearRail() {
+  const months = [
+    ['J', 1], ['F', 0], ['M', 2], ['A', 0], ['M', 1], ['J', 0],
+    ['J', 1], ['A', 2], ['S', 0], ['O', 1], ['N', 1], ['D', 2],
+  ];
+  return '<div class="year" aria-label="Months of the year, with marks where things were done">' +
+    months.map(([m, n], i) => '<div class="month ' + (i === 11 ? 'now' : '') + '"><span class="m">' + m + '</span><span class="mdots">' +
+      Array.from({ length: n }, (_, k) => '<i class="' + (k === 0 || i === 11 ? 'on' : 'on') + '"></i>').join('') + '</span></div>').join('') + '</div>';
+}
+function goalLog() {
+  return state.entries.map(e => '<div class="rowitem"><span class="dot"></span><div><div class="tt">' + e.title + '</div><div class="meta">' + e.when + '</div></div></div>').join('');
+}
+function goalsIndexBody() {
+  return '<div class="card"><div class="cardhead"><span class="kicker">YEARLY · 2026</span><span class="cardmeta">2</span></div>' +
+    '<div class="rowitem"><span class="loopicon" aria-hidden="true">' + I.loop + '</span><div style="flex:1;min-width:0"><div class="tt">Bake more bread</div><div class="meta">Loop · 2 things done this month</div></div></div>' +
+    '<div class="rowitem"><span class="loopicon" aria-hidden="true">' + I.loop + '</span><div style="flex:1;min-width:0"><div class="tt">Read 12 books</div><div class="meta">Last thing: last week</div></div></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">PROJECTS</span><span class="cardmeta">2</span></div>' +
+    '<div class="rowitem"><span class="loopicon indigo" aria-hidden="true">' + I.doc + '</span><div style="flex:1;min-width:0"><div class="tt">logbook</div><div class="meta">3 steps · next: wire up to-dos</div></div></div>' +
+    '<div class="rowitem"><span class="loopicon indigo" aria-hidden="true">' + I.doc + '</span><div style="flex:1;min-width:0"><div class="tt">garden plans</div><div class="meta">2 steps · next: build the beds</div></div></div></div>' +
+    '<div class="card"><div class="rowitem"><span class="dot" aria-hidden="true" style="margin:0 10px 0 4px"></span><div style="flex:1;min-width:0"><div class="tt">Call the plumber</div><div class="meta">Everyday chore · no date</div></div><span class="pill amber">open</span></div></div>';
+}
+
+/* ---------- phone screens ---------- */
+function sMood() {
+  return ph(
+    dashboardBackdrop() +
+    '<div class="bsheet" role="dialog" aria-label="Mood check-in"><span class="handle" aria-hidden="true"></span>' +
+    '<div class="kicker">MOOD</div><h2 class="headline" style="font-size:27px">How are you <span>feeling?</span></h2>' +
+    '<p class="sub">Every time you open the app, if you want to. Skip is fine.</p>' +
+    '<div class="moods"><input class="moodslider" type="range" min="1" max="5" step="0.5" value="' + state.mood + '" aria-label="Mood, 1 to 5 in half steps" oninput="setMood(this.value)">' +
+    '<div class="moodscale" aria-hidden="true"><div><b>1</b><span>Rough</span></div><div><b>2</b><span>Low</span></div><div><b>3</b><span>Okay</span></div><div><b>4</b><span>Good</span></div><div><b>5</b><span>Great</span></div></div></div>' +
+    '<div class="moodread" id="moodread">' + moodReadout(state.mood) + '</div>' +
+    '<div class="actions"><button class="primary" onclick="saveMood()">Save mood</button><button class="textbtn" onclick="goto(\'quiet\')">Skip today</button></div></div>',
+    'screenmode');
+}
+function sQuiet() {
+  return ph(
+    phoneTop() +
+    '<div><div class="kicker">WEDNESDAY 30 DECEMBER</div><h2 class="headline" style="margin-top:3px">Today <span>overview</span></h2></div>' +
+    '<div class="chips">' + chip(I.drop, 'MOOD', fmtMood(state.mood) + ' <small>good</small>') + chip(I.clock, 'DUE', '1 <small>today</small>') + chip(I.checkSmall, 'DONE', '2 <small>today</small>') + '</div>' +
+    '<div class="gradrow">' + pinnedCard() + weekCard() + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>' +
+    todoRow('dentist') + todoRow('photo') + '</div>' +
+    lastDoneRow() +
+    (state.suggestionHidden ? '' : suggestionCard()) +
+    bottomNav('today'));
+}
+function sBusy() {
+  return ph(
+    phoneTop() +
+    '<div><div class="kicker">THURSDAY 8 JANUARY</div><h2 class="headline" style="margin-top:3px">A full <span>day</span></h2></div>' +
+    '<div class="chips">' + chip(I.drop, 'MOOD', '3.5 <small>okay</small>') + chip(I.clock, 'DUE', '4 <small>today</small>') + chip(I.checkSmall, 'DONE', '1 <small>today</small>') + '</div>' +
+    '<div class="gradrow">' + pinnedCard() + '<div class="grad grad-green"><div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>' +
+    '<div class="gradbig"><span class="num">6</span><small>things done</small></div><div class="gradbottom">+3 from last week</div>' +
+    '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">' + (openTodayCount() + 1) + ' open</span></div>' +
+    todoRow('dentist') + todoRow('plumber') + todoRow('register') + todoRow('photo') + '</div>' +
+    bottomNav('today'));
+}
+function sArrange() {
+  const grip = '<span class="grip" aria-hidden="true">' + I.gripSmall + '</span>';
+  return ph(
+    '<div class="toprow"><button class="textbtn" onclick="goto(\'quiet\')">Cancel</button><span class="kicker">ARRANGE</span><button class="ghost" onclick="goto(\'quiet\')">Done</button></div>' +
+    '<h2 class="headline" style="font-size:27px">Move things <span>around</span></h2>' +
+    '<p class="sub">Drag a widget by its handle, or add a new one.</p>' +
+    '<div class="widget">' + grip + '<div class="kicker">PINNED</div><div class="wtitle">Post the parcel</div></div>' +
+    '<div class="widget">' + grip + '<div class="kicker">FIRST THINGS FIRST</div><div class="wchips"><span class="pill">Drink water</span><span class="pill">Brush teeth</span></div></div>' +
+    '<div class="widget">' + grip + '<div class="kicker">TODAY</div><div class="wline">Ring the dentist · Sort the photo box</div></div>' +
+    '<div class="widget">' + grip + '<div class="kicker">SUGGESTION</div><div class="wline">You could bake one new loaf today.</div></div>' +
+    '<div class="spacer"></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">ADD A WIDGET</span><span class="cardmeta">tap to add</span></div>' +
+    '<div class="wgrid"><span class="woption">Pinned item</span><span class="woption">First things first</span><span class="woption">Today</span><span class="woption">Time to do again</span><span class="woption">Goal spotlight</span><span class="woption">Mood</span><span class="woption">Monthly check-in</span><span class="woption">Suggestion</span></div></div>' +
+    bottomNav('today'));
+}
+function sAdd() {
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Close" onclick="goto(\'quiet\')">' + I.close + '</button><span></span></div>' +
+    '<div class="grow"><h2 class="headline">What do you want <span>to get done?</span></h2>' +
+    '<p class="sub">Say it however it comes out. One line is enough, or ramble a little.</p>' +
+    '<textarea class="askbox" id="askbox" aria-label="What do you want to get done?">' + state.addText + '</textarea>' +
+    '<div class="actions"><button class="primary" onclick="goto(\'added\')">Add it</button><button class="textbtn" onclick="goto(\'interview\')">It needs more info</button></div></div>' +
+    '<p class="tiny">If it needs more, it will ask (try it above). You can always add details later.</p>');
+}
+function sAdded() {
+  return ph(
+    '<div class="toprow"><div><div class="kicker">TO-DOS</div><h2 class="headline" style="font-size:28px;margin-top:4px">' + (5 - (state.deletedRegister ? 1 : 0)) + ' <span>open</span></h2></div>' +
+    '<button class="iconbtn solid" aria-label="Add" onclick="goto(\'add\')">' + I.plus + '</button></div>' +
+    '<span class="pill" style="align-self:center">Added</span>' +
+    '<div class="card"><div class="rowitem">' +
+    '<button class="check" aria-label="Mark done"><span class="ring"></span></button>' +
+    '<div style="flex:1;min-width:0"><div class="tt">Renew the car registration</div><div class="meta">Due Thursday 15 January</div>' +
+    '<div class="wchips"><span class="pill amber">Suggested heavy</span><button class="textbtn" onclick="toast(\'Weight is a suggestion; change it any time.\')">Change</button><button class="textbtn" onclick="goto(\'interview\')">Add details</button></div></div></div></div>' +
+    '<div class="card">' + todoRow('dentist') + '</div>' +
+    '<div class="card">' + todoRow('photo') + '</div>' +
+    '<p class="tiny">The weight is a suggestion you can change, or switch off in settings. Details are optional.</p>' +
+    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="goto(\'todos\')">See all to-dos</button>');
+}
+function sInterview() {
+  const bubbles = state.chat.map(m => '<div class="bubble ' + (m.who === 'you' ? 'you' : 'them') + '">' + m.text + '</div>').join('');
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'add\')">' + I.back + '</button><span class="kicker">A few questions</span><button class="textbtn" onclick="goto(\'added\')">Skip</button></div>' +
+    '<div class="chat">' + bubbles + '</div>' +
+    '<div class="replybar"><input id="replyinput" aria-label="Reply" placeholder="Anything else?"><button class="send" aria-label="Send" onclick="sendReply()">' + I.send + '</button></div>' +
+    '<div class="actions"><button class="primary" onclick="goto(\'draft\')">Make it a task</button><button class="textbtn" onclick="goto(\'quiet\')">Not now</button></div>');
+}
+function sDraft() {
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'interview\')">' + I.back + '</button><span class="kicker">Your task</span><span style="width:44px"></span></div>' +
+    '<h2 class="headline" style="font-size:28px">Here is what <span>you told me</span></h2>' +
+    '<p class="sub">Change anything before saving. Nothing invented.</p>' +
+    '<div class="card"><div class="dtitle">Renew the car registration</div>' +
+    '<div class="drow"><span class="k">Due</span><span class="v">Thursday 15 January</span></div>' +
+    '<div class="drow"><span class="k">Weight</span><span class="v">Heavy, suggested · change</span></div>' +
+    '<div class="drow"><span class="k">First step</span><span class="v">Find the insurance details</span></div></div>' +
+    '<div class="spacer"></div>' +
+    '<div class="actions"><button class="primary" onclick="saveDraft()">Save it</button><button class="ghost" onclick="toast(\'Edit the fields in the build.\')">Edit</button><button class="textbtn" onclick="goto(\'add\')">Start over</button></div>');
+}
+function sTodos() {
+  const later = TODOS.filter(t => t.group === 'later' && !(t.id === 'register' && state.deletedRegister));
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">To-dos</span><button class="iconbtn solid" aria-label="Add a to-do" onclick="goto(\'add\')">' + I.plus + '</button></div>' +
+    '<h2 class="headline">' + (5 - Object.keys(state.done).filter(k => state.done[k] && TODOS.find(t => t.id === k) && TODOS.find(t => t.id === k).group !== 'done').length - (state.deletedRegister ? 1 : 0)) + ' <span>open</span></h2>' +
+    '<span class="pill green" style="align-self:flex-start">' + I.checkSmall + ' 2 done today</span>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="pill amber">1 late</span></div>' +
+    todoRow('post') + todoRow('dentist') + todoRow('plumber') + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">LATER</span><span class="cardmeta">' + later.length + '</span></div>' +
+    later.map(t => todoRow(t.id)).join('') + '</div>' +
+    '<div class="card" style="opacity:.75">' + todoRow('order') + '</div>' +
+    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="goto(\'add\')">Add a to-do</button>');
+}
+function weekDots(base, todayOn) {
+  const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const days = [base, todayOn ? 1 : 0, 0, 0, 0, 0, 0];
+  return '<div class="week" aria-label="This week">' + letters.map((l, i) =>
+    '<div class="day ' + (days[i] ? 'on ' : '') + (i === 1 ? 'today' : '') + '"><i></i><span>' + l + '</span></div>').join('') + '</div>';
+}
+function sHabits() {
+  const h = state.habits;
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Habits</span><button class="iconbtn" aria-label="Add a habit" onclick="toast(\'Add a habit: the same interview, in the build.\')">' + I.plus + '</button></div>' +
+    '<h2 class="headline">This <span>week</span></h2>' +
+    '<span class="pill green" style="align-self:flex-start">Times per week, not streaks</span>' +
+    '<div class="card"><div class="rowitem"><button class="hb ' + (h.water ? 'done' : '') + '" aria-pressed="' + h.water + '" aria-label="Done today" onclick="toggleHabit(\'water\')"><span class="square">' + I.check + '</span></button>' +
+    '<div style="flex:1"><div class="tt">Drink water</div><div class="meta">' + (1 + (h.water ? 1 : 0)) + ' of 7 this week</div></div></div>' + weekDots(1, h.water) + '</div>' +
+    '<div class="card"><div class="rowitem"><button class="hb ' + (h.teeth ? 'done' : '') + '" aria-pressed="' + h.teeth + '" aria-label="Done today" onclick="toggleHabit(\'teeth\')"><span class="square">' + I.check + '</span></button>' +
+    '<div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">' + (1 + (h.teeth ? 1 : 0)) + ' of 7 this week</div></div></div>' + weekDots(1, h.teeth) + '</div>' +
+    '<div class="card"><div class="rowitem"><button class="hb ' + (h.stretch ? 'done' : '') + '" aria-pressed="' + h.stretch + '" aria-label="Done today" onclick="toggleHabit(\'stretch\')"><span class="square">' + I.check + '</span></button>' +
+    '<div style="flex:1"><div class="tt">Stretch</div><div class="meta">' + (1 + (h.stretch ? 1 : 0)) + ' of 5 this week</div></div></div>' + weekDots(1, h.stretch) + '</div>' +
+    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="toast(\'Add a habit: the same interview, in the build.\')">Add a habit</button>');
+}
+function lastRow(id, title, ago, every, due) {
+  const done = !!state.didIt[id];
+  const loop = '<span class="amberbar" aria-hidden="true">' + I.loop + '</span>';
+  return '<div class="card"' + (due && !done ? ' style="border-color: color-mix(in srgb, var(--amber) 35%, var(--line))"' : '') + '>' +
+    '<div class="rowitem">' + loop + '<div style="flex:1;min-width:0"><div class="tt">' + title + '</div><div class="meta">usually every ' + every + ' days</div></div>' +
+    '<button class="amberbtn" onclick="toggleDidIt(\'' + id + '\')">' + (done ? 'Did it again' : 'Did it') + '</button></div>' +
+    '<div style="display:flex;align-items:center;gap:8px;padding:2px 0 2px 42px"><span class="bigago">' + (done ? 'Just now' : ago + ' days ago') + '</span>' +
+    (due && !done ? '<span class="pill amber">time to do it again</span>' : '') + '</div></div>';
+}
+function sLasts() {
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Last done</span><button class="iconbtn" aria-label="Add a last-done item" onclick="toast(\'Add a last-done item: the same interview, in the build.\')">' + I.plus + '</button></div>' +
+    '<h2 class="headline">Last <span>done</span></h2>' +
+    lastRow('plants', 'Water the plants', 6, 5, true) +
+    lastRow('sheets', 'Change the bed sheets', 9, 14, false) +
+    lastRow('kettle', 'Descale the kettle', 41, 60, false) +
+    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="toast(\'Add a last-done item: the same interview, in the build.\')">Add a last-done item</button>');
+}
+function sGoals() {
+  return ph(
+    '<div class="toprow"><div class="brand"><span class="mark">' + I.mark + '</span>logbook</div><button class="iconbtn solid" aria-label="New goal" onclick="toast(\'A new goal starts with the same open question.\')">' + I.plus + '</button></div>' +
+    '<div><div class="kicker">GOALS</div><h2 class="headline" style="margin-top:3px">Where you are <span>going</span></h2></div>' +
+    goalsIndexBody() + '<div class="spacer"></div>' + bottomNav('goals'));
+}
+function sGoal() {
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'goals\')">' + I.back + '</button><span class="kicker">Yearly goal · 2026</span><button class="iconbtn" aria-label="Add a thing" onclick="logThing()">' + I.plus + '</button></div>' +
+    '<h2 class="headline">Bake more <span>bread</span></h2>' +
+    '<p class="sub">A loop of things that count. Pick up wherever you are.</p>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE YEAR</span><span class="cardmeta">Jan to Dec</span></div>' + yearRail() +
+    '<p class="tiny">Small marks are days you did a thing. No progress bar, no grade.</p></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE LOOP</span><span class="cardmeta">repeat</span></div>' +
+    '<div class="loop"><div class="loopitem">Try a new loaf</div><span class="looparrow" aria-hidden="true">' + I.arrow + '</span><div class="loopitem">Bake it again</div></div>' +
+    '<div class="loopback">' + I.loop + ' loops back to the start</div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">I DID A THING</span><button class="textbtn" onclick="toast(\'All entries in the build.\')">All</button></div>' + goalLog() + '</div>' +
+    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="logThing()">I did a thing</button>');
+}
+function sCheckin() {
+  const note = state.checkinNote;
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Check-in · December 2026</span><span style="width:44px"></span></div>' +
+    '<h2 class="headline">What you <span>got done</span></h2>' +
+    '<p class="sub">Like a receipt for the month. What happened, not a score.</p>' +
+    '<div class="card receipt"><div style="display:flex;justify-content:space-between"><span class="kicker">LOGBOOK</span><span class="kicker">DEC 2026</span></div>' +
+    '<div class="dashes"></div>' +
+    '<div class="rrow"><span>Post the parcel</span><span class="rval">done</span></div>' +
+    '<div class="rrow"><span>Watered the plants</span><span class="rval">4 times</span></div>' +
+    '<div class="rrow"><span>Sort the photo box</span><span class="rval">done</span></div>' +
+    '<div class="rrow"><span>Baked the first loaf</span><span class="rval">1</span></div>' +
+    '<div class="rrow"><span>Stretch</span><span class="rval">3 of 5 weeks</span></div>' +
+    '<div class="dashes"></div>' +
+    '<div class="rrow total"><span>Things done</span><span class="rval">14</span></div>' +
+    '<div class="rrow total"><span>Check-ins written</span><span class="rval">5</span></div>' +
+    '<div class="rfoot">That was December. Nothing graded.</div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">A LINE TO REMEMBER</span></div>' +
+    '<textarea class="prompt" aria-label="A line to remember" placeholder="Anything you want to keep about this month?" oninput="state.checkinNote=this.value">' + note + '</textarea>' +
+    '<div class="actions" style="margin-top:10px"><button class="primary" style="min-height:44px;font-size:14px;padding:0 18px" onclick="saveCheckin()">' + (state.checkinSaved ? 'Saved' : 'Save the check-in') + '</button><button class="textbtn" onclick="goto(\'quiet\')">Not now</button></div></div>' +
+    '<div class="spacer"></div>' + bottomNav('checkin'));
+}
+function sTask() {
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'todos\')">' + I.back + '</button><span class="kicker">To-do</span><span style="width:44px"></span></div>' +
+    '<h2 class="headline" style="font-size:26px">Renew the <span>car registration</span></h2>' +
+    '<p class="sub">Due Thursday 15 January</p>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">WEIGHT</span><span class="cardmeta">suggested, not forced</span></div>' +
+    '<div class="seg" role="group" aria-label="Weight">' +
+    ['light', 'medium', 'heavy'].map(w => '<button class="' + (state.weight === w ? 'on' : '') + '" onclick="setWeight(\'' + w + '\')">' + w.charAt(0).toUpperCase() + w.slice(1) + '</button>').join('') +
+    '</div><p class="tiny" style="margin-top:8px">Change it any time, or switch suggestions off in settings.</p></div>' +
+    '<div class="card"><div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Pin to the top</div><div class="meta">Keep it in front of you</div></div>' +
+    '<button class="toggle ' + (state.pin ? 'on' : '') + '" role="switch" aria-checked="' + state.pin + '" aria-label="Pin to the top" onclick="togglePin()"><i></i></button></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">DETAILS</span><span class="cardmeta">optional</span></div>' +
+    '<div class="rowitem" style="min-height:38px"><span class="meta" style="flex:none;width:74px">First step</span><span style="font-size:13.5px">Find the insurance details</span></div>' +
+    '<div class="rowitem" style="min-height:38px"><span class="meta" style="flex:none;width:74px">Notes</span><span style="font-size:13.5px">Bring the old certificate</span></div>' +
+    '<div style="padding-top:6px"><button class="ghost" style="width:100%" onclick="goto(\'interview\')">Add details with a few questions</button></div></div>' +
+    '<div class="spacer"></div>' +
+    '<div class="actions"><button class="primary" onclick="markDone()">Mark done</button><button class="ghost" onclick="toast(\'Moved to tomorrow.\')">Move to tomorrow</button></div>' +
+    '<button class="textbtn coral" style="align-self:flex-start;padding-left:0" onclick="goto(\'delete\')">Delete this to-do</button>');
+}
+function sDelete() {
+  return ph(
+    '<div class="backdrop" aria-hidden="true"><div class="toprow"><span class="iconbtn">' + I.back + '</span><span class="kicker">To-do</span><span style="width:44px"></span></div>' +
+    '<h2 class="headline" style="font-size:26px">Renew the <span>car registration</span></h2><div class="card" style="min-height:96px"></div><div class="card" style="min-height:62px"></div><div class="card" style="min-height:120px"></div></div>' +
+    '<div class="bsheet" role="dialog" aria-label="Delete this to-do"><span class="handle" aria-hidden="true"></span>' +
+    '<h2 class="headline" style="font-size:25px">Delete <span>this?</span></h2>' +
+    '<p class="sub">Renew the car registration goes, along with its history. You cannot undo this.</p>' +
+    '<div class="actions"><button class="primary" onclick="goto(\'task\')">Keep it</button><button class="ghost" style="color:var(--coral)" onclick="deleteRegister()">Delete</button></div></div>',
+    'screenmode');
+}
+function sNotif() {
+  return ph(
+    '<div class="clock"><div class="time">09:41</div><div class="date">Wednesday 31 December</div></div>' +
+    '<div class="notif"><div class="notiftop"><span class="notifapp">' + I.check + '</span>logbook · now</div><div class="notiftitle">You did 4 things this week.</div><div class="notifbody">That is 2 more than last week. Nice.</div></div>' +
+    '<div class="notif"><div class="notiftop"><span class="notifapp">' + I.check + '</span>logbook · now</div><div class="notiftitle">You could bake one new loaf today.</div><div class="notifbody">For your goal: Bake more bread.</div></div>' +
+    '<div class="spacer"></div><p class="tiny" style="text-align:center">Quiet hours: 22:00 to 08:00</p>',
+    'wall lock');
+}
+function sSettings() {
+  const st = state.settings;
+  const app = state.appearance;
+  const opt = (key, label) => '<button class="' + (app === key ? 'on' : '') + '" onclick="setAppearance(\'' + key + '\')">' + label + '</button>';
+  const tg = (key, label) => '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">' + label + '</div></div>' +
+    '<button class="toggle ' + (st[key] ? 'on' : '') + '" role="switch" aria-checked="' + st[key] + '" aria-label="' + label + '" onclick="toggleSetting(\'' + key + '\')"><i></i></button></div>';
+  return ph(
+    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Settings</span><span style="width:44px"></span></div>' +
+    '<h2 class="headline">Make it <span>yours</span></h2>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">APPEARANCE</span><span class="cardmeta">both, always</span></div>' +
+    '<div class="seg" role="group" aria-label="Appearance">' + opt('light', 'Light') + opt('dark', 'Dark') + opt('auto', 'Auto') + '</div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE ASSISTANT</span></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Suggest a weight</div><div class="meta">Always a suggestion, never forced</div></div>' +
+    '<button class="toggle ' + (st.weights ? 'on' : '') + '" role="switch" aria-checked="' + st.weights + '" aria-label="Suggest a weight" onclick="toggleSetting(\'weights\')"><i></i></button></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Mood check-in on open</div><div class="meta">Optional, skip any time</div></div>' +
+    '<button class="toggle ' + (st.moodOn ? 'on' : '') + '" role="switch" aria-checked="' + st.moodOn + '" aria-label="Mood check-in on open" onclick="toggleSetting(\'moodOn\')"><i></i></button></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">NOTIFICATIONS</span></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Reminders</div><div class="meta">Only things that lift you up</div></div>' +
+    '<button class="toggle ' + (st.reminders ? 'on' : '') + '" role="switch" aria-checked="' + st.reminders + '" aria-label="Reminders" onclick="toggleSetting(\'reminders\')"><i></i></button></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Quiet hours</div><div class="meta">Nothing between these</div></div><span class="meta">22:00 to 08:00</span></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">MODELS AND COST</span><span class="cardmeta">each install, one key</span></div>' +
+    '<div style="font:700 24px \'Bricolage Grotesque\',sans-serif;letter-spacing:-.5px">$2.10 <small style="font:400 12.5px \'Schibsted Grotesk\',sans-serif;color:var(--muted);letter-spacing:0">of $5 this month</small></div>' +
+    '<div style="height:6px;border-radius:99px;background:var(--chip);margin:4px 0 6px"><i style="display:block;width:42%;height:6px;background:var(--ink);border-radius:99px"></i></div>' +
+    '<p class="tiny">At the cap, model features pause until next month. Adding by hand always works.</p></div>' +
+    '<div class="card"><div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Backups</div><div class="meta">Before real data goes in</div></div><span class="meta">Not set up</span></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Update</div><div class="meta">You are up to date</div></div><button class="ghost" onclick="toast(\'You are up to date.\')">Check</button></div></div>' +
+    '<div class="spacer"></div><p class="tiny" style="text-align:center">Logbook · build r123.abc</p>');
+}
+
+/* ---------- desktop screens ---------- */
+function dRail(active) {
+  return '<aside class="d-rail"><div class="d-brand"><span class="mark">' + I.mark + '</span>logbook</div>' +
+    '<div class="d-railswitch" role="group" aria-label="Theme"><button class="' + (state.theme === 'light' ? 'on' : '') + '" onclick="setTheme(\'light\')">Light</button>' +
+    '<button class="' + (state.theme === 'dark' ? 'on' : '') + '" onclick="setTheme(\'dark\')">Dark</button></div>' +
+    '<nav class="d-nav" aria-label="Main">' +
+    '<button class="d-navbtn ' + (active === 'today' ? 'on' : '') + '" onclick="goto(\'d-overview\')"><span>Today</span><span class="d-count">' + openTodayCount() + '</span></button>' +
+    '<button class="d-navbtn ' + (active === 'goals' ? 'on' : '') + '" onclick="goto(\'d-goal\')"><span>Goals</span><span class="d-count">2</span></button>' +
+    '<button class="d-navbtn ' + (active === 'checkin' ? 'on' : '') + '" onclick="goto(\'d-checkin\')"><span>Check-in</span></button>' +
+    '</nav><div class="d-spacer"></div>' +
+    '<div class="d-railnote">Quiet hours 22:00 to 08:00</div><div class="d-build">Logbook · r123.abc</div></aside>';
+}
+function dOverview() {
+  const modal = state.modalAdd ? '<div class="d-modalback"><div class="card d-modal" role="dialog" aria-label="Add">' +
+    '<div class="kicker">ADD</div><h2 class="headline" style="font-size:26px">What do you want <span>to get done?</span></h2>' +
+    '<textarea class="askbox" id="dask" aria-label="What do you want to get done?">renew the car registration before the 15th</textarea>' +
+    '<div class="actions"><button class="primary" onclick="closeAdd()">Add it</button><button class="textbtn" onclick="closeAdd()">Cancel</button></div></div></div>' : '';
+  return dk(
+    dRail('today') +
+    '<main class="d-main"><header class="d-head"><div><div class="kicker">WEDNESDAY 30 DECEMBER · QUIET</div><h1 class="headline" style="margin-top:4px">Today <span>overview</span></h1></div>' +
+    '<div class="actions"><button class="ghost" onclick="toast(\'Drag widgets by their handles in the build.\')">Arrange</button><button class="primary" onclick="openAdd()">+ Add</button></div></header>' +
+    '<div class="d-chips">' + chip(I.drop, 'MOOD', fmtMood(state.mood) + ' <small>good</small>') + chip(I.clock, 'DUE', '1 <small>today</small>') +
+    chip(I.checkSmall, 'DONE', '2 <small>today</small>') + chip(I.loop, 'CHECK-INS', '5 <small>this month</small>') + '</div>' +
+    '<div class="d-grid"><section class="d-left"><div class="gradrow">' + pinnedCard() + weekCard() + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>' +
+    todoRow('dentist') + todoRow('plumber') + todoRow('photo') + '</div>' +
+    lastDoneRow() + '</section>' +
+    '<aside class="d-right">' + (state.suggestionHidden ? '' : suggestionCard()) +
+    '<div class="card"><div class="cardhead"><span class="kicker">GOAL SPOTLIGHT</span><button class="d-link" onclick="goto(\'d-goal\')">Open goal</button></div>' +
+    '<div class="tt" style="font-size:17px">Bake more bread</div><div class="meta" style="margin-bottom:8px">A loop of things that count</div>' +
+    '<div class="loop"><div class="loopitem">Bake a loaf</div><span class="looparrow">' + I.arrow + '</span><div class="loopitem">Try a new one</div></div>' +
+    '<div class="meta" style="margin-top:10px">Last thing: Baked the first loaf · 2 days ago</div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">DECEMBER CHECK-IN</span><button class="d-link" onclick="goto(\'d-checkin\')">See the receipt</button></div>' +
+    '<div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 34px \'Bricolage Grotesque\',sans-serif;letter-spacing:-1px">14</span><span class="meta">things done this month</span></div>' +
+    '<div class="ticks" style="padding-top:8px" aria-hidden="true"><i class="on" style="background:var(--green)"></i><i class="on" style="background:var(--green)"></i><i class="on" style="background:var(--green)"></i><i class="on" style="background:var(--green)"></i><i style="background:var(--chip)"></i><i style="background:var(--chip)"></i><i style="background:var(--chip)"></i><i style="background:var(--chip)"></i></div></div>' +
+    '</aside></div></main>' + modal);
+}
+function dGoal() {
+  return dk(
+    dRail('goals') +
+    '<main class="d-main"><header class="d-head"><div><div class="kicker">YEARLY GOAL · 2026</div><h1 class="headline" style="margin-top:4px">Bake more <span>bread</span></h1>' +
+    '<p class="sub" style="margin-top:6px">A loop of things that count. Pick up wherever you are.</p></div>' +
+    '<div class="actions"><button class="primary" onclick="logThing()">I did a thing</button></div></header>' +
+    '<div class="d-grid two"><section class="d-left">' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE YEAR</span><span class="cardmeta">Jan to Dec</span></div>' + yearRail() +
+    '<p class="tiny" style="margin-top:8px">Small marks are days you did a thing. No progress bar, no grade.</p></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE LOOP</span><span class="cardmeta">repeat</span></div>' +
+    '<div class="loop"><div class="loopitem" style="padding:16px;font-size:15px">Try a new loaf</div><span class="looparrow">' + I.arrow + '</span>' +
+    '<div class="loopitem" style="padding:16px;font-size:15px">Bake it again</div></div>' +
+    '<div class="loopback">' + I.loop + ' loops back to the start</div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">I DID A THING</span><button class="textbtn" onclick="toast(\'All entries in the build.\')">All</button></div>' + goalLog() + '</div></section>' +
+    '<aside class="d-right">' + (state.suggestionHidden ? '' : suggestionCard()) +
+    '<div class="card"><div class="cardhead"><span class="kicker">WHY IT COUNTS</span></div><p class="sub" style="font-size:13px">No badge, no streak. The loop is there when you want to pick it up, and the log shows what actually happened.</p></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">STEPS, OPTIONAL</span></div>' +
+    '<div class="rowitem"><span class="meta" style="width:18px">1</span><span style="font-size:13.5px">Try a new loaf</span></div>' +
+    '<div class="rowitem"><span class="meta" style="width:18px">2</span><span style="font-size:13.5px">Bake it again</span></div>' +
+    '<button class="ghost" style="margin-top:8px" onclick="goto(\'interview\')">Add details with a few questions</button></div></aside></div></main>');
+}
+function dCheckin() {
+  return dk(
+    dRail('checkin') +
+    '<main class="d-main"><header class="d-head"><div><div class="kicker">CHECK-IN · DECEMBER 2026</div><h1 class="headline" style="margin-top:4px">What you <span>got done</span></h1>' +
+    '<p class="sub" style="margin-top:6px">Like a receipt for the month. What happened, not a score.</p></div></header>' +
+    '<div class="d-grid two"><section class="d-left"><div class="card receipt">' +
+    '<div style="display:flex;justify-content:space-between"><span class="kicker">LOGBOOK</span><span class="kicker">DECEMBER 2026</span></div>' +
+    '<div class="dashes"></div><div class="rrow"><span>Post the parcel</span><span class="rval">done</span></div>' +
+    '<div class="rrow"><span>Watered the plants</span><span class="rval">4 times</span></div>' +
+    '<div class="rrow"><span>Sorted the photo box</span><span class="rval">done</span></div>' +
+    '<div class="rrow"><span>Baked the first loaf</span><span class="rval">1</span></div>' +
+    '<div class="rrow"><span>Stretch</span><span class="rval">3 of 5 weeks</span></div>' +
+    '<div class="dashes"></div><div class="rrow total"><span>Things done</span><span class="rval">14</span></div>' +
+    '<div class="rrow total"><span>Check-ins written</span><span class="rval">5</span></div>' +
+    '<div class="rfoot">That was December. Nothing graded.</div></div></section>' +
+    '<aside class="d-right"><div class="card"><div class="cardhead"><span class="kicker">A LINE TO REMEMBER</span></div>' +
+    '<textarea class="prompt" aria-label="A line to remember" placeholder="Anything you want to keep about this month?" oninput="state.checkinNote=this.value">' + state.checkinNote + '</textarea>' +
+    '<div class="actions" style="margin-top:10px"><button class="primary" style="min-height:44px;font-size:14px;padding:0 18px" onclick="saveCheckin()">' + (state.checkinSaved ? 'Saved' : 'Save the check-in') + '</button></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">MOOD THROUGH DECEMBER</span><span class="cardmeta">weekly average</span></div>' +
+    '<div class="d-moodbars" aria-hidden="true">' +
+    [52, 68, 60, 88, 76].map(h => '<div class="d-moodbar"><i style="height:' + h + '%"></i></div>').join('') + '</div>' +
+    '<div class="d-moodlabel" aria-hidden="true"><span>Week 1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>' +
+    '<p class="tiny" style="margin-top:8px">A wellbeing data point, not a grade.</p></div></aside></div></main>');
+}
+
+const RENDER = {
+  mood: sMood, quiet: sQuiet, busy: sBusy, arrange: sArrange,
+  add: sAdd, added: sAdded, interview: sInterview, draft: sDraft,
+  todos: sTodos, habits: sHabits, lasts: sLasts, goals: sGoals, goal: sGoal, checkin: sCheckin,
+  task: sTask, delete: sDelete, notif: sNotif, settings: sSettings,
+  'd-overview': dOverview, 'd-goal': dGoal, 'd-checkin': dCheckin,
+};
+
+/* ---------- actions ---------- */
+function goto(id) { state.screen = id; render(); }
+function setTheme(t) {
+  state.theme = t;
+  state.appearance = t;
+  render();
+}
+function setAppearance(t) {
+  state.appearance = t;
+  if (t === 'light' || t === 'dark') state.theme = t;
+  else state.theme = 'light';
+  render();
+}
+function toggleDone(id) { state.done[id] = !state.done[id]; if (id === 'post') state.postHidden = !!state.done[id]; render(); }
+function toggleHabit(k) { state.habits[k] = !state.habits[k]; render(); }
+function toggleDidIt(id) { state.didIt[id] = !state.didIt[id]; render(); }
+function hideSuggestion() { state.suggestionHidden = true; render(); }
+function setMood(v) {
+  state.mood = Number(v);
+  const el = document.getElementById('moodread');
+  if (el) el.innerHTML = moodReadout(v);
+}
+function saveMood() { state.moodSaved = true; toast('Mood saved: ' + fmtMood(state.mood) + '.'); goto('quiet'); }
+function setWeight(w) { state.weight = w; render(); }
+function togglePin() { state.pin = !state.pin; render(); }
+function markDone() { state.done.register = true; toast('Done. Moved to the finished list.'); goto('todos'); }
+function deleteRegister() { state.deletedRegister = true; toast('Deleted. It is gone.'); goto('todos'); }
+function toggleSetting(k) { state.settings[k] = !state.settings[k]; render(); }
+function sendReply() {
+  const el = document.getElementById('replyinput');
+  const v = (el && el.value || '').trim();
+  if (!v) { toast('Type a reply first.'); return; }
+  state.chat.push({ who: 'you', text: v });
+  state.chat.push({ who: 'them', text: 'Got it. Ready when you are.' });
+  render();
+}
+function logThing() {
+  state.entries.unshift({ title: 'Did a thing', when: 'Just now' });
+  toast('Logged. I did a thing.');
+  render();
+}
+function saveCheckin() { state.checkinSaved = true; toast('Check-in saved for December.'); render(); }
+function saveDraft() { toast('Saved to To-dos.'); goto('todos'); }
+function openAdd() { state.modalAdd = true; render(); const el = document.getElementById('dask'); if (el) el.focus(); }
+function closeAdd() {
+  const v = (document.getElementById('dask') || {}).value;
+  state.modalAdd = false;
+  if (v && v.trim()) { state.done.register = false; toast('Added. ' + fmtMood(0).replace('0', '')); }
+  render();
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---------- shell ---------- */
+function buildNav() {
+  const nav = document.getElementById('xnav');
+  let html = '';
+  for (const g of SCREENS) {
+    html += '<div class="xgroup">' + g.group + '</div>';
+    for (const [id, label] of g.items) {
+      html += '<button class="xitem" data-s="' + id + '" onclick="goto(\'' + id + '\')">' + label + '</button>';
+    }
+  }
+  nav.innerHTML = html;
+}
+function screenMeta(id) {
+  for (const g of SCREENS) for (const it of g.items) if (it[0] === id) return it;
+  return null;
+}
+function fit() {
+  const frame = document.querySelector('#mount .frame');
+  const wrap = document.getElementById('scaler');
+  if (!frame || !wrap) return;
+  const stage = document.querySelector('.stage');
+  const availW = stage.clientWidth - 56;
+  const availH = stage.clientHeight - 86;
+  const w = frame.offsetWidth, h = frame.offsetHeight;
+  const scale = Math.min(1, availW / w, availH / h);
+  frame.style.transformOrigin = 'top left';
+  frame.style.transform = 'scale(' + scale + ')';
+  wrap.style.width = (w * scale) + 'px';
+  wrap.style.height = (h * scale) + 'px';
+}
+function render() {
+  const meta = screenMeta(state.screen) || ['quiet', 'Quiet day', 'phone'];
+  const id = meta[0];
+  document.getElementById('screentitle').textContent = meta[1];
+  document.querySelector('.stagetop .kicker:last-child').textContent = meta[2] === 'desktop' ? '1280 by 800 · interactive' : '390 by 844 · interactive';
+  document.querySelectorAll('.xitem').forEach(b => b.classList.toggle('on', b.dataset.s === id));
+  document.getElementById('tb-light').classList.toggle('on', state.theme === 'light');
+  document.getElementById('tb-dark').classList.toggle('on', state.theme === 'dark');
+  const html = RENDER[id] ? RENDER[id]() : '';
+  document.getElementById('mount').innerHTML = '<div class="scaler" id="scaler">' + html + '</div>';
+  fit();
+}
+window.addEventListener('resize', fit);
+buildNav();
+render();
+</script>
+</body>
+</html>
