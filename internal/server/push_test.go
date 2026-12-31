@@ -200,8 +200,20 @@ func TestPushTest(t *testing.T) {
 		t.Fatalf("stored %+v %v", subs, err)
 	}
 
-	// If every send fails, the person is told.
+	// One gone phone beside a failing one is still a failure the person should hear about.
+	if got := call(t, h, http.MethodPost, "/api/push/subscribe", body(t, one), js); got.Code != http.StatusCreated {
+		t.Fatalf("resubscribe: %d %q", got.Code, got.Body)
+	}
 	pusher.fail[two.Endpoint] = errors.New("boom")
+	w = call(t, h, http.MethodPost, "/api/push/test", "", "")
+	if w.Code != http.StatusBadGateway || !strings.Contains(w.Body.String(), "push service") {
+		t.Fatalf("gone and failing: %d %q", w.Code, w.Body)
+	}
+	if subs, err := db.Subscriptions(t.Context()); err != nil || len(subs) != 1 || subs[0].Endpoint != two.Endpoint {
+		t.Fatalf("gone row kept: %+v %v", subs, err)
+	}
+
+	// With every send failing the person is told too.
 	w = call(t, h, http.MethodPost, "/api/push/test", "", "")
 	if w.Code != http.StatusBadGateway || !strings.Contains(w.Body.String(), "push service") {
 		t.Fatalf("all failed: %d %q", w.Code, w.Body)
