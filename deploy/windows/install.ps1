@@ -63,7 +63,7 @@ try {
     Unregister-ScheduledTask -TaskName 'Logbook Updater' -Confirm:$false -ErrorAction SilentlyContinue
     Stop-App
     $port = [int](Get-Port)
-    if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) {
+    if (Test-PortTaken $port) {
         throw "something else is already listening on port $port"
     }
 

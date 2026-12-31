@@ -223,6 +223,17 @@ try {
     Assert-That 'stopping waits until the file can be replaced' $free
     $holder | Wait-Process
 
+    # tailscale serve listens on this port too, on the tailnet addresses. 127.0.0.2 stands in for one.
+    Write-Host 'is the port taken'
+    Stop-App
+    foreach ($case in @{ Address = '127.0.0.2'; Taken = $false }, @{ Address = '127.0.0.1'; Taken = $true },
+        @{ Address = '0.0.0.0'; Taken = $true }) {
+        $other = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Parse($case.Address)), $port
+        $other.Start()
+        try { Assert-That "a listener on $($case.Address): $($case.Taken)" ((Test-PortTaken $port) -eq $case.Taken) }
+        finally { $other.Stop() }
+    }
+
     Write-Host 'the watch loop'
     Remove-Item -Recurse -Force $signals
     $script = Join-Path $PSScriptRoot 'update.ps1'
