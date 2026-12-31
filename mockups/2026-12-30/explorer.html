@@ -42,11 +42,12 @@
   .frame.theme-light { --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
     --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e; --coral: #c9391f;
     --green-tint: rgba(63,154,73,.13); --amber-tint: rgba(211,90,18,.12); --indigo-tint: rgba(74,85,214,.10);
-    --wall: linear-gradient(165deg, #dfe4ff 0%, #f1ecff 50%, #fdf1e8 100%); }
+    --wall: linear-gradient(165deg, #dfe4ff 0%, #f1ecff 50%, #fdf1e8 100%); --accent: var(--ink); --on-accent: var(--bg); }
   .frame.theme-dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
     --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f; --coral: #ff9a86;
     --green-tint: rgba(108,196,111,.15); --amber-tint: rgba(240,163,94,.15); --indigo-tint: rgba(154,162,255,.14);
-    --wall: linear-gradient(165deg, #141a30 0%, #1e1630 55%, #2a1618 100%); border-color: rgba(242,242,245,.1); }
+    --wall: linear-gradient(165deg, #141a30 0%, #1e1630 55%, #2a1618 100%); --accent: var(--ink); --on-accent: var(--bg);
+    border-color: rgba(242,242,245,.1); }
 
   /* Phone frame */
   .phone { width: 390px; height: 844px; border-radius: 36px; display: flex; flex-direction: column; padding: 18px 16px 14px; gap: 9px; }
@@ -60,7 +61,7 @@
   .brand .mark svg, .d-brand .mark svg { width: 100%; height: 100%; display: block; }
   .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
     color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; cursor: pointer; }
-  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .iconbtn.solid { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .kicker { font: 600 10px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .headline { margin: 0; font: 700 29px/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
   .headline span { font-weight: 400; color: var(--soft); }
@@ -125,26 +126,38 @@
   .textbtn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--muted);
     font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .textbtn.coral { color: var(--coral); }
-  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink);
-    color: var(--bg); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+  button.chip { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .linkbtn { min-height: 44px; min-width: 44px; margin: -15px 0 -13px; padding: 0; border: 0; background: transparent;
+    color: var(--muted); font: 500 11.5px 'Schibsted Grotesk', sans-serif; display: inline-flex; align-items: center;
+    justify-content: flex-end; gap: 2px; cursor: pointer; }
+  .linkbtn svg.lucide { width: 13px; height: 13px; }
+  .rowlink { width: 100%; border: 0; background: transparent; text-align: left; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+  .swatches { display: flex; gap: 6px; margin-top: 8px; }
+  .swatch { min-width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; flex: 1; }
+  .swatch i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 2px solid var(--line); }
+  .swatch.on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .d-navbtn svg.lucide { width: 16px; height: 16px; }
+  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent);
+    color: var(--on-accent); font-weight: 600; font-size: 14.5px; cursor: pointer; }
   .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
     background: var(--card); color: var(--ink); font-weight: 500; font-size: 13.5px; cursor: pointer; }
-  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
   .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
     font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
-  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .navbtn.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .spacer { flex: 1; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
   .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
     font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
-  .seg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .toggle { position: relative; width: 46px; height: 44px; border: 0; background: transparent; padding: 0 3px; flex: none; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: flex-start; }
   .toggle::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; bottom: 9px; border-radius: 999px; background: var(--chip); }
   .toggle i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); display: block; }
   .toggle.on { justify-content: flex-end; }
-  .toggle.on::before { background: var(--ink); }
+  .toggle.on::before { background: var(--accent); }
   .toggle.on i { background: var(--bg); }
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 2px 2px 4px 12px; }
   .day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: var(--muted); }
@@ -191,7 +204,7 @@
   .replybar { display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
   .replybar input { flex: 1; min-width: 0; min-height: 42px; border: 0; background: transparent; color: var(--ink); font: 400 14px 'Schibsted Grotesk', sans-serif; }
   .replybar input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-  .send { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg);
+  .send { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent);
     display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
   .dtitle { font-weight: 600; font-size: 17px; margin-bottom: 4px; }
   .drow { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -321,6 +334,8 @@ const I = {
   back: '<i data-lucide="arrow-left"></i>',
   close: '<i data-lucide="x"></i>',
   plus: '<i data-lucide="plus"></i>',
+  settings: '<i data-lucide="settings"></i>',
+  chevron: '<i data-lucide="chevron-right"></i>',
   check: '<i data-lucide="check"></i>',
   mark: '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg>',
   grip: '<i data-lucide="grip-vertical"></i>',
@@ -370,6 +385,7 @@ const state = {
   pin: true,
   deletedRegister: false,
   appearance: 'light',
+  accent: 'ink',
   settings: { weights: true, moodOn: true, reminders: true },
   modalAdd: false,
   checkinNote: '',
@@ -402,6 +418,7 @@ const SCREENS = [
     ['d-overview', 'Overview', 'desktop', 'Today overview on a computer'],
     ['d-goal', 'A yearly goal', 'desktop', 'The goal page on a computer'],
     ['d-checkin', 'Monthly check-in', 'desktop', 'The check-in on a computer'],
+    ['d-settings', 'Settings', 'desktop', 'Settings on a computer'],
   ]},
 ];
 
@@ -445,6 +462,37 @@ function openTodayCount() {
 function chip(icon, label, value) {
   return '<div class="chip"><span class="chipicon">' + icon + '</span><div><div class="chiplabel">' + label + '</div><div class="chipval">' + value + '</div></div></div>';
 }
+function moodChip() {
+  return '<button class="chip" aria-label="Mood ' + fmtMood(state.mood) + ' good. Open the check-in again" onclick="goto(\'mood\')">' +
+    '<span class="chipicon">' + I.drop + '</span><div><div class="chiplabel">MOOD</div><div class="chipval">' + fmtMood(state.mood) + ' <small>good</small></div></div></button>';
+}
+function cardLink(label, target, aria) {
+  return '<button class="linkbtn" aria-label="' + aria + '" onclick="goto(\'' + target + '\')">' + label + ' ' + I.chevron + '</button>';
+}
+function kindSwitch(active) {
+  return '<div class="seg" role="group" aria-label="Kinds">' +
+    [['todos', 'To-dos'], ['habits', 'Habits'], ['lasts', 'Last done']].map(function (k) {
+      return '<button class="' + (active === k[0] ? 'on' : '') + '" onclick="goto(\'' + k[0] + '\')">' + k[1] + '</button>';
+    }).join('') + '</div>';
+}
+function accentColors() {
+  return {
+    ink: { light: '#141416', dark: '#f2f2f5', inkText: true },
+    indigo: { light: '#4a55d6', dark: '#9aa2ff' },
+    violet: { light: '#7c4dff', dark: '#b69cff' },
+    teal: { light: '#0e7f70', dark: '#5fd4c0' },
+    amber: { light: '#a85a00', dark: '#f0a35e' },
+    coral: { light: '#b8341d', dark: '#ff9a86' }
+  };
+}
+function accentSwatches() {
+  const keys = ['ink', 'indigo', 'violet', 'teal', 'coral', 'amber'];
+  const swatch = { ink: '#141416', indigo: '#4a55d6', violet: '#7c4dff', teal: '#0e7f70', coral: '#b8341d', amber: '#e09a4a' };
+  return '<div class="swatches" role="group" aria-label="Accent color">' + keys.map(function (k) {
+    return '<button class="swatch ' + (state.accent === k ? 'on' : '') + '" aria-pressed="' + (state.accent === k) +
+      '" aria-label="Accent ' + k + '" onclick="setAccent(\'' + k + '\')"><i style="background:' + swatch[k] + '"></i></button>';
+  }).join('') + '</div>';
+}
 function pinnedCard() {
   return '<div class="grad grad-orange"><div class="gradtop"><span class="gradlabel">PINNED</span><span class="gpill">HEAVY</span></div>' +
     '<div class="gradbig">' + (state.postHidden ? 'Parcel posted' : 'Post the parcel') + '</div>' +
@@ -468,14 +516,22 @@ function lastDoneRow() {
     '<div class="meta">' + (done ? 'Just now' : '6 days ago') + ' · usually every 5</div></div>' +
     '<button class="amberbtn" onclick="toggleDidIt(\'plants\')">' + (done ? 'Did it again' : 'Did it') + '</button></div>';
 }
-function phoneTop() {
+function mainTop(withArrange, withAdd, withSettings) {
+  if (withAdd === undefined) withAdd = true;
+  if (withSettings === undefined) withSettings = true;
   return '<div class="toprow"><div class="brand"><span class="mark">' + I.mark + '</span>logbook</div>' +
-    '<div style="display:flex;gap:6px"><button class="iconbtn" aria-label="Arrange widgets" onclick="goto(\'arrange\')">' + I.grip + '</button>' +
-    '<button class="iconbtn solid" aria-label="Add" onclick="goto(\'add\')">' + I.plus + '</button></div></div>';
+    '<div style="display:flex;gap:6px">' +
+    (withArrange ? '<button class="iconbtn" aria-label="Arrange widgets" onclick="goto(\'arrange\')">' + I.grip + '</button>' : '') +
+    (withSettings ? '<button class="iconbtn" aria-label="Settings" onclick="goto(\'settings\')">' + I.settings + '</button>' : '') +
+    (withAdd ? '<button class="iconbtn solid" aria-label="Add" onclick="goto(\'add\')">' + I.plus + '</button>' : '') +
+    '</div></div>';
 }
+function phoneTop() { return mainTop(true); }
+function kindsTop() { return mainTop(false); }
 function bottomNav(active) {
   return '<nav class="nav" aria-label="Main">' +
     '<button class="navbtn ' + (active === 'today' ? 'on' : '') + '" onclick="goto(\'quiet\')">Today</button>' +
+    '<button class="navbtn ' + (active === 'todos' ? 'on' : '') + '" onclick="goto(\'todos\')">To-dos</button>' +
     '<button class="navbtn ' + (active === 'goals' ? 'on' : '') + '" onclick="goto(\'goals\')">Goals</button>' +
     '<button class="navbtn ' + (active === 'checkin' ? 'on' : '') + '" onclick="goto(\'checkin\')">Check-in</button></nav>';
 }
@@ -501,7 +557,7 @@ function goalLog() {
 }
 function goalsIndexBody() {
   return '<div class="card"><div class="cardhead"><span class="kicker">YEARLY · 2026</span><span class="cardmeta">2</span></div>' +
-    '<div class="rowitem"><span class="loopicon" aria-hidden="true">' + I.loop + '</span><div style="flex:1;min-width:0"><div class="tt">Bake more bread</div><div class="meta">Loop · 2 things done this month</div></div></div>' +
+    '<button class="rowitem rowlink" onclick="goto(\'goal\')"><span class="loopicon" aria-hidden="true">' + I.loop + '</span><div style="flex:1;min-width:0"><div class="tt">Bake more bread</div><div class="meta">Loop · 2 things done this month</div></div><span class="meta">' + I.chevron + '</span></button>' +
     '<div class="rowitem"><span class="loopicon" aria-hidden="true">' + I.loop + '</span><div style="flex:1;min-width:0"><div class="tt">Read 12 books</div><div class="meta">Last thing: last week</div></div></div></div>' +
     '<div class="card"><div class="cardhead"><span class="kicker">PROJECTS</span><span class="cardmeta">2</span></div>' +
     '<div class="rowitem"><span class="loopicon indigo" aria-hidden="true">' + I.doc + '</span><div style="flex:1;min-width:0"><div class="tt">logbook</div><div class="meta">3 steps · next: wire up to-dos</div></div></div>' +
@@ -526,11 +582,11 @@ function sQuiet() {
   return ph(
     phoneTop() +
     '<div><div class="kicker">WEDNESDAY 30 DECEMBER</div><h2 class="headline" style="margin-top:3px">Today <span>overview</span></h2></div>' +
-    '<div class="chips">' + chip(I.drop, 'MOOD', fmtMood(state.mood) + ' <small>good</small>') + chip(I.clock, 'DUE', '1 <small>today</small>') + chip(I.checkSmall, 'DONE', '2 <small>today</small>') + '</div>' +
+    '<div class="chips">' + moodChip() + chip(I.clock, 'DUE', '1 <small>today</small>') + chip(I.checkSmall, 'DONE', '2 <small>today</small>') + '</div>' +
     '<div class="gradrow">' + pinnedCard() + weekCard() + '</div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span>' + cardLink(habitCount() + ' of 2', 'habits', 'Open habits') + '</div>' +
     habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span>' + cardLink('3 open', 'todos', 'Open all to-dos') + '</div>' +
     todoRow('dentist') + todoRow('photo') + '</div>' +
     lastDoneRow() +
     (state.suggestionHidden ? '' : suggestionCard()) +
@@ -540,13 +596,13 @@ function sBusy() {
   return ph(
     phoneTop() +
     '<div><div class="kicker">THURSDAY 8 JANUARY</div><h2 class="headline" style="margin-top:3px">A full <span>day</span></h2></div>' +
-    '<div class="chips">' + chip(I.drop, 'MOOD', '3.5 <small>okay</small>') + chip(I.clock, 'DUE', '4 <small>today</small>') + chip(I.checkSmall, 'DONE', '1 <small>today</small>') + '</div>' +
+    '<div class="chips">' + moodChip() + chip(I.clock, 'DUE', '4 <small>today</small>') + chip(I.checkSmall, 'DONE', '1 <small>today</small>') + '</div>' +
     '<div class="gradrow">' + pinnedCard() + '<div class="grad grad-green"><div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>' +
     '<div class="gradbig"><span class="num">6</span><small>things done</small></div><div class="gradbottom">+3 from last week</div>' +
     '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div></div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span>' + cardLink(habitCount() + ' of 2', 'habits', 'Open habits') + '</div>' +
     habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">' + (openTodayCount() + 1) + ' open</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span>' + cardLink((openTodayCount() + 1) + ' open', 'todos', 'Open all to-dos') + '</div>' +
     todoRow('dentist') + todoRow('plumber') + todoRow('register') + todoRow('photo') + '</div>' +
     bottomNav('today'));
 }
@@ -610,16 +666,18 @@ function sDraft() {
 }
 function sTodos() {
   const later = TODOS.filter(t => t.group === 'later' && !(t.id === 'register' && state.deletedRegister));
+  const open = 5 - Object.keys(state.done).filter(k => state.done[k] && TODOS.find(t => t.id === k) && TODOS.find(t => t.id === k).group !== 'done').length - (state.deletedRegister ? 1 : 0);
   return ph(
-    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">To-dos</span><button class="iconbtn solid" aria-label="Add a to-do" onclick="goto(\'add\')">' + I.plus + '</button></div>' +
-    '<h2 class="headline">' + (5 - Object.keys(state.done).filter(k => state.done[k] && TODOS.find(t => t.id === k) && TODOS.find(t => t.id === k).group !== 'done').length - (state.deletedRegister ? 1 : 0)) + ' <span>open</span></h2>' +
+    kindsTop() +
+    '<div><div class="kicker">TO-DOS</div><h2 class="headline" style="margin-top:3px">' + open + ' <span>open</span></h2></div>' +
+    kindSwitch('todos') +
     '<span class="pill green" style="align-self:flex-start">' + I.checkSmall + ' 2 done today</span>' +
     '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="pill amber">1 late</span></div>' +
     todoRow('post') + todoRow('dentist') + todoRow('plumber') + '</div>' +
     '<div class="card"><div class="cardhead"><span class="kicker">LATER</span><span class="cardmeta">' + later.length + '</span></div>' +
     later.map(t => todoRow(t.id)).join('') + '</div>' +
     '<div class="card" style="opacity:.75">' + todoRow('order') + '</div>' +
-    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="goto(\'add\')">Add a to-do</button>');
+    '<div class="spacer"></div>' + bottomNav('todos'));
 }
 function weekDots(base, todayOn) {
   const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -630,8 +688,9 @@ function weekDots(base, todayOn) {
 function sHabits() {
   const h = state.habits;
   return ph(
-    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Habits</span><button class="iconbtn" aria-label="Add a habit" onclick="toast(\'Add a habit: the same interview, in the build.\')">' + I.plus + '</button></div>' +
-    '<h2 class="headline">This <span>week</span></h2>' +
+    kindsTop() +
+    '<div><div class="kicker">HABITS</div><h2 class="headline" style="margin-top:3px">This <span>week</span></h2></div>' +
+    kindSwitch('habits') +
     '<span class="pill green" style="align-self:flex-start">Times per week, not streaks</span>' +
     '<div class="card"><div class="rowitem"><button class="hb ' + (h.water ? 'done' : '') + '" aria-pressed="' + h.water + '" aria-label="Done today" onclick="toggleHabit(\'water\')"><span class="square">' + I.check + '</span></button>' +
     '<div style="flex:1"><div class="tt">Drink water</div><div class="meta">' + (1 + (h.water ? 1 : 0)) + ' of 7 this week</div></div></div>' + weekDots(1, h.water) + '</div>' +
@@ -639,7 +698,7 @@ function sHabits() {
     '<div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">' + (1 + (h.teeth ? 1 : 0)) + ' of 7 this week</div></div></div>' + weekDots(1, h.teeth) + '</div>' +
     '<div class="card"><div class="rowitem"><button class="hb ' + (h.stretch ? 'done' : '') + '" aria-pressed="' + h.stretch + '" aria-label="Done today" onclick="toggleHabit(\'stretch\')"><span class="square">' + I.check + '</span></button>' +
     '<div style="flex:1"><div class="tt">Stretch</div><div class="meta">' + (1 + (h.stretch ? 1 : 0)) + ' of 5 this week</div></div></div>' + weekDots(1, h.stretch) + '</div>' +
-    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="toast(\'Add a habit: the same interview, in the build.\')">Add a habit</button>');
+    '<div class="spacer"></div>' + bottomNav('todos'));
 }
 function lastRow(id, title, ago, every, due) {
   const done = !!state.didIt[id];
@@ -652,16 +711,17 @@ function lastRow(id, title, ago, every, due) {
 }
 function sLasts() {
   return ph(
-    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Last done</span><button class="iconbtn" aria-label="Add a last-done item" onclick="toast(\'Add a last-done item: the same interview, in the build.\')">' + I.plus + '</button></div>' +
-    '<h2 class="headline">Last <span>done</span></h2>' +
+    kindsTop() +
+    '<div><div class="kicker">LAST DONE</div><h2 class="headline" style="margin-top:3px">Last <span>done</span></h2></div>' +
+    kindSwitch('lasts') +
     lastRow('plants', 'Water the plants', 6, 5, true) +
     lastRow('sheets', 'Change the bed sheets', 9, 14, false) +
     lastRow('kettle', 'Descale the kettle', 41, 60, false) +
-    '<div class="spacer"></div><button class="primary" style="align-self:flex-start" onclick="toast(\'Add a last-done item: the same interview, in the build.\')">Add a last-done item</button>');
+    '<div class="spacer"></div>' + bottomNav('todos'));
 }
 function sGoals() {
   return ph(
-    '<div class="toprow"><div class="brand"><span class="mark">' + I.mark + '</span>logbook</div><button class="iconbtn solid" aria-label="New goal" onclick="toast(\'A new goal starts with the same open question.\')">' + I.plus + '</button></div>' +
+    mainTop(false) +
     '<div><div class="kicker">GOALS</div><h2 class="headline" style="margin-top:3px">Where you are <span>going</span></h2></div>' +
     goalsIndexBody() + '<div class="spacer"></div>' + bottomNav('goals'));
 }
@@ -681,8 +741,8 @@ function sGoal() {
 function sCheckin() {
   const note = state.checkinNote;
   return ph(
-    '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Check-in · December 2026</span><span style="width:44px"></span></div>' +
-    '<h2 class="headline">What you <span>got done</span></h2>' +
+    mainTop(false, false) +
+    '<div><div class="kicker">CHECK-IN · DECEMBER 2026</div><h2 class="headline" style="margin-top:3px">What you <span>got done</span></h2></div>' +
     '<p class="sub">Like a receipt for the month. What happened, not a score.</p>' +
     '<div class="card receipt"><div style="display:flex;justify-content:space-between"><span class="kicker">LOGBOOK</span><span class="kicker">DEC 2026</span></div>' +
     '<div class="dashes"></div>' +
@@ -747,7 +807,9 @@ function sSettings() {
     '<div class="toprow"><button class="iconbtn" aria-label="Back" onclick="goto(\'quiet\')">' + I.back + '</button><span class="kicker">Settings</span><span style="width:44px"></span></div>' +
     '<h2 class="headline">Make it <span>yours</span></h2>' +
     '<div class="card"><div class="cardhead"><span class="kicker">APPEARANCE</span><span class="cardmeta">both, always</span></div>' +
-    '<div class="seg" role="group" aria-label="Appearance">' + opt('light', 'Light') + opt('dark', 'Dark') + opt('auto', 'Auto') + '</div></div>' +
+    '<div class="seg" role="group" aria-label="Appearance">' + opt('light', 'Light') + opt('dark', 'Dark') + opt('auto', 'Auto') + '</div>' +
+    '<div class="cardhead" style="margin:12px 0 0"><span class="kicker">ACCENT COLOR</span><span class="cardmeta">the whole app follows</span></div>' +
+    accentSwatches() + '</div>' +
     '<div class="card"><div class="cardhead"><span class="kicker">THE ASSISTANT</span></div>' +
     '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Suggest a weight</div><div class="meta">Always a suggestion, never forced</div></div>' +
     '<button class="toggle ' + (st.weights ? 'on' : '') + '" role="switch" aria-checked="' + st.weights + '" aria-label="Suggest a weight" onclick="toggleSetting(\'weights\')"><i></i></button></div>' +
@@ -775,6 +837,7 @@ function dRail(active) {
     '<button class="d-navbtn ' + (active === 'today' ? 'on' : '') + '" onclick="goto(\'d-overview\')"><span>Today</span><span class="d-count">' + openTodayCount() + '</span></button>' +
     '<button class="d-navbtn ' + (active === 'goals' ? 'on' : '') + '" onclick="goto(\'d-goal\')"><span>Goals</span><span class="d-count">2</span></button>' +
     '<button class="d-navbtn ' + (active === 'checkin' ? 'on' : '') + '" onclick="goto(\'d-checkin\')"><span>Check-in</span></button>' +
+    '<button class="d-navbtn ' + (active === 'settings' ? 'on' : '') + '" onclick="goto(\'d-settings\')"><span style="display:inline-flex;align-items:center;gap:8px">' + I.settings + 'Settings</span></button>' +
     '</nav><div class="d-spacer"></div>' +
     '<div class="d-railnote">Quiet hours 22:00 to 08:00</div><div class="d-build">Logbook · r123.abc</div></aside>';
 }
@@ -787,12 +850,12 @@ function dOverview() {
     dRail('today') +
     '<main class="d-main"><header class="d-head"><div><div class="kicker">WEDNESDAY 30 DECEMBER · QUIET</div><h1 class="headline" style="margin-top:4px">Today <span>overview</span></h1></div>' +
     '<div class="actions"><button class="ghost" onclick="toast(\'Drag widgets by their handles in the build.\')">Arrange</button><button class="primary" onclick="openAdd()">+ Add</button></div></header>' +
-    '<div class="d-chips">' + chip(I.drop, 'MOOD', fmtMood(state.mood) + ' <small>good</small>') + chip(I.clock, 'DUE', '1 <small>today</small>') +
+    '<div class="d-chips">' + moodChip() + chip(I.clock, 'DUE', '1 <small>today</small>') +
     chip(I.checkSmall, 'DONE', '2 <small>today</small>') + chip(I.loop, 'CHECK-INS', '5 <small>this month</small>') + '</div>' +
     '<div class="d-grid"><section class="d-left"><div class="gradrow">' + pinnedCard() + weekCard() + '</div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">' + habitCount() + ' of 2</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span>' + cardLink(habitCount() + ' of 2', 'habits', 'Open habits') + '</div>' +
     habitRow('water', 'Drink water', 'daily') + habitRow('teeth', 'Brush teeth', 'daily') + '</div>' +
-    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span>' + cardLink('3 open', 'todos', 'Open all to-dos') + '</div>' +
     todoRow('dentist') + todoRow('plumber') + todoRow('photo') + '</div>' +
     lastDoneRow() + '</section>' +
     '<aside class="d-right">' + (state.suggestionHidden ? '' : suggestionCard()) +
@@ -851,12 +914,37 @@ function dCheckin() {
     '<p class="tiny" style="margin-top:8px">A wellbeing data point, not a grade.</p></div></aside></div></main>');
 }
 
+function dSettings() {
+  const st = state.settings, app = state.appearance;
+  const opt = function (key, label) { return '<button class="' + (app === key ? 'on' : '') + '" onclick="setAppearance(\'' + key + '\')">' + label + '</button>'; };
+  const tg = function (key, label, sub) {
+    return '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">' + label + '</div>' + (sub ? '<div class="meta">' + sub + '</div>' : '') + '</div>' +
+      '<button class="toggle ' + (st[key] ? 'on' : '') + '" role="switch" aria-checked="' + st[key] + '" aria-label="' + label + '" onclick="toggleSetting(\'' + key + '\')"><i></i></button></div>';
+  };
+  return dk(dRail('settings') +
+    '<main class="d-main"><header class="d-head"><div><div class="kicker">SETTINGS</div><h1 class="headline" style="margin-top:4px">Make it <span>yours</span></h1></div></header>' +
+    '<div class="d-grid two"><section class="d-left">' +
+    '<div class="card"><div class="cardhead"><span class="kicker">APPEARANCE</span><span class="cardmeta">both, always</span></div>' +
+    '<div class="seg" role="group" aria-label="Appearance">' + opt('light', 'Light') + opt('dark', 'Dark') + opt('auto', 'Auto') + '</div>' +
+    '<div class="cardhead" style="margin:12px 0 0"><span class="kicker">ACCENT COLOR</span><span class="cardmeta">the whole app follows</span></div>' + accentSwatches() + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">THE ASSISTANT</span></div>' + tg('weights', 'Suggest a weight', 'Always a suggestion, never forced') + tg('moodOn', 'Mood check-in on open', 'Optional, skip any time') + '</div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">NOTIFICATIONS</span></div>' + tg('reminders', 'Reminders', 'Only things that lift you up') +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Quiet hours</div><div class="meta">Nothing between these</div></div><span class="meta">22:00 to 08:00</span></div></div>' +
+    '</section><aside class="d-right">' +
+    '<div class="card"><div class="cardhead"><span class="kicker">MODELS AND COST</span><span class="cardmeta">each install, one key</span></div>' +
+    '<div style="font:700 24px \'Bricolage Grotesque\',sans-serif;letter-spacing:-.5px">$2.10 <small style="font:400 12.5px \'Schibsted Grotesk\',sans-serif;color:var(--muted);letter-spacing:0">of $5 this month</small></div>' +
+    '<div style="height:6px;border-radius:99px;background:var(--chip);margin:4px 0 6px"><i style="display:block;width:42%;height:6px;background:var(--accent);border-radius:99px"></i></div>' +
+    '<p class="tiny">At the cap, model features pause until next month. Adding by hand always works.</p></div>' +
+    '<div class="card"><div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Backups</div><div class="meta">Before real data goes in</div></div><span class="meta">Not set up</span></div>' +
+    '<div class="rowitem"><div style="flex:1;min-width:0"><div class="tt">Update</div><div class="meta">You are up to date</div></div><button class="ghost" onclick="toast(\'You are up to date.\')">Check</button></div></div>' +
+    '</aside></div></main>');
+}
 const RENDER = {
   mood: sMood, quiet: sQuiet, busy: sBusy, arrange: sArrange,
   add: sAdd, added: sAdded, interview: sInterview, draft: sDraft,
   todos: sTodos, habits: sHabits, lasts: sLasts, goals: sGoals, goal: sGoal, checkin: sCheckin,
   task: sTask, delete: sDelete, notif: sNotif, settings: sSettings,
-  'd-overview': dOverview, 'd-goal': dGoal, 'd-checkin': dCheckin,
+  'd-overview': dOverview, 'd-goal': dGoal, 'd-checkin': dCheckin, 'd-settings': dSettings,
 };
 
 /* ---------- actions ---------- */
@@ -866,6 +954,7 @@ function setTheme(t) {
   state.appearance = t;
   render();
 }
+function setAccent(k) { state.accent = k; render(); }
 function setAppearance(t) {
   state.appearance = t;
   if (t === 'light' || t === 'dark') state.theme = t;
@@ -960,6 +1049,12 @@ function render() {
   document.getElementById('tb-dark').classList.toggle('on', state.theme === 'dark');
   const html = RENDER[id] ? RENDER[id]() : '';
   document.getElementById('mount').innerHTML = '<div class="scaler" id="scaler">' + html + '</div>';
+  const fr = document.querySelector('#mount .frame');
+  if (fr) {
+    const ac = accentColors()[state.accent] || accentColors().ink;
+    fr.style.setProperty('--accent', ac[state.theme]);
+    fr.style.setProperty('--on-accent', ac.inkText ? 'var(--bg)' : (state.theme === 'light' ? '#ffffff' : '#141416'));
+  }
   if (window.lucide) lucide.createIcons();
   fit();
 }

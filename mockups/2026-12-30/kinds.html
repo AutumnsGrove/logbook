@@ -87,6 +87,15 @@
   .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
   .looparrow svg.lucide { width: 18px; height: 18px; }
   .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 9px; background: #100f17; color: #9aa2ff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+  .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
+  .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -103,15 +112,18 @@ themes. Sample data is made up.</p>
 <figure>
 <div class="phone">
   <div class="toprow">
-    <button class="iconbtn" aria-label="Back">
-      <i data-lucide="arrow-left"></i>
-    </button>
-    <span class="kicker">To-dos</span>
-    <button class="iconbtn solid" aria-label="Add a to-do">
-      <i data-lucide="plus"></i>
-    </button>
+    <div class="brand"><span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook</div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Settings"><i data-lucide="settings"></i></button>
+      <button class="iconbtn solid" aria-label="Add"><i data-lucide="plus"></i></button>
+    </div>
   </div>
-  <h2 class="headline">4 <span>open</span></h2>
+  <div><div class="kicker">TO-DOS</div><h2 class="headline" style="margin-top:3px">4 <span>open</span></h2></div>
+  <div class="seg" role="group" aria-label="Kinds">
+    <button class="on">To-dos</button>
+    <button class="">Habits</button>
+    <button class="">Last done</button>
+  </div>
   <span class="pill green" style="align-self:flex-start">
     <i data-lucide="check"></i>
     2 done today
@@ -149,7 +161,12 @@ themes. Sample data is made up.</p>
     </div>
   </div>
   <div class="spacer"></div>
-  <button class="primary">Add a to-do</button>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn">Today</button>
+    <button class="navbtn on">To-dos</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
 </div>
 <figcaption><b>To-dos.</b> Indigo circles, sorted by weight, late ones flagged amber, finished ones
 fade out with a strikethrough.</figcaption>
@@ -159,15 +176,18 @@ fade out with a strikethrough.</figcaption>
 <figure>
 <div class="phone">
   <div class="toprow">
-    <button class="iconbtn" aria-label="Back">
-      <i data-lucide="arrow-left"></i>
-    </button>
-    <span class="kicker">Habits</span>
-    <button class="iconbtn" aria-label="Add a habit">
-      <i data-lucide="plus"></i>
-    </button>
+    <div class="brand"><span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook</div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Settings"><i data-lucide="settings"></i></button>
+      <button class="iconbtn solid" aria-label="Add"><i data-lucide="plus"></i></button>
+    </div>
   </div>
-  <h2 class="headline">This <span>week</span></h2>
+  <div><div class="kicker">HABITS</div><h2 class="headline" style="margin-top:3px">This <span>week</span></h2></div>
+  <div class="seg" role="group" aria-label="Kinds">
+    <button class="">To-dos</button>
+    <button class="on">Habits</button>
+    <button class="">Last done</button>
+  </div>
   <span class="pill green" style="align-self:flex-start">Times per week, not streaks</span>
   <div class="card">
     <div class="rowitem">
@@ -215,7 +235,12 @@ fade out with a strikethrough.</figcaption>
     </div>
   </div>
   <div class="spacer"></div>
-  <button class="primary">Add a habit</button>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn">Today</button>
+    <button class="navbtn on">To-dos</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
 </div>
 <figcaption><b>Habits.</b> Green rounded squares and a week of dots. Counts times per week, so a missed
 day resets nothing, and there is no streak pressure.</figcaption>
@@ -225,15 +250,18 @@ day resets nothing, and there is no streak pressure.</figcaption>
 <figure>
 <div class="phone">
   <div class="toprow">
-    <button class="iconbtn" aria-label="Back">
-      <i data-lucide="arrow-left"></i>
-    </button>
-    <span class="kicker">Last done</span>
-    <button class="iconbtn" aria-label="Add a last-done item">
-      <i data-lucide="plus"></i>
-    </button>
+    <div class="brand"><span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook</div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Settings"><i data-lucide="settings"></i></button>
+      <button class="iconbtn solid" aria-label="Add"><i data-lucide="plus"></i></button>
+    </div>
   </div>
-  <h2 class="headline">Last <span>done</span></h2>
+  <div><div class="kicker">LAST DONE</div><h2 class="headline" style="margin-top:3px">Last <span>done</span></h2></div>
+  <div class="seg" role="group" aria-label="Kinds">
+    <button class="">To-dos</button>
+    <button class="">Habits</button>
+    <button class="on">Last done</button>
+  </div>
   <div class="card" style="border-color: color-mix(in srgb, var(--amber) 35%, var(--line))">
     <div class="rowitem">
       <span class="amberbar" aria-hidden="true">
@@ -277,7 +305,12 @@ day resets nothing, and there is no streak pressure.</figcaption>
     <div style="padding:2px 0 2px 42px"><span class="bigago">41 days ago</span></div>
   </div>
   <div class="spacer"></div>
-  <button class="primary">Add a last-done item</button>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn">Today</button>
+    <button class="navbtn on">To-dos</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
 </div>
 <figcaption><b>Last done.</b> Amber, with the days ago in big type and a fat "Did it" pill. Once past the
 usual gap it says so in words as well as amber.</figcaption>

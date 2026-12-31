@@ -84,6 +84,12 @@
   .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
   .looparrow svg.lucide { width: 18px; height: 18px; }
   .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 9px; background: #100f17; color: #9aa2ff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+  .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -157,13 +163,12 @@ streak, and a plain log of things done. No progress bars, no scores.</figcaption
 <figure>
 <div class="phone">
   <div class="toprow">
-    <button class="iconbtn" aria-label="Back">
-      <i data-lucide="arrow-left"></i>
-    </button>
-    <span class="kicker">Check-in · December 2026</span>
-    <span style="width:44px"></span>
+    <div class="brand"><span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook</div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Settings"><i data-lucide="settings"></i></button>
+    </div>
   </div>
-  <h2 class="headline">What you <span>got done</span></h2>
+  <div><div class="kicker">CHECK-IN · DECEMBER 2026</div><h2 class="headline" style="margin-top:3px">What you <span>got done</span></h2></div>
   <p class="sub">Like a receipt for the month. What happened, not a score.</p>
   <div class="card receipt">
     <div class="rhead"><span class="kicker">LOGBOOK</span><span class="kicker">DEC 2026</span></div>
@@ -187,10 +192,11 @@ streak, and a plain log of things done. No progress bars, no scores.</figcaption
     </div>
   </div>
   <div class="spacer"></div>
-  <nav aria-label="Main" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
-    <button style="min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 13px 'Schibsted Grotesk',sans-serif">Today</button>
-    <button style="min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 13px 'Schibsted Grotesk',sans-serif">Goals</button>
-    <button style="min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 13px 'Schibsted Grotesk',sans-serif">Check-in</button>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn">Today</button>
+    <button class="navbtn">To-dos</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn on">Check-in</button>
   </nav>
 </div>
 <figcaption><b>The monthly check-in.</b> Receipt-style: what you actually got done, counted plainly,
