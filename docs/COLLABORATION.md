@@ -27,6 +27,25 @@ out:
 
 Do not build sync, accounts or a sharing screen until it is asked for.
 
+## Who owns what, building together
+Decision 49. While both build together, the work is split so each can move on their own machine
+without waiting on the other.
+
+| | Autumn | Arturo |
+|---|---|---|
+| Machine | Linux board, iPhone | Windows 11, Android |
+| Area | Go backend (`internal/**`, `cmd/**`, migrations), `web/src/lib/api.ts`, deploy and CI | Svelte frontend (`web/src/routes/**`, components, styles) |
+| First | A to-dos, B install on the board, D notification test | C Windows install and updater, then the frontend foundation from the mockups |
+
+- `web/src/lib/api.ts` is the contract between the two halves and only Autumn edits it. Each
+  endpoint lands in the same pull request as its typed function there and its shape in
+  `docs/API.md`.
+- Components never call `fetch`; they import from `api.ts` (`internal/invariants` checks this). So
+  the frontend can build screens against fixed sample data before an endpoint exists.
+- A frontend need that changes the backend goes in an issue labelled `backend` and assigned to
+  Autumn. The frontend issue says `Blocked by #<n>` until it lands.
+- A pull request that crosses the split says so in its body, so the other person reads it first.
+
 ## Trust and data
 - Write access to the repo reaches its workflows, and so its secrets. Both people are trusted with it.
 - Merged code runs against the other person's real data once they update. Say so plainly in the pull
