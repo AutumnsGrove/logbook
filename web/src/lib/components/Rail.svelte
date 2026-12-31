@@ -7,6 +7,11 @@
   import { groupTodos } from '../view';
   import Brand from './Brand.svelte';
 
+  // With the look on auto, the switch shows whichever is in use.
+  const shown = $derived.by(() => {
+    if (app.settings.appearance !== 'auto') return app.settings.appearance;
+    return document.documentElement.dataset.theme;
+  });
   const path = $derived(page.url.pathname);
   const under = (prefix: string) =>
     path === prefix || (prefix !== '/' && path.startsWith(`${prefix}/`));
@@ -26,8 +31,8 @@
     {#each ['light', 'dark'] as const as theme (theme)}
       <button
         type="button"
-        class={{ on: app.settings.appearance === theme }}
-        aria-pressed={app.settings.appearance === theme}
+        class={{ on: shown === theme }}
+        aria-pressed={shown === theme}
         onclick={() => app.change({ appearance: theme })}
       >
         {theme === 'light' ? 'Light' : 'Dark'}

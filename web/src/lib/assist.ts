@@ -39,11 +39,15 @@ function nextDate(today: string, dayOfMonth: number, month?: number): string | u
 type Rule = [RegExp, (m: RegExpMatchArray, today: string) => string | undefined];
 
 const rules: Rule[] = [
-  [new RegExp(`${lead}\\b(today|tonight)\\b`, 'i'), (_, t) => t],
-  [new RegExp(`${lead}\\btomorrow\\b`, 'i'), (_, t) => addDays(t, 1)],
+  [new RegExp(`${lead}\\b(today|tonight)\\b(?!['’])`, 'i'), (_, t) => t],
+  [new RegExp(`${lead}\\btomorrow\\b(?!['’])`, 'i'), (_, t) => addDays(t, 1)],
   [new RegExp(`${lead}\\bnext week\\b`, 'i'), (_, t) => addDays(t, 7)],
   [
-    new RegExp(`${lead}\\b(?:next\\s+)?(${weekdays.join('|')})\\b`, 'i'),
+    // A weekday is a date after "on", "by" or the like, or at the very end: not in "Sunday roast".
+    new RegExp(
+      `(?:\\s*\\b(?:by|before|on|due|next)\\b\\s*(?:next\\s+)?|\\s*\\b(?=\\w+\\W*$))\\b(${weekdays.join('|')})\\b(?!['’])`,
+      'i',
+    ),
     (m, t) => {
       const want = weekdays.indexOf((m[1] ?? '').toLowerCase());
       const gap = (want - dayDate(t).getDay() + 7) % 7;
