@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { addTodo, askUpdate, describeUpdate, listTodos, setDone, updateState } from './api';
+import {
+  addTodo,
+  askUpdate,
+  describeUpdate,
+  listTodos,
+  pushInfo,
+  pushSubscribe,
+  pushTest,
+  pushUnsubscribe,
+  setDone,
+  updateState,
+} from './api';
 
 const answer = (status: number, body = '{}') =>
   (async () => new Response(body, { status })) as typeof fetch;
@@ -50,5 +61,47 @@ describe('to-dos', () => {
   it('passes on what the server refused', async () => {
     await expect(addTodo('x', get(400, 'Give it a title.\n'))).rejects.toThrow('Give it a title.');
     await expect(listTodos(get(500, ''))).rejects.toThrow('500');
+  });
+});
+
+describe('notifications', () => {
+  const seen: [string, RequestInit | undefined][] = [];
+  const get = (status: number, body: string) =>
+    (async (url: string, init?: RequestInit) => {
+      seen.push([url, init]);
+      return new Response(body, { status });
+    }) as typeof fetch;
+
+  it('reads whether the server has a key', async () => {
+    await expect(pushInfo(get(200, '{"enabled":true,"public_key":"pub"}'))).resolves.toEqual({
+      enabled: true,
+      public_key: 'pub',
+    });
+  });
+
+  it('sends only the endpoint and keys the server stores', async () => {
+    seen.length = 0;
+    await pushSubscribe(
+      { endpoint: 'https://push.example/a', keys: { p256dh: 'k', auth: 'a' } },
+      get(201, '{"subscribed":true}'),
+    );
+    await pushUnsubscribe('https://push.example/a', get(200, '{"subscribed":false}'));
+    await expect(pushTest(get(200, '{"sent":1}'))).resolves.toEqual({ sent: 1 });
+    expect(seen.map(([url]) => url)).toEqual([
+      '/api/push/subscribe',
+      '/api/push/unsubscribe',
+      '/api/push/test',
+    ]);
+    expect(seen[0]?.[1]?.body).toBe(
+      '{"endpoint":"https://push.example/a","keys":{"p256dh":"k","auth":"a"}}',
+    );
+    expect(seen[1]?.[1]?.body).toBe('{"endpoint":"https://push.example/a"}');
+    expect(seen[2]?.[1]?.method).toBe('POST');
+  });
+
+  it('passes on a refusal sentence', async () => {
+    await expect(pushTest(get(502, 'Could not reach the push service.\n'))).rejects.toThrow(
+      'Could not reach the push service.',
+    );
   });
 });

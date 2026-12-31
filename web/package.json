@@ -13,7 +13,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@autumnsgrove/shell": "github:AutumnsGrove/shared-shell#c80cab1e2e629319052a8ee928b681ec7ab3fcc2",
+    "@autumnsgrove/shell": "github:AutumnsGrove/shared-shell#aa3b5be3442839e930939f428af79d79dbfc155c",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
