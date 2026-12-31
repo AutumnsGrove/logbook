@@ -59,6 +59,30 @@ Appended, never edited.
     month; adding by hand always works.
 30. 2026-12-30 (Autumn): offline. The app always works by hand. When the model is down or slow, what
     was typed is kept as a plain item, never lost.
+31. 2026-12-30 (Arturo): a goal can carry a loop of activities in a category; his example is "listen
+    to more music", with making a DJ set and practicing it.
+32. 2026-12-30 (Arturo): every task gets an artificial weight (how intense or time sensitive it is)
+    so important things sort up and are done on time. The guess is a suggestion, never forced, can
+    be adjusted, can be tuned over time from the person's intent, and can be switched off.
+33. 2026-12-30 (Autumn): pressing enter adds the task to the list. A decision model decides whether
+    it needs more information; if it does, it opens an interview-style details step like Lattice's
+    Fireside editor. Details can always be added later from the task.
+34. 2026-12-30 (Autumn): to-dos, habits and last done look different from one another. The more fun
+    they look, the better it feels to use.
+35. 2026-12-30 (Arturo): no progress bars on life goals. People and goals change all the time, and
+    scoring progress can feel intrusive.
+36. 2026-12-30 (Autumn, with Arturo): opening the app offers an optional mood check-in, 1 to 5 with
+    half steps. A higher mood suggests easy things to do, and the mood history is a wellbeing data
+    point.
+37. 2026-12-30 (Arturo): the dashboard opens with the most pertinent information right now. A quiet
+    day stays simple and chill; first things first, like drink water and brush teeth, come early.
+38. 2026-12-30 (Autumn): notifications are welcome when they make you feel good about yourself.
+39. 2026-12-30 (Autumn): goal boards for each coding project, alongside day-to-day chores like
+    calling the storage unit place.
+40. 2026-12-30 (Autumn and Arturo): the look takes after the Orra dashboard by Vlad Polishchuk (seen
+    on @theuinspo): calm cards and chips, a bold mixed-weight headline, two gradient stat cards for
+    the headline things, status rows with weights. The whole look and vibe.
+41. 2026-12-30 (Autumn and Arturo): both themes, light and dark. Arturo prefers light, Autumn dark.
 42. 2026-12-30 (Autumn): the icon is two faded log entries with the newest one ticked off and taking
     off as an arrow, indigo on a dark ground. An arrow was Arturo's suggestion. (31 to 41 are the
     design session's entries.)
