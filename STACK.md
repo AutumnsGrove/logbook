@@ -18,3 +18,4 @@ Every dependency, licence and reason. Go: standard library first.
 | @fontsource-variable/bricolage-grotesque, @fontsource-variable/schibsted-grotesk | OFL-1.1 | the mockups' two typefaces, served by the app itself |
 | @playwright/test | Apache-2.0 | browser tests against the real binary |
 | @axe-core/playwright | MPL-2.0 | accessibility checks inside those tests, test only |
+| github.com/AutumnsGrove/nova | MIT | the model calls (decision 13): its provider and decision packages, standard library only |

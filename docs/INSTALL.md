@@ -13,6 +13,7 @@ The image package on GHCR must be public, because both machines pull without a l
     git clone https://github.com/AutumnsGrove/logbook ~/Logbook
     cd ~/Logbook
     cp .env.example .env && chmod 600 .env      # set LOGBOOK_ALLOWED_HOSTS
+    # optional model helper: set `LOGBOOK_MODEL_KEY=` to your own OpenRouter key
     # optional notifications: add `LOGBOOK_VAPID_KEY=` from `docker run --rm ghcr.io/autumnsgrove/logbook:latest pushkey`
     sudo deploy/install.sh
     sudo tailscale serve --bg --https=8906 http://127.0.0.1:8906

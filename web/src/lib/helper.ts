@@ -1,0 +1,91 @@
+// Adding a to-do asks the model when this install has one, and the rules on the device when it does
+// not, is slow or fails. What was typed is never lost (decision 30).
+import { assistInterview, assistRead, type Draft, type Reading, type Turn } from './api';
+import { answer, needsQuestions, readDue, startInterview, type Interview } from './assist';
+
+export type Models = {
+  read: (text: string, today: string) => Promise<Reading>;
+  interview: (today: string, turns: Turn[]) => Promise<Draft>;
+};
+
+// Adding by hand never waits long on a model.
+const within =
+  (ms: number): typeof fetch =>
+  (url, init) =>
+    fetch(url, { ...init, signal: AbortSignal.timeout(ms) });
+
+export const models: Models = {
+  read: (text, today) => assistRead(text, today, within(4000)),
+  interview: (today, turns) => assistInterview(today, turns, within(12000)),
+};
+
+const enough = 'Got it. Ready when you are.';
+
+export async function judge(
+  model: Models | undefined,
+  words: string,
+  today: string,
+): Promise<{ needs: boolean; weight: number | undefined }> {
+  try {
+    if (model) {
+      const got = await model.read(words.trim(), today);
+      return { needs: got.needs_questions, weight: got.weight };
+    }
+  } catch {
+    // The rules answer instead.
+  }
+  return { needs: needsQuestions(words), weight: undefined };
+}
+
+async function modelTurn(model: Models, talk: Interview, today: string): Promise<Interview> {
+  const turns: Turn[] = talk.bubbles.map(({ who, text }) => ({ who, text }));
+  const got = await model.interview(today, turns);
+  const said = talk.bubbles.filter((b) => b.who === 'you').map((b) => b.text);
+  // Small models are poor at dates, so the words are read here when it finds none.
+  const read = said.map((text) => readDue(text, today).due).findLast(Boolean);
+  return {
+    ...talk,
+    asked: 'more',
+    title: got.title,
+    due: got.due_on || read || talk.due,
+    first: got.first_step || talk.first,
+    notes: got.notes ? got.notes.split('\n') : talk.notes,
+    bubbles: [...talk.bubbles, { who: 'app', text: got.question || enough }],
+  };
+}
+
+export async function begin(
+  model: Models | undefined,
+  words: string,
+  today: string,
+): Promise<Interview> {
+  const rules = startInterview(words, today);
+  if (!model) return rules;
+  try {
+    return await modelTurn(model, { ...rules, bubbles: rules.bubbles.slice(0, 1) }, today);
+  } catch {
+    return rules;
+  }
+}
+
+export async function reply(
+  model: Models | undefined,
+  talk: Interview,
+  text: string,
+  today: string,
+): Promise<Interview> {
+  const said = text.trim();
+  if (!said) return talk;
+  if (model) {
+    try {
+      const heard: Interview = {
+        ...talk,
+        bubbles: [...talk.bubbles, { who: 'you', text: said }],
+      };
+      return await modelTurn(model, heard, today);
+    } catch {
+      // The rules take the reply instead.
+    }
+  }
+  return answer(talk, said, today);
+}

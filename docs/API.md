@@ -219,7 +219,28 @@ One set per install, shared by every device that opens it.
 
 `appearance` is `light`, `dark` or `auto`; `accent` is `ink`, `indigo`, `violet`, `teal`, `coral` or
 `amber`; `widgets` is the dashboard in order, from the names above plus `mood`,
-each at most once (`mood` is off until added). `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
+each at most once (`mood` is off until added). `use_model` (default true) lets a configured
+model help. `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
+
+## The model helper
+Only when the install has `LOGBOOK_MODEL_KEY`. Nothing here writes a to-do: the browser saves through
+the to-do routes after a tap, and uses its own rules whenever these fail.
+
+### `GET /api/assist`
+`{"configured", "on", "paused", "spent_usd", "cap_usd", "chat_model", "decision_model"}`. `on` is
+the `use_model` setting; `paused` means this month's (UTC) cap is spent.
+
+### `POST /api/assist/read`
+Body `{"text": "...", "today": "YYYY-MM-DD"}`, text up to 500 characters. Replies
+`{"needs_questions": true, "weight": 1}` (1 light to 3 heavy).
+
+### `POST /api/assist/interview`
+Body `{"today", "turns": [{"who": "you", "text": "..."}]}`: up to 12 lines, the first yours, the
+rest `you` or `app`. Replies `{"question", "title", "due_on", "first_step", "notes"}`. An empty
+`question` means there is nothing more to ask; after three it is always empty. Title, step and notes
+are held to the words you typed.
+
+Errors: 400 bad input; 503 no key, switched off, or the cap is spent; 502 the model failed.
 
 ## `GET /api/backup`
 

@@ -5,8 +5,9 @@
 To-dos, habits and when you last did things.
 
 **Status:** early. The whole interface from the 2026-12-30 mockups works, in light and dark, on a
-phone and a computer. No language model is connected yet: the helper that reads dates, guesses a
-weight and asks for details is a set of plain rules that run on your device. Keep to test data until
+phone and a computer. With your own OpenRouter key, a model guesses how heavy a thing is and asks a
+few questions when the words are vague. Without one, or when it fails, plain rules on your device do
+that. Keep to test data until
 your copy has backups. The rest is in [PLAN.md](PLAN.md).
 
 ## What it does
@@ -43,6 +44,12 @@ your copy has backups. The rest is in [PLAN.md](PLAN.md).
 | `LOGBOOK_LOG_FILE` | none (console) | where the log goes when there is no console, as on Windows |
 | `LOGBOOK_UPDATE_TAG` | `latest` | updater only: another image tag or release, for testing rollback |
 | `LOGBOOK_VAPID_KEY` | none | Web Push private key from `logbook pushkey`; empty turns notifications off |
+| `LOGBOOK_MODEL_KEY` | none | this install's own OpenRouter key; empty means no model |
+| `LOGBOOK_MODEL_CAP_USD` | `5` | most the models may cost in a month (UTC), then they pause |
+| `LOGBOOK_DECISION_MODEL` | `typesafe/jev-1.16` | judges weight and whether to ask a question |
+| `LOGBOOK_CHAT_MODEL` | `openai/gpt-6-luna` | runs the short interview |
+| `LOGBOOK_MODEL_ZDR` | `true` | only providers that keep no data |
+| `LOGBOOK_MODEL_URL` | `https://openrouter.ai/api/v1` | another OpenRouter-compatible address |
 | `LOGBOOK_BACKUP_REMOTE` | `r2logbook:logbook-backups` | nightly backup target (an rclone remote; its credentials stay in rclone's config) |
 
 `logbook --env-file <path> serve` reads these from a file; a variable already set wins.

@@ -248,6 +248,7 @@ export type Settings = {
   quiet_to: string;
   timezone: string;
   widgets: WidgetName[];
+  use_model: boolean;
 };
 
 export const getSettings = (get: typeof fetch = fetch) => send<Settings>(get, '/api/settings');
@@ -258,3 +259,30 @@ export const saveSettings = (settings: Settings, get: typeof fetch = fetch) =>
 export type Backup = { last?: string };
 
 export const backupState = (get: typeof fetch = fetch) => send<Backup>(get, '/api/backup');
+
+export type ModelStatus = {
+  configured: boolean;
+  on: boolean;
+  paused: boolean;
+  spent_usd: number;
+  cap_usd: number;
+  chat_model?: string;
+  decision_model?: string;
+};
+export type Reading = { needs_questions: boolean; weight: number };
+export type Turn = { who: 'you' | 'app'; text: string };
+export type Draft = {
+  question: string;
+  title: string;
+  due_on?: string;
+  first_step?: string;
+  notes?: string;
+};
+
+export const assistStatus = (get: typeof fetch = fetch) => send<ModelStatus>(get, '/api/assist');
+
+export const assistRead = (text: string, today: string, get: typeof fetch = fetch) =>
+  send<Reading>(get, '/api/assist/read', { text, today });
+
+export const assistInterview = (today: string, turns: Turn[], get: typeof fetch = fetch) =>
+  send<Draft>(get, '/api/assist/interview', { today, turns });
