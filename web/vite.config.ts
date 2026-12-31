@@ -13,6 +13,8 @@ const api = { target: 'http://127.0.0.1:18906', changeOrigin: false };
 export default defineConfig(async ({ command }) => ({
   // 5180 keeps out of the way of Lattice's dev stack on 5173-5176. strictPort fails loudly instead
   // of quietly moving, so tools/task dev always opens the address it printed.
+  // A font inlined as a data: URL would be refused by the page's own content security policy.
+  build: { assetsInlineLimit: 0 },
   server: { port: 5180, strictPort: true, proxy: { '/api': api, '/healthz': api } },
   plugins: [
     await sveltekit({

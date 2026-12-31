@@ -1,556 +1,687 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { version } from '$app/env';
-  import { disablePush, enablePush, pushState, type PushState } from '@autumnsgrove/shell/push';
+  import { resolve } from '$app/paths';
   import {
-    addHabit,
-    addLastDone,
-    addTodo,
-    askUpdate,
-    describeUpdate,
-    listHabits,
-    listLastDone,
-    listTodos,
-    pushInfo,
-    pushSubscribe,
-    pushTest,
-    pushUnsubscribe,
-    setDone,
-    setHabitDay,
-    setLastDoneDay,
-    updateState,
-    type Habit,
-    type LastDone,
-    type PushInfo,
-    type Todo,
-    type UpdateState,
-  } from '../lib/api';
+    ArrowDown,
+    ArrowRight,
+    ArrowUp,
+    Check,
+    ChevronRight,
+    Clock,
+    GripVertical,
+    Plus,
+    Repeat2,
+    Sparkles,
+    X,
+  } from '@lucide/svelte';
+  import { setDone, type WidgetName } from '../lib/api';
+  import { addDays, dueLabel, longDate, monthName, monthOf, weekDays } from '../lib/dates';
+  import { app } from '../lib/store.svelte';
+  import {
+    doneCount,
+    doneDay,
+    groupTodos,
+    isDue,
+    nextInLoop,
+    openForToday,
+    pinnedTodo,
+    receipt,
+    suggestion,
+  } from '../lib/view';
+  import HabitRow from '../lib/components/HabitRow.svelte';
+  import LastCard from '../lib/components/LastCard.svelte';
+  import MoodFace from '../lib/components/MoodFace.svelte';
+  import PageHead from '../lib/components/PageHead.svelte';
+  import TodoRow from '../lib/components/TodoRow.svelte';
+  import TopBar from '../lib/components/TopBar.svelte';
 
-  let updates = $state<UpdateState>();
-  let problem = $state('');
+  const titles: Record<WidgetName, string> = {
+    pinned: 'Pinned item',
+    week: 'This week',
+    first: 'First things first',
+    today: 'Today',
+    again: 'Time to do again',
+    suggestion: 'Suggestion',
+    goal: 'Goal spotlight',
+    checkin: 'Monthly check-in',
+    mood: 'Mood',
+  };
+  // On a computer these sit in the narrow column.
+  const side: WidgetName[] = ['suggestion', 'goal', 'checkin', 'mood'];
+  const everything = Object.keys(titles) as WidgetName[];
 
-  async function load() {
-    try {
-      updates = await updateState();
-      problem = '';
-    } catch {
-      problem = 'Could not reach the server.';
-    }
+  const data = $derived({
+    todos: app.recent,
+    habits: app.habits,
+    lastDones: app.lastDones,
+    goals: app.goals,
+  });
+  const groups = $derived(groupTodos(app.todos, app.today));
+  const front = $derived(pinnedTodo(app.todos, app.today));
+  const list = $derived(openForToday(app.todos, app.today));
+  const daily = $derived(app.habits.filter((h) => h.per_week === 7));
+  const dailyDone = $derived(daily.filter((h) => h.days.includes(app.today)).length);
+  const due = $derived(
+    app.lastDones.filter((l) => isDue(l, app.today) || l.days.at(-1) === app.today),
+  );
+  const doneToday = $derived(app.recent.filter((t) => doneDay(t) === app.today).length);
+  const week = $derived(weekDays(app.today));
+  const thisWeek = $derived(doneCount(data, week[0]!, week[6]!));
+  const lastWeek = $derived(doneCount(data, addDays(week[0]!, -7), addDays(week[0]!, -1)));
+  const spotlight = $derived(app.goals.find((g) => g.kind === 'yearly') ?? app.goals[0]);
+  const month = $derived(monthOf(app.today));
+  const monthTotal = $derived(receipt(month, data).total);
+  const full = $derived(groups.today.length >= 4);
+
+  let dismissed = $state(localStorage.getItem('logbook-not-today'));
+  const idea = $derived(
+    dismissed === app.today ? undefined : suggestion(app.todos, app.goals, app.mood),
+  );
+  function notToday() {
+    dismissed = app.today;
+    localStorage.setItem('logbook-not-today', app.today);
   }
 
-  async function ask(what: 'check' | 'apply') {
-    try {
-      await askUpdate(what);
-      await load();
-    } catch {
-      problem = 'Could not send the request.';
-    }
+  function diff(now: number, before: number): string {
+    const n = now - before;
+    if (n === 0) return 'Same as last week';
+    return `${n > 0 ? '+' : ''}${n} from last week`;
   }
 
-  let todos = $state<Todo[]>();
-  let title = $state('');
-  let trouble = $state('');
-  let adding = $state(false);
-  const open = $derived(todos?.filter((t) => !t.done_at) ?? []);
-  const done = $derived(todos?.filter((t) => t.done_at) ?? []);
+  let arranging = $state(false);
+  let draft = $state<WidgetName[]>([]);
+  let dragging = $state<WidgetName>();
 
-  async function refresh() {
-    try {
-      todos = await listTodos();
-      trouble = '';
-    } catch {
-      trouble = 'Could not reach the server.';
-    }
+  function arrange() {
+    draft = [...app.settings.widgets];
+    arranging = true;
+  }
+  async function done() {
+    if (await app.change({ widgets: draft })) arranging = false;
+  }
+  function move(name: WidgetName, to: number) {
+    const rest = draft.filter((w) => w !== name);
+    rest.splice(Math.max(0, Math.min(to, rest.length)), 0, name);
+    draft = rest;
+  }
+  // Pointer events, so dragging works with a finger as well as a mouse.
+  function drag(event: PointerEvent) {
+    if (!dragging) return;
+    const over = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>('[data-widget]')?.dataset.widget as WidgetName | undefined;
+    if (over && over !== dragging) move(dragging, draft.indexOf(over));
   }
 
-  async function add(event: SubmitEvent) {
-    event.preventDefault();
-    if (adding || !title.trim()) return;
-    adding = true;
-    try {
-      await addTodo(title);
-      title = '';
-      await refresh();
-    } catch (error) {
-      // The words stay in the box so nothing typed is lost.
-      trouble = error instanceof Error ? error.message : 'Could not add it.';
-    }
-    adding = false;
-  }
-
-  async function tick(todo: Todo, box: HTMLInputElement) {
-    try {
-      await setDone(todo.id, box.checked);
-      await refresh();
-    } catch {
-      box.checked = !!todo.done_at;
-      trouble = 'Could not save that.';
-    }
-  }
-
-  let habits = $state<Habit[]>();
-  let lastDones = $state<LastDone[]>();
-  let kindsTrouble = $state('');
-  let habitTitle = $state('');
-  let habitPerWeek = $state(7);
-  let lastTitle = $state('');
-  let lastUsual = $state(5);
-  let kindAdding = $state(false);
-  let today = $state(dayString(new Date()));
-
-  function dayString(d: Date): string {
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${m}-${day}`;
-  }
-
-  // The Monday-to-Sunday week around today, in the phone's own calendar.
-  function thisWeek(): string[] {
-    const now = new Date();
-    const monday = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - ((now.getDay() + 6) % 7),
-    );
-    const out: string[] = [];
-    for (let i = 0; i < 7; i++) {
-      out.push(dayString(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+  const main = $derived(app.settings.widgets.filter((w) => !side.includes(w)));
+  const aside = $derived(app.settings.widgets.filter((w) => side.includes(w)));
+  // The two stat cards share a row when they are next to each other.
+  function rows(names: WidgetName[]): WidgetName[][] {
+    const stat = (w?: WidgetName) => w === 'pinned' || w === 'week';
+    const out: WidgetName[][] = [];
+    for (const name of names) {
+      const last = out.at(-1);
+      if (stat(name) && last?.length === 1 && stat(last[0])) last.push(name);
+      else out.push([name]);
     }
     return out;
   }
 
-  function weekCount(days: string[]): number {
-    const week = thisWeek();
-    return days.filter((d) => week.includes(d)).length;
+  let phone = $state(true);
+  function watchWidth() {
+    const wide = window.matchMedia('(min-width: 900px)');
+    const read = () => (phone = !wide.matches);
+    read();
+    wide.addEventListener('change', read);
+    return () => wide.removeEventListener('change', read);
   }
-
-  function daysAgo(day: string): number {
-    const then = new Date(`${day}T00:00:00`);
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.max(0, Math.round((start.getTime() - then.getTime()) / 86400000));
-  }
-
-  function describeLast(item: LastDone): string {
-    const last = item.days.at(-1);
-    if (!last)
-      return item.usual_days > 0 ? `usually every ${item.usual_days} days` : 'not done yet';
-    const ago = daysAgo(last);
-    const when =
-      ago === 0 ? 'Did it today' : ago === 1 ? 'Did it 1 day ago' : `Did it ${ago} days ago`;
-    if (item.usual_days <= 0) return when;
-    const usual = `usually every ${item.usual_days} days`;
-    return ago > item.usual_days
-      ? `${when} · ${usual} · time to do it again`
-      : `${when} · ${usual}`;
-  }
-
-  async function refreshKinds() {
-    today = dayString(new Date());
-    try {
-      [habits, lastDones] = await Promise.all([listHabits(), listLastDone()]);
-      kindsTrouble = '';
-    } catch {
-      kindsTrouble = 'Could not reach the server.';
-    }
-  }
-
-  async function addHabitSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    if (kindAdding || !habitTitle.trim()) return;
-    kindAdding = true;
-    try {
-      await addHabit(habitTitle, habitPerWeek);
-      habitTitle = '';
-      await refreshKinds();
-    } catch (error) {
-      kindsTrouble = error instanceof Error ? error.message : 'Could not add it.';
-    }
-    kindAdding = false;
-  }
-
-  async function tickHabit(habit: Habit, doneToday: boolean) {
-    try {
-      await setHabitDay(habit.id, today, doneToday);
-      await refreshKinds();
-    } catch (error) {
-      kindsTrouble = error instanceof Error ? error.message : 'Could not save that.';
-    }
-  }
-
-  async function addLastSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    if (kindAdding || !lastTitle.trim()) return;
-    kindAdding = true;
-    try {
-      await addLastDone(lastTitle, lastUsual);
-      lastTitle = '';
-      await refreshKinds();
-    } catch (error) {
-      kindsTrouble = error instanceof Error ? error.message : 'Could not add it.';
-    }
-    kindAdding = false;
-  }
-
-  async function didLast(item: LastDone, doneToday: boolean) {
-    try {
-      await setLastDoneDay(item.id, today, doneToday);
-      await refreshKinds();
-    } catch (error) {
-      kindsTrouble = error instanceof Error ? error.message : 'Could not save that.';
-    }
-  }
-
-  let push = $state<PushInfo>();
-  let notifications = $state<PushState>('unsupported');
-  let notice = $state('');
-  let notifying = $state(false);
-
-  async function loadPush() {
-    try {
-      push = await pushInfo();
-      notifications = await pushState();
-    } catch {
-      notice = 'Could not reach the server.';
-    }
-  }
-
-  async function turnOn() {
-    if (!push?.public_key) return;
-    notifying = true;
-    notice = '';
-    try {
-      const subscription = await enablePush(push.public_key);
-      await pushSubscribe(subscription);
-      notifications = await pushState();
-      notice = 'Notifications are on for this phone.';
-    } catch (error) {
-      notice = error instanceof Error ? error.message : 'Could not turn notifications on.';
-    }
-    notifying = false;
-  }
-
-  async function turnOff() {
-    notifying = true;
-    notice = '';
-    try {
-      const endpoint = await disablePush();
-      if (endpoint) await pushUnsubscribe(endpoint);
-      notifications = await pushState();
-      notice = 'Notifications are off for this phone.';
-    } catch {
-      notice = 'Could not turn notifications off.';
-    }
-    notifying = false;
-  }
-
-  async function sendTest() {
-    notifying = true;
-    notice = '';
-    try {
-      const sent = await pushTest();
-      notice =
-        sent.sent === 0
-          ? 'No phone has notifications on yet.'
-          : `Sent to ${sent.sent} ${sent.sent === 1 ? 'phone' : 'phones'}.`;
-    } catch (error) {
-      notice = error instanceof Error ? error.message : 'Could not send the notification.';
-    }
-    notifying = false;
-  }
-
-  onMount(() => {
-    void refresh();
-    void refreshKinds();
-    void load();
-    void loadPush();
-    // An installed app is resumed far more often than it is opened.
-    const resume = () => {
-      if (document.visibilityState !== 'visible') return;
-      void refresh();
-      void refreshKinds();
-      void loadPush();
-    };
-    document.addEventListener('visibilitychange', resume);
-    return () => document.removeEventListener('visibilitychange', resume);
-  });
 </script>
 
-{#snippet row(todo: Todo)}
-  <li>
-    <label class={{ done: !!todo.done_at }}>
-      <input
-        type="checkbox"
-        checked={!!todo.done_at}
-        onchange={(event) => tick(todo, event.currentTarget)}
-      />
-      <span>{todo.title}</span>
-    </label>
-  </li>
+<svelte:head><title>Today · Logbook</title></svelte:head>
+
+{#snippet ticks(filled: number)}
+  <div class="ticks" aria-hidden="true">
+    {#each [0, 1, 2, 3, 4, 5, 6, 7] as n (n)}<i class={{ on: n < filled }}></i>{/each}
+  </div>
 {/snippet}
 
-<main>
-  <h1>Logbook</h1>
-
-  <form onsubmit={add}>
-    <label for="title">New to-do</label>
-    <div>
-      <input id="title" bind:value={title} maxlength="500" autocomplete="off" />
-      <button type="submit" disabled={adding}>Add</button>
-    </div>
-  </form>
-  <p role="alert">{trouble}</p>
-
-  <section aria-labelledby="open">
-    <h2 id="open">To-dos</h2>
-    {#if !todos}
-      <p>Loading.</p>
-    {:else if open.length === 0}
-      <p>Nothing to do.</p>
+{#snippet widget(name: WidgetName)}
+  {#if name === 'pinned'}
+    {#if front}
+      {const todo = $derived(front.todo)}
+      <div class="grad orange">
+        <div class="gradtop">
+          <span class="gradlabel">{front.pinned ? 'Pinned' : 'Next up'}</span>
+          {#if todo.weight}<span class="gpill">
+              {['', 'Light', 'Medium', 'Heavy'][todo.weight]}
+            </span>{/if}
+        </div>
+        <a class="gradbig" href={resolve('/todos/[id]', { id: todo.id })}>{todo.title}</a>
+        <div class="gradbottom">
+          <span>{dueLabel(todo.due_on, app.today)}</span>
+          <button
+            type="button"
+            class="gradbtn"
+            aria-label="Tick off {todo.title}"
+            onclick={() =>
+              app.run(() => setDone(todo.id, true), {
+                text: 'Done. Nice.',
+                undo: () => setDone(todo.id, false),
+              })}
+          >
+            <Check size={18} aria-hidden="true" />
+          </button>
+        </div>
+        {@render ticks(Math.round(((todo.weight ?? 0) * 8) / 3))}
+      </div>
+    {:else}
+      <div class="grad orange">
+        <span class="gradlabel">Pinned</span>
+        <div class="gradbig">Nothing pressing</div>
+        <div class="gradbottom"><span>Pin a to-do to keep it here</span></div>
+      </div>
     {/if}
-    <ul>
-      {#each open as todo (todo.id)}{@render row(todo)}{/each}
-    </ul>
-  </section>
-
-  {#if done.length > 0}
-    <section aria-labelledby="done">
-      <h2 id="done">Done</h2>
-      <ul>
-        {#each done as todo (todo.id)}{@render row(todo)}{/each}
+  {:else if name === 'week'}
+    <a class="grad green" href={resolve('/check-in')}>
+      <div class="gradtop">
+        <span class="gradlabel">This week</span>
+        {#if thisWeek > 0}<span class="gpill">Nice</span>{/if}
+      </div>
+      <div class="gradbig">
+        <span class="num">{thisWeek}</span>
+        <small>{thisWeek === 1 ? 'thing done' : 'things done'}</small>
+      </div>
+      <div class="gradbottom"><span>{diff(thisWeek, lastWeek)}</span></div>
+      {@render ticks(thisWeek)}
+    </a>
+  {:else if name === 'first'}
+    <section class="card" aria-label={titles.first}>
+      <div class="cardhead">
+        <h2 class="kicker">{titles.first}</h2>
+        <a class="linkbtn" href={resolve('/habits')} aria-label="Open habits">
+          {daily.length ? `${dailyDone} of ${daily.length}` : 'Habits'}<ChevronRight size={13} />
+        </a>
+      </div>
+      {#each daily as habit (habit.id)}<HabitRow {habit} />{:else}
+        <p class="empty">A habit for every day shows up here.</p>
+      {/each}
+    </section>
+  {:else if name === 'today'}
+    <section class="card" aria-label={titles.today}>
+      <div class="cardhead">
+        <h2 class="kicker">Today</h2>
+        <a class="linkbtn" href={resolve('/todos')} aria-label="Open all to-dos">
+          {groups.open} open<ChevronRight size={13} />
+        </a>
+      </div>
+      <ul class="rows">
+        {#each list as todo (todo.id)}<TodoRow {todo} />{:else}
+          <li class="empty">{groups.open ? 'Nothing else for today.' : 'Nothing to do.'}</li>
+        {/each}
       </ul>
     </section>
-  {/if}
-
-  <section aria-labelledby="habits">
-    <h2 id="habits">Habits</h2>
-    <form onsubmit={addHabitSubmit}>
-      <label for="habit-title">New habit</label>
-      <div>
-        <input id="habit-title" bind:value={habitTitle} maxlength="500" autocomplete="off" />
+  {:else if name === 'again'}
+    {#each due as item (item.id)}<LastCard {item} compact />{/each}
+  {:else if name === 'suggestion'}
+    {#if idea}
+      <div class="card suggest">
+        <span class="spark" aria-hidden="true"><Sparkles size={13} /></span>
+        <a
+          class="grow rowlink"
+          href={idea.about === 'todo'
+            ? resolve('/todos/[id]', { id: idea.id })
+            : resolve('/goals/[id]', { id: idea.id })}
+        >
+          <div class="tt">{idea.title}</div>
+          <div class="meta">{idea.why}</div>
+        </a>
+        <button type="button" class="textbtn" onclick={notToday}>Not today</button>
       </div>
-      <div class="second">
-        <label class="inline" for="habit-per-week">Times a week</label>
-        <select id="habit-per-week" bind:value={habitPerWeek}>
-          {#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
-            <option value={n}>{n}</option>
-          {/each}
-        </select>
-        <button type="submit" disabled={kindAdding}>Add</button>
-      </div>
-    </form>
-    {#if !habits}
-      <p>Loading.</p>
-    {:else if habits.length === 0}
-      <p>No habits yet.</p>
     {/if}
-    <ul>
-      {#each habits ?? [] as habit (habit.id)}
-        <li class="kind">
-          <div>
-            <span>{habit.title}</span>
-            <small>{weekCount(habit.days)} of {habit.per_week} this week</small>
-          </div>
-          <button type="button" onclick={() => tickHabit(habit, !habit.days.includes(today))}>
-            {habit.days.includes(today) ? 'Undo today' : 'Tick today'}
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </section>
-
-  <section aria-labelledby="last-done">
-    <h2 id="last-done">Last done</h2>
-    <form onsubmit={addLastSubmit}>
-      <label for="last-title">New last done</label>
-      <div>
-        <input id="last-title" bind:value={lastTitle} maxlength="500" autocomplete="off" />
+  {:else if name === 'goal'}
+    <section class="card" aria-label={titles.goal}>
+      <div class="cardhead">
+        <h2 class="kicker">{titles.goal}</h2>
+        {#if spotlight}
+          <a class="linkbtn" href={resolve('/goals/[id]', { id: spotlight.id })}>
+            Open goal<ChevronRight size={13} />
+          </a>
+        {:else}
+          <a class="linkbtn" href={resolve('/goals')}>Goals<ChevronRight size={13} /></a>
+        {/if}
       </div>
-      <div class="second">
-        <label class="inline" for="last-usual">Usually every (days)</label>
-        <input
-          id="last-usual"
-          type="number"
-          min="0"
-          max="3650"
-          bind:value={lastUsual}
-          inputmode="numeric"
-        />
-        <button type="submit" disabled={kindAdding}>Add</button>
+      {#if spotlight}
+        <div class="tt">{spotlight.title}</div>
+        {#if nextInLoop(spotlight)}
+          <div class="meta">Next in the loop: {nextInLoop(spotlight)}</div>
+        {/if}
+        {#if spotlight.entries[0]}
+          <div class="meta">Last thing: {spotlight.entries[0].title}</div>
+        {/if}
+      {:else}
+        <p class="empty">No goals yet.</p>
+      {/if}
+    </section>
+  {:else if name === 'checkin'}
+    <section class="card" aria-label={titles.checkin}>
+      <div class="cardhead">
+        <h2 class="kicker">{monthName(month)}</h2>
+        <a class="linkbtn" href={resolve('/check-in')}>See the receipt<ChevronRight size={13} /></a>
       </div>
-    </form>
-    {#if !lastDones}
-      <p>Loading.</p>
-    {:else if lastDones.length === 0}
-      <p>Nothing here yet.</p>
-    {/if}
-    <ul>
-      {#each lastDones ?? [] as item (item.id)}
-        <li class="kind">
-          <div>
-            <span>{item.title}</span>
-            <small>{describeLast(item)}</small>
-          </div>
-          <button type="button" onclick={() => didLast(item, !item.days.includes(today))}>
-            {item.days.includes(today) ? 'Undo today' : 'Did it'}
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </section>
-  <p role="alert">{kindsTrouble}</p>
-
-  <section aria-labelledby="notifications">
-    <h2 id="notifications">Notifications</h2>
-    {#if !push}
-      <p>Loading.</p>
-    {:else if !push.enabled}
-      <p>Notifications are not set up on this install.</p>
-    {:else if notifications === 'unsupported'}
-      <p>This browser cannot show notifications.</p>
-    {:else if notifications === 'install-first'}
-      <p>Add Logbook to your Home Screen first, then turn notifications on from there.</p>
-    {:else if notifications === 'denied'}
-      <p>Allow notifications for Logbook in your browser or phone settings.</p>
-    {:else if notifications === 'off'}
-      <p>Turn them on to get a test notification on this phone.</p>
-      <button type="button" onclick={turnOn} disabled={notifying}>Turn on notifications</button>
-    {:else}
-      <p>Notifications are on for this phone.</p>
-      <button type="button" onclick={sendTest} disabled={notifying}>
-        Send a test notification
-      </button>
-      <button type="button" onclick={turnOff} disabled={notifying}>Turn off</button>
-    {/if}
-    <p role="status">{notice}</p>
-  </section>
-
-  <section aria-labelledby="updates">
-    <h2 id="updates">Updates</h2>
-    <p role="status">{problem || (updates ? describeUpdate(updates) : 'Loading.')}</p>
-    <button type="button" onclick={() => ask('check')} disabled={!updates?.installed}>Check</button>
-    <button
-      type="button"
-      onclick={() => ask('apply')}
-      disabled={!updates?.installed || !updates.available?.update_available}
-    >
-      Update
+      <p><span class="total">{monthTotal}</span> <span class="meta">done this month</span></p>
+    </section>
+  {:else if name === 'mood'}
+    <button type="button" class="card moodcard" onclick={() => (app.askingMood = true)}>
+      <MoodFace value={app.mood} size={32} />
+      <span class="grow">
+        <span class="tt">How are you feeling?</span>
+        <span class="meta">{app.mood === undefined ? 'Not rated today' : `${app.mood} today`}</span>
+      </span>
     </button>
-    <p><small>Build {version}</small></p>
-  </section>
-</main>
+  {/if}
+{/snippet}
+
+{#snippet stack(names: WidgetName[])}
+  {#each rows(names) as row (row[0])}
+    {#if row.length === 2 || row[0] === 'pinned' || row[0] === 'week'}
+      <div class={['gradrow', { single: row.length === 1 }]}>
+        {#each row as name (name)}{@render widget(name)}{/each}
+      </div>
+    {:else}
+      {@render widget(row[0]!)}
+    {/if}
+  {/each}
+{/snippet}
+
+<div class="page" {@attach watchWidth}>
+  {#if arranging}
+    <div class="toprow">
+      <button type="button" class="textbtn" onclick={() => (arranging = false)}>Cancel</button>
+      <span class="kicker">Arrange</span>
+      <button type="button" class="ghost" onclick={done}>Done</button>
+    </div>
+    <h1 class="headline">Move things <span>around</span></h1>
+    <p class="sub">Drag a widget by its handle or use the arrows. Add new ones below.</p>
+    <ol class="rows arrange">
+      {#each draft as name, i (name)}
+        <li class={['widget', { dragging: dragging === name }]} data-widget={name}>
+          <span
+            class="grip"
+            aria-hidden="true"
+            onpointerdown={(event) => {
+              dragging = name;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onpointermove={drag}
+            onpointerup={() => (dragging = undefined)}
+            onpointercancel={() => (dragging = undefined)}
+          >
+            <GripVertical size={18} />
+          </span>
+          <span class="grow tt">{titles[name]}</span>
+          <button
+            type="button"
+            class="textbtn"
+            aria-label="Move {titles[name]} up"
+            disabled={i === 0}
+            onclick={() => move(name, i - 1)}
+          >
+            <ArrowUp size={16} />
+          </button>
+          <button
+            type="button"
+            class="textbtn"
+            aria-label="Move {titles[name]} down"
+            disabled={i === draft.length - 1}
+            onclick={() => move(name, i + 1)}
+          >
+            <ArrowDown size={16} />
+          </button>
+          <button
+            type="button"
+            class="textbtn"
+            aria-label="Remove {titles[name]}"
+            onclick={() => (draft = draft.filter((w) => w !== name))}
+          >
+            <X size={16} />
+          </button>
+        </li>
+      {/each}
+    </ol>
+    {#if draft.length < everything.length}
+      <div class="card">
+        <div class="cardhead">
+          <h2 class="kicker">Add a widget</h2>
+          <span class="cardmeta">tap to add</span>
+        </div>
+        <div class="options">
+          {#each everything.filter((w) => !draft.includes(w)) as name (name)}
+            <button type="button" class="option" onclick={() => (draft = [...draft, name])}>
+              {titles[name]}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+  {:else}
+    <TopBar add="todo">
+      {#snippet extra()}
+        <button type="button" class="iconbtn" aria-label="Arrange widgets" onclick={arrange}>
+          <GripVertical size={20} />
+        </button>
+      {/snippet}
+    </TopBar>
+    <PageHead
+      kicker={longDate(app.today)}
+      lead={full ? 'A full' : 'Today'}
+      tail={full ? 'day' : 'overview'}
+    >
+      {#snippet actions()}
+        <button type="button" class="ghost" onclick={arrange}>Arrange</button>
+        <button type="button" class="primary" onclick={() => (app.adding = 'todo')}>
+          <Plus size={16} />Add
+        </button>
+      {/snippet}
+    </PageHead>
+
+    <div class="chips">
+      <button type="button" class="chip" onclick={() => (app.askingMood = true)}>
+        <span class="chipicon"><MoodFace value={app.mood} size={16} /></span>
+        <span>
+          <span class="chiplabel">Mood</span>
+          <span class="chipval">{app.mood ?? 'Not rated'}</span>
+        </span>
+      </button>
+      <a class="chip" href={resolve('/todos')}>
+        <span class="chipicon"><Clock size={13} aria-hidden="true" /></span>
+        <span>
+          <span class="chiplabel">Due</span>
+          <span class="chipval">{groups.today.length} <small>today</small></span>
+        </span>
+      </a>
+      <a class="chip" href={resolve('/todos')}>
+        <span class="chipicon"><Check size={13} aria-hidden="true" /></span>
+        <span>
+          <span class="chiplabel">Done</span>
+          <span class="chipval">{doneToday} <small>today</small></span>
+        </span>
+      </a>
+      {#if !phone}
+        <a class="chip" href={resolve('/check-in')}>
+          <span class="chipicon"><Repeat2 size={13} aria-hidden="true" /></span>
+          <span>
+            <span class="chiplabel">Check-ins</span>
+            <span class="chipval">
+              {app.moods.filter((m) => m.day.startsWith(month)).length}
+              <small>this month</small>
+            </span>
+          </span>
+        </a>
+      {/if}
+    </div>
+
+    {#if !app.loaded}
+      <p class="empty">Loading.</p>
+    {:else if phone}
+      {@render stack(app.settings.widgets)}
+    {:else}
+      <div class="columns">
+        <div class="column">{@render stack(main)}</div>
+        <div class="column">{@render stack(aside)}</div>
+      </div>
+    {/if}
+    {#if app.loaded && app.settings.widgets.length === 0}
+      <p class="empty">
+        Your dashboard is empty.
+        <button type="button" class="textbtn" onclick={arrange}>
+          Add a widget<ArrowRight size={14} />
+        </button>
+      </p>
+    {/if}
+  {/if}
+</div>
 
 <style>
-  :global(body) {
-    margin: 0;
-    background: #101014;
-    color: #f2f2f5;
-    font-family: system-ui, sans-serif;
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
-  main {
-    max-width: 36rem;
-    margin: 0 auto;
-    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-      max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  }
-  h2 {
-    font-weight: 400;
-    font-size: 1.25rem;
-  }
-  form > div {
+  .chip {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-  }
-  form > div.second select {
-    flex: 0 0 auto;
-  }
-  form input,
-  form select {
-    flex: 1;
+    align-items: center;
+    gap: 7px;
     min-width: 0;
-    min-height: 44px;
-    padding: 0 0.75rem;
-    /* 16px or more, or iPhone zooms the page on focus. */
-    font: inherit;
-    background: #1c1c22;
-    color: inherit;
-    border: 1px solid #8a8a94;
-    border-radius: 4px;
+    min-height: 52px;
+    padding: 7px 8px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    text-align: left;
+    text-decoration: none;
   }
-  form .inline {
+  .chip > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .chipicon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--chip);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
-    align-self: center;
-    font-size: 0.875rem;
   }
-  form input[type='number'] {
-    flex: none;
-    width: 5rem;
+  .chiplabel {
+    font: 600 9.5px/1.2 var(--body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  li.kind {
+  .chipval {
+    font: 600 14px/1.25 var(--body);
+    white-space: nowrap;
+  }
+  .chipval small {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .gradrow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gradrow.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grad {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 134px;
+    padding: 12px 12px 10px;
+    border-radius: 20px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .orange {
+    background: linear-gradient(135deg, #cf4a0c 0%, #bd250a 55%, #741100 100%);
+  }
+  .green {
+    background: linear-gradient(135deg, #3f8a2a 0%, #2b7536 55%, #0f4f31 100%);
+  }
+  .gradtop {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 44px;
+    gap: 6px;
   }
-  li.kind div {
-    display: flex;
-    flex-direction: column;
+  .gradlabel {
+    font: 600 10px var(--body);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .gpill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    font: 600 9.5px var(--body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .gradbig {
+    margin-top: 4px;
+    font: 600 19px/1.15 var(--display);
+    letter-spacing: -0.2px;
+    text-decoration: none;
     overflow-wrap: anywhere;
   }
-  li.kind small {
-    color: #a0a0aa;
+  .num {
+    display: block;
+    font-size: 31px;
+    line-height: 1;
   }
-  ul {
-    list-style: none;
+  .gradbig small {
+    display: block;
+    font: 500 11px var(--body);
+  }
+  .gradbottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    font-size: 11.5px;
+  }
+  .gradbtn {
+    width: 44px;
+    height: 44px;
+    margin: 0 -4px -4px 0;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
+    flex: none;
   }
-  li label {
+  .ticks {
+    display: flex;
+    gap: 3px;
+    padding-top: 3px;
+  }
+  .ticks i {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .ticks i.on {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  h2.kicker {
+    margin: 0;
+  }
+  .suggest {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 44px;
-    overflow-wrap: anywhere;
+    gap: 9px;
   }
-  li input {
+  .spark {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--chip);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    accent-color: #7a5cd6;
   }
-  .done {
-    color: #a0a0aa;
-    text-decoration: line-through;
+  .total {
+    font: 700 34px var(--display);
+    letter-spacing: -1px;
   }
-  [role='alert'] {
-    color: #ffb4ab;
+  .moodcard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    width: 100%;
   }
-  section[aria-labelledby='habits'],
-  section[aria-labelledby='last-done'],
-  section[aria-labelledby='notifications'],
-  section[aria-labelledby='updates'] {
-    margin-top: 3rem;
-    border-top: 1px solid #34343c;
+  .moodcard .grow {
+    display: flex;
+    flex-direction: column;
   }
-  input:focus-visible {
-    outline: 3px solid #7a5cd6;
-    outline-offset: 2px;
+  .arrange {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
   }
-  h1 {
-    font-weight: 300;
-    font-size: 2.5rem;
-    border-bottom: 4px solid #7a5cd6;
+  .widget {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1.5px dashed var(--edge);
+    border-radius: 18px;
+    background: var(--card);
   }
-  button {
+  .widget.dragging {
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .grip {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .option {
     min-height: 44px;
-    min-width: 6rem;
-    margin-right: 0.5rem;
-    font: inherit;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--chip);
+    font-size: 13px;
   }
-  button:focus-visible {
-    outline: 3px solid #7a5cd6;
-    outline-offset: 2px;
+  @media (min-width: 900px) {
+    .chips {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .chip {
+      min-height: 64px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      gap: 10px;
+    }
+    .chipval {
+      font-size: 18px;
+    }
+    .grad {
+      min-height: 146px;
+      padding: 16px 16px 12px;
+      border-radius: 22px;
+    }
+    .gradbig {
+      font-size: 23px;
+    }
+    .num {
+      font-size: 36px;
+    }
   }
 </style>

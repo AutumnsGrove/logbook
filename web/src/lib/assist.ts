@@ -51,7 +51,10 @@ const rules: Rule[] = [
     },
   ],
   [
-    new RegExp(`${lead}\\b(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${monthName}\\b`, 'i'),
+    new RegExp(
+      `${lead}\\b(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${monthName}\\b`,
+      'i',
+    ),
     (m, t) => nextDate(t, Number(m[1]), monthIndex(m[2])),
   ],
   [

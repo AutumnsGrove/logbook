@@ -105,7 +105,8 @@ describe('the rest of the day', () => {
     expect(suggestion(todos, [goal], 3)).toEqual({
       title: 'You could bake it again today.',
       why: 'For your goal · Bake more bread',
-      href: '/goals/g',
+      about: 'goal',
+      id: 'g',
     });
     expect(suggestion(todos, [], undefined)).toBeUndefined();
   });
