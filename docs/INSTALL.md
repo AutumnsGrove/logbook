@@ -25,7 +25,36 @@ Uninstall: `docker compose down`, `sudo systemctl disable --now logbook-update.p
 remove the unit files.
 
 ## Windows 11
-**Not supported yet.** It will be a native program, not Docker: `PLATFORMS.md` has the plan. Do not
-adapt the Linux steps.
-The app has no features yet, so there is nothing to lose by waiting. To see it on Windows today, use
-the dev stack in `GETTING-STARTED.md`.
+A native program, not Docker. **New: not yet proved on a real machine.** Use test data only. You need
+git, and Tailscale signed in with "Run unattended" on.
+
+    git clone https://github.com/AutumnsGrove/logbook $HOME\Logbook
+    cd $HOME\Logbook
+
+Then, in PowerShell opened with **Run as administrator**, in that folder:
+
+    powershell -ExecutionPolicy Bypass -File deploy\windows\install.ps1
+    tailscale serve --bg --https=8906 http://127.0.0.1:8906
+
+It downloads the newest release and checks its checksum. To install a program you built yourself
+(`go run ./tools/task build`), add `-FromFile bin\logbook.exe`; Update then replaces it with the
+newest release.
+
+| What | Where |
+|---|---|
+| Program, updater, settings (`.env`) | `C:\Program Files\Logbook` |
+| Database, snapshots, logs | `C:\ProgramData\Logbook` |
+| Tasks | `Logbook` (LOCAL SERVICE) and `Logbook Updater` (SYSTEM) in Task Scheduler |
+
+Check it: `curl.exe -s http://127.0.0.1:8906/healthz`. A sleeping PC answers nobody.
+
+Stop it: stop `Logbook Updater` first, then `Logbook`, or the updater starts it again.
+
+Restore: stop both, copy a snapshot over `data\logbook.db`, delete the `-wal` and `-shm` files beside
+it, start both.
+
+Uninstall: as administrator, `& "C:\Program Files\Logbook\uninstall.ps1"`. Your data stays unless you
+add `-RemoveData`.
+
+An update replaces the program, not the two scripts. When they change, pull and run `install.ps1`
+again; your settings and data are kept.

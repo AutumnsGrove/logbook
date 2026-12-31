@@ -23,20 +23,21 @@
   alone, labels a screen reader can read (VoiceOver and TalkBack).
 - Test browsers in both engines: Chromium for Android, WebKit for iPhone.
 
-## Running on Windows: planned, not built
-The same Go code as the board, packaged a second way. None of this has been run yet.
+## Running on Windows: built, not yet proved
+The same Go code as the board, packaged a second way (`INSTALL.md`). CI tests the updater; the
+release, the scheduled tasks and the phone have not been tried yet.
 
 - **Why not Docker:** Docker Desktop runs only while a Windows user is signed in, its host
   networking is opt-in and had a reported restart bug, and SQLite on a Windows folder mount can
   corrupt.
 - **Publishing:** GitHub Actions builds the `.exe` and its checksum on every merge to `main`, in the
-  same run that publishes the image, with the same version string.
-- **Running:** a Task Scheduler task starts it at boot under a limited account, with nobody signed
-  in. It listens on `127.0.0.1` like the board, so no rule needs an exception.
+  same run that publishes the image, with the same version string, as a GitHub release.
+- **Running:** a Task Scheduler task starts it at boot as LOCAL SERVICE, with nobody signed in. It listens on `127.0.0.1` like the board, so no rule needs an exception.
 - **Updating:** from inside the app, the same buttons and signal files as the board. A PowerShell
   script run by Task Scheduler downloads the release, checks its checksum, snapshots the database,
   stops the app, swaps the file, waits for health and rolls back if that fails. It ports
-  `deploy/watcher/update.sh` with its tests.
+  `deploy/watcher/update.sh` with its tests. It runs as SYSTEM, so the program and scripts live where
+  only an administrator can write; the app can only ask it for "latest".
 - **Reaching it:** Tailscale with "Run unattended" on, and `tailscale serve --bg`.
 - **Testing:** the Windows CI job runs the real binary and the updater script.
 - **Backups** go to Arturo's own Cloudflare account.
