@@ -37,6 +37,16 @@ var migrations = []string{
 		done_at    TEXT,
 		deleted_at TEXT
 	) STRICT`,
+	// One row per phone that turned notifications on. The endpoint is the push service's URL and
+	// the browser gives a new one when a subscription is replaced.
+	`CREATE TABLE push_subscriptions (
+		endpoint   TEXT PRIMARY KEY,
+		p256dh     TEXT NOT NULL,
+		auth       TEXT NOT NULL,
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	) STRICT`,
 }
 
 // Open creates the file private to its owner and brings it up to date.

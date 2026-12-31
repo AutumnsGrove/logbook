@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/AutumnsGrove/logbook/internal/push"
 )
 
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
@@ -30,6 +32,26 @@ func TestHealthcheck(t *testing.T) {
 				t.Fatalf("got %v", err)
 			}
 		})
+	}
+}
+
+func TestPushkeyAndBadKey(t *testing.T) {
+	var out bytes.Buffer
+	if err := run(t.Context(), []string{"pushkey"}, env(nil), &out); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := push.New(strings.TrimSpace(out.String())); err != nil {
+		t.Fatalf("pushkey printed something unusable: %v", err)
+	}
+
+	dir := t.TempDir()
+	getenv := env(map[string]string{
+		"LOGBOOK_DATA_DIR":   filepath.Join(dir, "data"),
+		"LOGBOOK_UPDATE_DIR": filepath.Join(dir, "signal"),
+		"LOGBOOK_VAPID_KEY":  "not a key",
+	})
+	if err := run(t.Context(), []string{"serve"}, getenv, &out); err == nil || !strings.Contains(err.Error(), "LOGBOOK_VAPID_KEY") {
+		t.Fatalf("a bad key must stop startup, got %v", err)
 	}
 }
 

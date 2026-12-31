@@ -4,8 +4,8 @@
 
 To-dos, habits and when you last did things.
 
-**Status:** the skeleton. It serves a page, keeps an empty database, and can update itself. The
-features are not built yet: see [PLAN.md](PLAN.md).
+**Status:** early. To-dos work, it installs and updates itself, and it can send Web Push
+test notifications. The rest is in [PLAN.md](PLAN.md).
 
 ## Start here
 | You want to | Read |
@@ -28,8 +28,12 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as Atrium |
 | `LOGBOOK_LOG_FILE` | none (console) | where the log goes when there is no console, as on Windows |
 | `LOGBOOK_UPDATE_TAG` | `latest` | updater only: another image tag or release, for testing rollback |
+| `LOGBOOK_VAPID_KEY` | none | Web Push private key from `logbook pushkey`; empty turns notifications off |
 
 `logbook --env-file <path> serve` reads these from a file; a variable already set wins.
+
+Make a notification key for a new install with `go run ./cmd/logbook pushkey` (in the image,
+`/logbook pushkey`), and keep the output only in `.env`.
 
 ## The icon
 Two past entries, faded, and the newest one ticked off and taking off. The art is in

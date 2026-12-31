@@ -32,6 +32,8 @@ type Config struct {
 	Web          fs.FS
 	Update       update.Dir
 	Todos        Todos
+	Push         Pusher
+	PushStore    PushStore
 }
 
 var loopbackHosts = []string{"localhost", "127.0.0.1", "::1"}
@@ -47,6 +49,9 @@ func New(cfg Config) http.Handler {
 
 	if cfg.Todos != nil {
 		todoRoutes(mux, cfg.Todos)
+	}
+	if cfg.PushStore != nil {
+		pushRoutes(mux, cfg.Push, cfg.PushStore)
 	}
 
 	root := http.NewServeMux()

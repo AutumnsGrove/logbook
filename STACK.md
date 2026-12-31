@@ -12,4 +12,5 @@ Every dependency, licence and reason. Go: standard library first.
 | svelte-check, typescript-eslint, eslint, eslint-plugin-svelte, globals | MIT | checks |
 | prettier, prettier-plugin-svelte | MIT | formatting |
 | @types/node | MIT | types for build config |
-| @autumnsgrove/shell | MIT | the house service worker |
+| @autumnsgrove/shell | MIT | the house service worker and Web Push helpers |
+| github.com/AutumnsGrove/shared-shell/webpush | MIT | the Go half of Web Push, standard library only |

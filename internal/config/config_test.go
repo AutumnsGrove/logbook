@@ -30,6 +30,16 @@ func TestLists(t *testing.T) {
 	}
 }
 
+func TestVAPIDKey(t *testing.T) {
+	if c, err := from(nil); err != nil || c.VAPIDKey != "" {
+		t.Fatalf("default key %q, %v", c.VAPIDKey, err)
+	}
+	c, err := from(map[string]string{"LOGBOOK_VAPID_KEY": " abc "})
+	if err != nil || c.VAPIDKey != "abc" {
+		t.Fatalf("got %q, %v", c.VAPIDKey, err)
+	}
+}
+
 func TestRefuses(t *testing.T) {
 	for name, m := range map[string]map[string]string{
 		"all interfaces":  {"LOGBOOK_ADDR": "0.0.0.0:1"},

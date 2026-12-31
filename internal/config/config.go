@@ -19,6 +19,9 @@ type Config struct {
 	AllowedHosts []string
 	// FrameOrigins may show this app in a frame, for example Atrium. Empty means nobody.
 	FrameOrigins []string
+	// VAPIDKey is this install's private Web Push key, made by `logbook pushkey`. Empty means
+	// notifications are off.
+	VAPIDKey string
 }
 
 // DatabasePath is the one database file. The update watcher restores a snapshot over it.
@@ -37,6 +40,7 @@ func From(getenv func(string) string) (Config, error) {
 		DataDir:   or("LOGBOOK_DATA_DIR", "data"),
 		UpdateDir: or("LOGBOOK_UPDATE_DIR", "update-signal"),
 		LogFile:   getenv("LOGBOOK_LOG_FILE"),
+		VAPIDKey:  strings.TrimSpace(getenv("LOGBOOK_VAPID_KEY")),
 	}
 	host, _, err := net.SplitHostPort(c.Addr)
 	if ip := net.ParseIP(host); err != nil || (host != "localhost" && (ip == nil || !ip.IsLoopback())) {

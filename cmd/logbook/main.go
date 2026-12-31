@@ -1,7 +1,7 @@
 // Command logbook serves Logbook. "serve" runs it, "healthcheck" asks a running one whether it is up
-// (a distroless image has no curl), "snapshot" copies the database before an update and "doctor"
-// checks the install and "version" prints the build. "--env-file <path>" before the command reads
-// settings from a file.
+// (a distroless image has no curl), "snapshot" copies the database before an update, "doctor"
+// checks the install, "version" prints the build and "pushkey" prints a new Web Push key for .env.
+// "--env-file <path>" before the command reads settings from a file.
 package main
 
 import (
@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/AutumnsGrove/logbook/internal/config"
+	"github.com/AutumnsGrove/logbook/internal/push"
 	"github.com/AutumnsGrove/logbook/internal/server"
 	"github.com/AutumnsGrove/logbook/internal/store"
 	"github.com/AutumnsGrove/logbook/internal/update"
@@ -70,8 +71,10 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 		return snapshot(ctx, cfg)
 	case "doctor":
 		return doctor(ctx, cfg, time.Now(), out)
+	case "pushkey":
+		return pushkey(out)
 	default:
-		return fmt.Errorf("unknown command %q: use serve, healthcheck, snapshot, doctor or version", cmd)
+		return fmt.Errorf("unknown command %q: use serve, healthcheck, snapshot, doctor, version or pushkey", cmd)
 	}
 }
 
@@ -116,16 +119,25 @@ func serve(ctx context.Context, cfg config.Config) error {
 	if err != nil {
 		return fmt.Errorf("open embedded app: %w", err)
 	}
+	handler := server.Config{
+		AllowedHosts: cfg.AllowedHosts,
+		FrameOrigins: cfg.FrameOrigins,
+		Version:      version.Version,
+		Web:          web,
+		Update:       update.Dir(cfg.UpdateDir),
+		Todos:        db,
+		PushStore:    db,
+	}
+	if cfg.VAPIDKey != "" {
+		sender, err := push.New(cfg.VAPIDKey)
+		if err != nil {
+			return fmt.Errorf("LOGBOOK_VAPID_KEY: %w", err)
+		}
+		handler.Push = sender
+	}
 	srv := &http.Server{
-		Addr: cfg.Addr,
-		Handler: server.New(server.Config{
-			AllowedHosts: cfg.AllowedHosts,
-			FrameOrigins: cfg.FrameOrigins,
-			Version:      version.Version,
-			Web:          web,
-			Update:       update.Dir(cfg.UpdateDir),
-			Todos:        db,
-		}),
+		Addr:              cfg.Addr,
+		Handler:           server.New(handler),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -146,6 +158,17 @@ func serve(ctx context.Context, cfg config.Config) error {
 		return fmt.Errorf("shut down: %w", err)
 	}
 	return nil
+}
+
+// pushkey prints a fresh private Web Push key for LOGBOOK_VAPID_KEY. Replace one and every phone
+// has to turn notifications on again.
+func pushkey(out io.Writer) error {
+	key, err := push.GenerateKey()
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(out, key)
+	return err
 }
 
 func healthcheck(ctx context.Context, addr string) error {
