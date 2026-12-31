@@ -148,6 +148,13 @@
   .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
   .looparrow svg.lucide { width: 18px; height: 18px; }
   .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .dockrow { display: flex; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .dock { display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .dockbtn { min-width: 62px; min-height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 500 10px 'Schibsted Grotesk', sans-serif; padding: 2px 8px; cursor: pointer; }
+  .dockbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .dockbtn svg.lucide { width: 19px; height: 19px; }
+  .dockmood { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin: 0 3px; }
+  .dockmood svg.lucide { width: 22px; height: 22px; }
 </style>
 </head>
 <body>
@@ -246,12 +253,13 @@ index. Sample data is made up.</p>
       <div class="meter" aria-label="Weight light"><i></i><i class="off"></i><i class="off"></i></div>
     </div>
   </div>
-  <nav class="nav" aria-label="Main">
-    <button class="navbtn on">Today</button>
-    <button class="navbtn">To-dos</button>
-    <button class="navbtn">Goals</button>
-    <button class="navbtn">Check-in</button>
-  </nav>
+    <div class="dockrow"><nav class="dock" aria-label="Main">
+    <button class="dockbtn on" aria-label="Today"><i data-lucide="sun"></i>Today</button>
+    <button class="dockbtn" aria-label="To-dos"><i data-lucide="list-checks"></i>To-dos</button>
+    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><i data-lucide="smile"></i></button>
+    <button class="dockbtn" aria-label="Goals"><i data-lucide="target"></i>Goals</button>
+    <button class="dockbtn" aria-label="Check-in"><i data-lucide="receipt"></i>Check-in</button>
+  </nav></div>
 </div>
 <figcaption><b>A busy day.</b> The dashboard changes with the day: pinned and due come first, the soft
 suggestion and the last-done row step back. Still calm, just fuller.</figcaption>
@@ -413,12 +421,13 @@ a soft "you could" tied to a goal. Quiet hours hold the rest until morning.</fig
     </div>
   </div>
   <div class="spacer"></div>
-  <nav class="nav" aria-label="Main">
-    <button class="navbtn">Today</button>
-    <button class="navbtn">To-dos</button>
-    <button class="navbtn on">Goals</button>
-    <button class="navbtn">Check-in</button>
-  </nav>
+    <div class="dockrow"><nav class="dock" aria-label="Main">
+    <button class="dockbtn" aria-label="Today"><i data-lucide="sun"></i>Today</button>
+    <button class="dockbtn" aria-label="To-dos"><i data-lucide="list-checks"></i>To-dos</button>
+    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><i data-lucide="smile"></i></button>
+    <button class="dockbtn on" aria-label="Goals"><i data-lucide="target"></i>Goals</button>
+    <button class="dockbtn" aria-label="Check-in"><i data-lucide="receipt"></i>Check-in</button>
+  </nav></div>
 </div>
 <figcaption><b>The goals index.</b> Yearly goals with loops, project goals for coding projects, and
 everyday chores alongside. Each one opens to its own timeline and "I did a thing" log.</figcaption>

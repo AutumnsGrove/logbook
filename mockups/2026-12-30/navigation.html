@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: navigation options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; background: #09090b; color: #f2f2f5; font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font: 600 26px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 78ch; font-size: 14px; color: #9a9ba6; }
+  .sect { margin: 30px 0 14px; font: 600 12px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9a9ba6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 390px; }
+  figcaption { margin-top: 10px; font-size: 13px; color: #9a9ba6; line-height: 1.45; }
+  figcaption b { color: #f2f2f5; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+    padding: 18px 16px 14px; gap: 9px; background: var(--bg); color: var(--ink); border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd; --line: rgba(20,20,22,.08);
+    --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e; --amber-tint: rgba(211,90,18,.12); --green-tint: rgba(63,154,73,.13); }
+  .phone.dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64; --line: rgba(242,242,245,.09);
+    --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f; --amber-tint: rgba(240,163,94,.15); --green-tint: rgba(108,196,111,.15);
+    border-color: rgba(242,242,245,.1); }
+  .phone.dockpad { padding-bottom: 78px; }
+  .phone.block { display: block; padding: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #d32a0f; outline-offset: 2px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .mark { width: 28px; height: 28px; border-radius: 9px; background: #100f17; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+  .mark svg { width: 28px; height: 28px; display: block; }
+  .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kicker { font: 600 10px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 29px/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 7px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .chipicon { width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .chiplabel { font: 600 8.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chipval { font: 600 14px/1.25 'Schibsted Grotesk', sans-serif; white-space: nowrap; }
+  .chipval small { font-weight: 400; font-size: 10.5px; color: var(--muted); }
+  .gradrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grad { display: flex; flex-direction: column; gap: 3px; padding: 12px 12px 10px; border-radius: 20px; min-height: 126px; color: #fff; }
+  .grad-orange { background: linear-gradient(135deg, #ff7a2f 0%, #d32a0f 55%, #7e1400 100%); }
+  .grad-green { background: linear-gradient(135deg, #b6f36a 0%, #4da649 55%, #13603c 100%); }
+  .gradtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gradlabel { font: 600 9.5px 'Schibsted Grotesk', sans-serif; letter-spacing: .11em; text-transform: uppercase; opacity: .9; }
+  .gpill { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.24); color: #fff; font: 600 9px 'Schibsted Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .gradbig { margin-top: 4px; font: 600 19px/1.15 'Bricolage Grotesque', sans-serif; letter-spacing: -.2px; }
+  .gradbig .num { font-size: 31px; line-height: 1; }
+  .gradbig small { display: block; font: 500 11px 'Schibsted Grotesk', sans-serif; opacity: .88; }
+  .gradbottom { margin-top: auto; font-size: 11px; opacity: .88; }
+  .ticks { display: flex; gap: 3px; padding-top: 3px; }
+  .ticks i { height: 4px; flex: 1; border-radius: 2px; background: rgba(255,255,255,.28); display: block; }
+  .ticks i.on { background: rgba(255,255,255,.95); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px 12px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .cardmeta { font-size: 11.5px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--indigo); display: block; }
+  .hb { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .square { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; color: transparent; }
+  .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
+  .tt { font-weight: 600; font-size: 14.5px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 15px; flex: none; }
+  .meter i { width: 4px; border-radius: 2px; background: var(--ink); display: block; }
+  .meter i.off { background: var(--line); }
+  .amberbtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; flex: none; background: var(--amber-tint); color: var(--amber); font: 600 13.5px 'Schibsted Grotesk', sans-serif; }
+  .lastdone { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; }
+  .suggest { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px 10px 14px; }
+  .spark { width: 26px; height: 26px; border-radius: 50%; background: var(--chip); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .stt { font-weight: 500; font-size: 13.5px; }
+  .textbtn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .spacer { flex: 1; }
+  /* Lucide sizes */
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
+  .iconbtn svg.lucide { width: 20px; height: 20px; }
+  .check svg.lucide, .hb svg.lucide, .square svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
+  .chipicon svg.lucide { width: 13px; height: 13px; }
+  .spark svg.lucide { width: 14px; height: 14px; }
+  /* Option B: top chips */
+  .topchips { display: flex; gap: 6px; padding: 2px 0 0; }
+  .tabchip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); font: 500 13px 'Schibsted Grotesk', sans-serif; display: inline-flex; align-items: center; flex: none; }
+  .tabchip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  /* Option A: drawer */
+  .dim { position: absolute; inset: 0; background: rgba(8,8,10,.5); z-index: 2; }
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 290px; background: #131316; color: #f2f2f5;
+    padding: 22px 14px 16px; display: flex; flex-direction: column; gap: 12px; z-index: 3; border-radius: 0 24px 24px 0;
+    box-shadow: 18px 0 50px rgba(0,0,0,.35); }
+  .dbrand { display: flex; align-items: center; gap: 9px; font: 700 21px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; padding: 0 8px 4px; }
+  .dtag { font: 600 10px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8b8c96; padding: 4px 12px 2px; }
+  .dnav { display: flex; flex-direction: column; gap: 3px; }
+  .ditem { min-height: 46px; border: 0; border-radius: 999px; background: transparent; color: #a0a1aa; display: flex; align-items: center;
+    gap: 10px; padding: 0 14px; font: 500 14px 'Schibsted Grotesk', sans-serif; text-align: left; }
+  .ditem.on { background: #f2f2f5; color: #141416; font-weight: 600; }
+  .ditem svg.lucide { width: 18px; height: 18px; }
+  .dsep { height: 1px; background: rgba(242,242,245,.08); margin: 4px 8px; }
+  .dnote { margin-top: auto; color: #8b8c96; font-size: 11.5px; padding: 12px 8px 0; border-top: 1px solid rgba(242,242,245,.08); }
+  /* Option C: title switcher + sheet */
+  .titlebtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 0; background: transparent; padding: 0;
+    color: inherit; text-align: left; }
+  .titlebtn svg.lucide { width: 22px; height: 22px; color: var(--muted); margin-top: 4px; }
+  .bottomsheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--line); padding: 10px 14px 18px; display: flex; flex-direction: column; gap: 3px; z-index: 3;
+    box-shadow: 0 -18px 50px rgba(0,0,0,.25); }
+  .handle { width: 40px; height: 4px; border-radius: 99px; background: var(--line); align-self: center; margin-bottom: 6px; }
+  .srow { min-height: 52px; border: 0; background: transparent; border-radius: 14px; display: flex; align-items: center; gap: 12px;
+    padding: 0 12px; width: 100%; color: var(--ink); font: 500 15px 'Schibsted Grotesk', sans-serif; text-align: left; }
+  .srow svg.lucide { width: 19px; height: 19px; color: var(--muted); }
+  .srow.on { background: var(--chip); font-weight: 600; }
+  .srow .now { margin-left: auto; font: 600 9.5px 'Schibsted Grotesk', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  /* Option D: floating dock */
+  .dockwrap { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; z-index: 3; pointer-events: none; }
+  .dock { display: flex; gap: 2px; padding: 5px; border-radius: 999px; pointer-events: auto;
+    background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .dockbtn { min-width: 64px; min-height: 52px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 500 10px 'Schibsted Grotesk', sans-serif; padding: 2px 8px; }
+  .dockbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .dockbtn svg.lucide { width: 19px; height: 19px; }
+  .dockmood { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin: 0 3px; }
+  .dockmood svg.lucide { width: 22px; height: 22px; }
+  .moodfab { position: absolute; right: 20px; bottom: 86px; width: 56px; height: 56px; border-radius: 50%; border: 0;
+    background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; z-index: 3;
+    box-shadow: 0 10px 26px rgba(0,0,0,.22); }
+  .moodfab svg.lucide { width: 24px; height: 24px; }
+  /* faded dashboard skeleton behind overlays */
+  .skeleton { position: absolute; inset: 0; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 9px; background: var(--bg); color: var(--ink); }
+  .skeleton .grad { min-height: 126px; }
+</style>
+</head>
+<body>
+<h1>Navigation options</h1>
+<p class="lede">The bottom bar is out. Here are four ways to get around instead. All have Settings (gear) and Add (+)
+in the Today header, and the widget headers still open their full pages (Habits, To-dos, Last done).
+Each option shows in light (Arturo) and dark (Autumn).</p>
+
+<h2 class="sect">Light · Arturo</h2>
+<div class="row" id="light"></div>
+
+<h2 class="sect">Dark · Autumn</h2>
+<div class="row" id="dark"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+const APPICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg>';
+const ic = n => '<i data-lucide="' + n + '"></i>';
+
+function topRow(menu) {
+  return '<div class="toprow">' +
+    (menu
+      ? '<div style="display:flex;align-items:center;gap:6px"><button class="iconbtn" aria-label="Open menu">' + ic('menu') + '</button>' +
+        '<div class="brand"><span class="mark">' + APPICON + '</span>logbook</div></div>'
+      : '<div class="brand"><span class="mark">' + APPICON + '</span>logbook</div>') +
+    '<div style="display:flex;gap:6px"><button class="iconbtn" aria-label="Settings">' + ic('settings') + '</button>' +
+    '<button class="iconbtn solid" aria-label="Add">' + ic('plus') + '</button></div></div>';
+}
+function heading(switcher) {
+  const date = '<div class="kicker">WEDNESDAY 30 DECEMBER</div>';
+  if (switcher) {
+    return date + '<button class="titlebtn" aria-label="Jump to another page"><span class="headline">Today <span>overview</span></span>' + ic('chevron-down') + '</button>';
+  }
+  return '<div>' + date + '<h2 class="headline" style="margin-top:3px">Today <span>overview</span></h2></div>';
+}
+function chip(icon, label, value) {
+  return '<div class="chip"><span class="chipicon">' + ic(icon) + '</span><div><div class="chiplabel">' + label + '</div><div class="chipval">' + value + '</div></div></div>';
+}
+function content(extraTop) {
+  return (extraTop || '') +
+    '<div class="chips">' + chip('smile', 'MOOD', '4.5 <small>good</small>') + chip('clock', 'DUE', '1 <small>today</small>') + chip('check', 'DONE', '2 <small>today</small>') + '</div>' +
+    '<div class="gradrow">' +
+    '<div class="grad grad-orange"><div class="gradtop"><span class="gradlabel">PINNED</span><span class="gpill">HEAVY</span></div>' +
+    '<div class="gradbig">Post the parcel</div><div class="gradbottom">2 days late · tick it off</div>' +
+    '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>' +
+    '<div class="grad grad-green"><div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>' +
+    '<div class="gradbig"><span class="num">4</span><small>things done</small></div><div class="gradbottom">+2 from last week</div>' +
+    '<div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">1 of 2 ›</span></div>' +
+    '<div class="rowitem"><button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square">' + ic('check') + '</span></button>' +
+    '<div style="flex:1"><div class="tt">Drink water</div><div class="meta">daily</div></div><span class="cardmeta">done</span></div>' +
+    '<div class="rowitem"><button class="hb" aria-pressed="false" aria-label="Done today"><span class="square">' + ic('check') + '</span></button>' +
+    '<div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">daily</div></div><span class="cardmeta">not yet</span></div></div>' +
+    '<div class="card"><div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open ›</span></div>' +
+    '<div class="rowitem"><button class="check" aria-label="Mark done"><span class="ring"></span></button>' +
+    '<div style="flex:1;min-width:0"><div class="tt">Ring the dentist</div><div class="meta">Due today</div></div>' +
+    '<div class="meter" aria-label="Weight medium"><i></i><i></i><i class="off"></i></div></div>' +
+    '<div class="rowitem"><button class="check" aria-label="Mark done"><span class="ring"></span></button>' +
+    '<div style="flex:1;min-width:0"><div class="tt">Sort the photo box</div><div class="meta">No date</div></div>' +
+    '<div class="meter" aria-label="Weight light"><i></i><i class="off"></i><i class="off"></i></div></div></div>' +
+    '<div class="card lastdone"><div style="flex:1;min-width:0"><div class="tt">Water the plants</div><div class="meta">6 days ago · usually every 5</div></div>' +
+    '<button class="amberbtn">Did it</button></div>' +
+    '<div class="card suggest"><span class="spark" aria-hidden="true">' + ic('sparkles') + '</span>' +
+    '<div style="flex:1;min-width:0"><div class="stt">You could bake one new loaf today.</div><div class="meta">For your goal · Bake more bread</div></div>' +
+    '<button class="textbtn">Not today</button></div>';
+}
+function skeleton() {
+  return '<div class="skeleton" aria-hidden="true">' +
+    '<div class="toprow"><div class="brand"><span class="mark">' + APPICON + '</span>logbook</div>' +
+    '<div style="display:flex;gap:6px"><span class="iconbtn">' + ic('settings') + '</span><span class="iconbtn solid">' + ic('plus') + '</span></div></div>' +
+    '<div class="kicker">WEDNESDAY 30 DECEMBER</div><h2 class="headline">Today <span>overview</span></h2>' +
+    '<div class="chips"><div class="chip"></div><div class="chip"></div><div class="chip"></div></div>' +
+    '<div class="gradrow"><div class="grad grad-orange"></div><div class="grad grad-green"></div></div>' +
+    '<div class="card" style="min-height:86px"></div><div class="card" style="min-height:96px"></div></div>';
+}
+function fig(inner, caption, extraClass) {
+  return '<figure><div class="phone ' + (extraClass || '') + '">' + inner + '</div><figcaption>' + caption + '</figcaption></figure>';
+}
+
+/* A: drawer */
+const A1 = fig(topRow(true) + heading(false) + content(),
+  '<b>A · Menu drawer.</b> Today is a pure hub. The menu button top left slides out the whole map (see next frame). Nothing sits on screen competing with the day; it is two taps to most places. It also matches the desktop rail.');
+const A2 = fig(skeleton() + '<div class="dim" aria-hidden="true"></div>' +
+  '<div class="drawer" role="dialog" aria-label="Menu">' +
+  '<div class="dbrand"><span class="mark">' + APPICON + '</span>logbook</div>' +
+  '<div class="dtag">Go to</div>' +
+  '<div class="dnav">' +
+  '<button class="ditem on">' + ic('sun') + 'Today</button>' +
+  '<button class="ditem">' + ic('list-checks') + 'To-dos</button>' +
+  '<button class="ditem">' + ic('repeat-2') + 'Habits</button>' +
+  '<button class="ditem">' + ic('history') + 'Last done</button>' +
+  '<button class="ditem">' + ic('target') + 'Goals</button>' +
+  '<button class="ditem">' + ic('receipt') + 'Check-in</button>' +
+  '</div><div class="dsep"></div>' +
+  '<div class="dnav"><button class="ditem">' + ic('settings') + 'Settings</button></div>' +
+  '<div class="dnote">Quiet hours 22:00 to 08:00<br>Logbook · r123.abc</div></div>',
+  '<b>A · Drawer open.</b> The whole map in one sheet: Today, To-dos, Habits, Last done, Goals, Check-in and Settings.', 'block');
+
+/* B: top chips */
+const B = fig(topRow(false) + heading(false) +
+  content('<div class="topchips" role="group" aria-label="Go to">' +
+    '<button class="tabchip on">Today</button><button class="tabchip">To-dos</button>' +
+    '<button class="tabchip">Goals</button><button class="tabchip">Check-in</button></div>'),
+  '<b>B · Top chips.</b> A row of pills under the header that scrolls away with the page: Today · To-dos · Goals · Check-in. Settings stays in the header. One tap, light, and no bar: when you scroll it goes with the content.');
+
+/* C: title switcher */
+const C1 = fig(topRow(false) + heading(true) + content(),
+  '<b>C · Title switcher.</b> No persistent navigation at all. The big title carries a small chevron: tap it to jump anywhere from a sheet. The calmest screen; destinations hide until you ask for them.');
+const C2 = fig(skeleton() + '<div class="dim" aria-hidden="true"></div>' +
+  '<div class="bottomsheet" role="dialog" aria-label="Jump to">' +
+  '<span class="handle" aria-hidden="true"></span>' +
+  '<button class="srow on">' + ic('sun') + 'Today<span class="now">Here</span></button>' +
+  '<button class="srow">' + ic('list-checks') + 'To-dos</button>' +
+  '<button class="srow">' + ic('repeat-2') + 'Habits</button>' +
+  '<button class="srow">' + ic('history') + 'Last done</button>' +
+  '<button class="srow">' + ic('target') + 'Goals</button>' +
+  '<button class="srow">' + ic('receipt') + 'Check-in</button>' +
+  '<button class="srow">' + ic('settings') + 'Settings</button></div>',
+  '<b>C · The sheet.</b> Tapping the title opens the sheet of every destination, including Settings.', 'block');
+
+/* D: floating dock */
+const D = fig(topRow(false) + heading(false) + content() +
+  '<div class="dockwrap"><nav class="dock" aria-label="Main">' +
+  '<button class="dockbtn on" aria-label="Today">' + ic('sun') + 'Today</button>' +
+  '<button class="dockbtn" aria-label="To-dos">' + ic('list-checks') + 'To-dos</button>' +
+  '<button class="dockbtn" aria-label="Goals">' + ic('target') + 'Goals</button>' +
+  '<button class="dockbtn" aria-label="Check-in">' + ic('receipt') + 'Check-in</button>' +
+  '</nav></div>',
+  '<b>D · Floating dock.</b> A small pill of icons hovers at the bottom instead of a full-width bar. Still thumb-reachable, much lighter than a bar; it floats over the content, so the page needs a little bottom padding.', 'dockpad');
+
+const dockItems = '<button class="dockbtn on" aria-label="Today">' + ic('sun') + 'Today</button>' +
+  '<button class="dockbtn" aria-label="To-dos">' + ic('list-checks') + 'To-dos</button>' +
+  '<button class="dockbtn" aria-label="Goals">' + ic('target') + 'Goals</button>' +
+  '<button class="dockbtn" aria-label="Check-in">' + ic('receipt') + 'Check-in</button>';
+const D2 = fig(topRow(false) + heading(false) + content() +
+  '<div class="dockwrap"><nav class="dock" aria-label="Main">' +
+  '<button class="dockbtn on" aria-label="Today">' + ic('sun') + 'Today</button>' +
+  '<button class="dockbtn" aria-label="To-dos">' + ic('list-checks') + 'To-dos</button>' +
+  '<button class="dockmood" aria-label="Mood check-in" title="Mood check-in">' + ic('smile') + '</button>' +
+  '<button class="dockbtn" aria-label="Goals">' + ic('target') + 'Goals</button>' +
+  '<button class="dockbtn" aria-label="Check-in">' + ic('receipt') + 'Check-in</button></nav></div>',
+  '<b>D + Mood, in the dock.</b> The mood check-in gets its own round button in the middle of the dock, set apart from the four plain items. One tap, always at the bottom.', 'dockpad');
+const D3 = fig(topRow(false) + heading(false) + content() +
+  '<button class="moodfab" aria-label="Mood check-in" title="Mood check-in">' + ic('smile') + '</button>' +
+  '<div class="dockwrap"><nav class="dock" aria-label="Main">' + dockItems + '</nav></div>',
+  '<b>D + Mood, separate.</b> A round mood button floats on its own above the dock at the bottom right; the four items stay together.', 'dockpad');
+const html = [A1, A2, B, C1, C2, D, D2, D3].join('');
+document.getElementById('light').innerHTML = html;
+for (const f of document.querySelectorAll('#light figure')) {
+  const c = f.cloneNode(true);
+  for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
+  document.getElementById('dark').appendChild(c);
+}
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

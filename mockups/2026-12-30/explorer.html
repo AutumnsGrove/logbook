@@ -142,10 +142,17 @@
     color: var(--on-accent); font-weight: 600; font-size: 14.5px; cursor: pointer; }
   .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
     background: var(--card); color: var(--ink); font-weight: 500; font-size: 13.5px; cursor: pointer; }
-  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
-  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
-    font: 500 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
-  .navbtn.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .dockrow { display: flex; justify-content: center; margin-top: auto; padding-top: 4px; }
+  .dock { display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--card) 90%, transparent);
+    border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .dockbtn { min-width: 62px; min-height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 500 10px 'Schibsted Grotesk', sans-serif;
+    padding: 2px 8px; cursor: pointer; }
+  .dockbtn.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .dockbtn svg.lucide { width: 19px; height: 19px; }
+  .dockmood { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin: 0 3px; }
+  .dockmood svg.lucide { width: 22px; height: 22px; }
   .spacer { flex: 1; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
@@ -263,7 +270,7 @@
   .d-navbtn { min-height: 44px; border: 0; border-radius: 999px; padding: 0 14px; background: transparent; color: #a0a1aa;
     display: flex; align-items: center; justify-content: space-between; font: 500 13.5px 'Schibsted Grotesk', sans-serif;
     text-align: left; cursor: pointer; }
-  .d-navbtn.on { background: #f2f2f5; color: #141416; font-weight: 600; }
+  .d-navbtn.on { background: var(--rail-accent, #f2f2f5); color: #141416; font-weight: 600; }
   .d-count { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.09); color: #c7c8d0; }
   .d-navbtn.on .d-count { background: rgba(20,20,22,.1); color: #141416; }
   .d-spacer { flex: 1; }
@@ -289,7 +296,7 @@
   .d-modal { width: 540px; max-width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
   .d-railswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.07); }
   .d-railswitch button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: #a0a1aa; font: 500 12px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
-  .d-railswitch button.on { background: #f2f2f5; color: #141416; font-weight: 600; }
+  .d-railswitch button.on { background: var(--rail-accent, #f2f2f5); color: #141416; font-weight: 600; }
   .d-goalrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .d-goalrow:last-child { border-bottom: 0; }
   .d-link { min-height: 44px; border: 0; background: transparent; color: var(--ink); font: 600 13px 'Schibsted Grotesk', sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -336,6 +343,10 @@ const I = {
   plus: '<i data-lucide="plus"></i>',
   settings: '<i data-lucide="settings"></i>',
   chevron: '<i data-lucide="chevron-right"></i>',
+  sun: '<i data-lucide="sun"></i>',
+  list: '<i data-lucide="list-checks"></i>',
+  target: '<i data-lucide="target"></i>',
+  receipt: '<i data-lucide="receipt"></i>',
   check: '<i data-lucide="check"></i>',
   mark: '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg>',
   grip: '<i data-lucide="grip-vertical"></i>',
@@ -462,9 +473,18 @@ function openTodayCount() {
 function chip(icon, label, value) {
   return '<div class="chip"><span class="chipicon">' + icon + '</span><div><div class="chiplabel">' + label + '</div><div class="chipval">' + value + '</div></div></div>';
 }
+function moodWord(v) {
+  const n = Number(v);
+  if (n <= 1.5) return 'rough';
+  if (n <= 2.5) return 'low';
+  if (n <= 3.5) return 'okay';
+  if (n <= 4.5) return 'good';
+  return 'great';
+}
 function moodChip() {
-  return '<button class="chip" aria-label="Mood ' + fmtMood(state.mood) + ' good. Open the check-in again" onclick="goto(\'mood\')">' +
-    '<span class="chipicon">' + I.drop + '</span><div><div class="chiplabel">MOOD</div><div class="chipval">' + fmtMood(state.mood) + ' <small>good</small></div></div></button>';
+  const w = moodWord(state.mood);
+  return '<button class="chip" aria-label="Mood ' + fmtMood(state.mood) + ' ' + w + '. Open the check-in again" onclick="goto(\'mood\')">' +
+    '<span class="chipicon">' + I.drop + '</span><div><div class="chiplabel">MOOD</div><div class="chipval">' + fmtMood(state.mood) + ' <small>' + w + '</small></div></div></button>';
 }
 function cardLink(label, target, aria) {
   return '<button class="linkbtn" aria-label="' + aria + '" onclick="goto(\'' + target + '\')">' + label + ' ' + I.chevron + '</button>';
@@ -529,11 +549,13 @@ function mainTop(withArrange, withAdd, withSettings) {
 function phoneTop() { return mainTop(true); }
 function kindsTop() { return mainTop(false); }
 function bottomNav(active) {
-  return '<nav class="nav" aria-label="Main">' +
-    '<button class="navbtn ' + (active === 'today' ? 'on' : '') + '" onclick="goto(\'quiet\')">Today</button>' +
-    '<button class="navbtn ' + (active === 'todos' ? 'on' : '') + '" onclick="goto(\'todos\')">To-dos</button>' +
-    '<button class="navbtn ' + (active === 'goals' ? 'on' : '') + '" onclick="goto(\'goals\')">Goals</button>' +
-    '<button class="navbtn ' + (active === 'checkin' ? 'on' : '') + '" onclick="goto(\'checkin\')">Check-in</button></nav>';
+  return '<div class="dockrow"><nav class="dock" aria-label="Main">' +
+    '<button class="dockbtn ' + (active === 'today' ? 'on' : '') + '" aria-label="Today" onclick="goto(\'quiet\')">' + I.sun + 'Today</button>' +
+    '<button class="dockbtn ' + (active === 'todos' ? 'on' : '') + '" aria-label="To-dos" onclick="goto(\'todos\')">' + I.list + 'To-dos</button>' +
+    '<button class="dockmood" aria-label="Mood check-in" title="Mood check-in" onclick="goto(\'mood\')">' + I.drop + '</button>' +
+    '<button class="dockbtn ' + (active === 'goals' ? 'on' : '') + '" aria-label="Goals" onclick="goto(\'goals\')">' + I.target + 'Goals</button>' +
+    '<button class="dockbtn ' + (active === 'checkin' ? 'on' : '') + '" aria-label="Check-in" onclick="goto(\'checkin\')">' + I.receipt + 'Check-in</button>' +
+    '</nav></div>';
 }
 function dashboardBackdrop() {
   return '<div class="backdrop" aria-hidden="true">' +
@@ -1054,6 +1076,7 @@ function render() {
     const ac = accentColors()[state.accent] || accentColors().ink;
     fr.style.setProperty('--accent', ac[state.theme]);
     fr.style.setProperty('--on-accent', ac.inkText ? 'var(--bg)' : (state.theme === 'light' ? '#ffffff' : '#141416'));
+    fr.style.setProperty('--rail-accent', state.accent === 'ink' ? '#f2f2f5' : ac.dark);
   }
   if (window.lucide) lucide.createIcons();
   fit();
