@@ -16,6 +16,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/AutumnsGrove/logbook/internal/store"
 )
 
 const (
@@ -329,6 +331,47 @@ func seedDevData(from, to string) error {
 	return nil
 }
 
+// sampleTodos are stand-ins with the shape of real things (mockups/2026-12-30/NOTES.md).
+var sampleTodos = []struct {
+	title string
+	done  bool
+}{
+	{"Water the plants", false},
+	{"Post the parcel", false},
+	{"Renew the car registration", false},
+	{"Ring the dentist", false},
+	{"Sort the photo box", true},
+}
+
+// seedDevTodos puts synthetic rows in the dev database the first time, so a fresh dev stack has
+// something to show. A database that already has a to-do is left alone.
+func seedDevTodos(ctx context.Context, path string) error {
+	s, err := store.Open(ctx, path)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = s.Close() }()
+	todos, err := s.Todos(ctx)
+	if err != nil {
+		return err
+	}
+	if len(todos) > 0 {
+		return nil
+	}
+	for _, sample := range sampleTodos {
+		todo, err := s.AddTodo(ctx, sample.title)
+		if err != nil {
+			return err
+		}
+		if sample.done {
+			if _, err := s.SetDone(ctx, todo.ID, true); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // dev runs the Go server and the Vite dev server together until interrupted.
 func dev(ctx context.Context, args []string) error {
 	from, open := "", true
@@ -343,10 +386,14 @@ func dev(ctx context.Context, args []string) error {
 			return fmt.Errorf("unknown dev option %q\n%s", args[i], usage)
 		}
 	}
+	devDB := filepath.Join(devData, "logbook.db")
 	if from != "" {
-		if err := seedDevData(from, filepath.Join(devData, "logbook.db")); err != nil {
+		if err := seedDevData(from, devDB); err != nil {
 			return err
 		}
+	}
+	if err := seedDevTodos(ctx, devDB); err != nil {
+		return err
 	}
 	if err := install(ctx); err != nil {
 		return err

@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/AutumnsGrove/logbook/internal/store"
 )
 
 func TestStepsFor(t *testing.T) {
@@ -58,6 +60,52 @@ func TestSeedDevData(t *testing.T) {
 			t.Fatalf("got %q, %v", got, err)
 		}
 	})
+}
+
+func TestSeedDevTodos(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "data-dev", "logbook.db")
+	ctx := t.Context()
+
+	t.Run("happy seeds once with open and done rows", func(t *testing.T) {
+		if err := seedDevTodos(ctx, path); err != nil {
+			t.Fatal(err)
+		}
+		count(t, path, len(sampleTodos), 1)
+		// A second run leaves what is there alone.
+		if err := seedDevTodos(ctx, path); err != nil {
+			t.Fatal(err)
+		}
+		count(t, path, len(sampleTodos), 1)
+	})
+	t.Run("bad refuses when the folder cannot be made", func(t *testing.T) {
+		file := filepath.Join(t.TempDir(), "in the way")
+		write(t, file, "x")
+		if err := seedDevTodos(ctx, filepath.Join(file, "logbook.db")); err == nil {
+			t.Fatal("want an error")
+		}
+	})
+}
+
+func count(t *testing.T, path string, wantTotal, wantDone int) {
+	t.Helper()
+	s, err := store.Open(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	todos, err := s.Todos(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := 0
+	for _, todo := range todos {
+		if todo.DoneAt != nil {
+			done++
+		}
+	}
+	if len(todos) != wantTotal || done != wantDone {
+		t.Fatalf("got %d to-dos, %d done; want %d and %d", len(todos), done, wantTotal, wantDone)
+	}
 }
 
 func TestCopyDist(t *testing.T) {
