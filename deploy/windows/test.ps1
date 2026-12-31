@@ -234,6 +234,14 @@ try {
         finally { $other.Stop() }
     }
 
+    # The app may be set to bind another loopback address.
+    $saved = [IO.File]::ReadAllText($EnvFile)
+    [IO.File]::WriteAllText($EnvFile, "LOGBOOK_ADDR=127.0.0.2:$port`n")
+    $other = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Parse('127.0.0.2')), $port
+    $other.Start()
+    try { Assert-That 'a listener on the configured address: True' (Test-PortTaken $port) }
+    finally { $other.Stop(); [IO.File]::WriteAllText($EnvFile, $saved) }
+
     Write-Host 'the watch loop'
     Remove-Item -Recurse -Force $signals
     $script = Join-Path $PSScriptRoot 'update.ps1'
