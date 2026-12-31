@@ -67,5 +67,7 @@ or goal from the session is written down here.
   `dashboard.html` and the explorer, 1 to 5 with half steps.)
 - Autumn, on the slider version: "that one looks amazing".
 - Autumn: asked for desktop mockups and one big interactive explorer to click through everything.
+- Autumn: icons can come from Lucide, so the mockups use Lucide icons and the new app icon (decision 42)
+  as the brand mark.
 
 Waiting on Arturo's comments. Add them here as they come in, with who said them.

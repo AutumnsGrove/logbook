@@ -86,6 +86,15 @@
   .drow .k { color: var(--muted); flex: none; }
   .drow .v { text-align: right; }
   .spacer { flex: 1; }
+  /* Lucide icons */
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
+  .iconbtn svg.lucide, .send svg.lucide { width: 20px; height: 20px; }
+  .check svg.lucide, .hb svg.lucide, .square svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
+  .chipicon svg.lucide { width: 13px; height: 13px; }
+  .pill svg.lucide, .spark svg.lucide, .notifapp svg.lucide { width: 12px; height: 12px; }
+  .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
+  .looparrow svg.lucide { width: 18px; height: 18px; }
+  .brand .mark svg { width: 28px; height: 28px; display: block; }
 </style>
 </head>
 <body>
@@ -103,7 +112,7 @@ change. Details are always optional later. Sample data is made up.</p>
 <div class="phone">
   <div class="toprow">
     <button class="iconbtn" aria-label="Close">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <i data-lucide="x"></i>
     </button>
   </div>
   <div class="grow">
@@ -125,7 +134,7 @@ change. Details are always optional later. Sample data is made up.</p>
       <h2 class="headline" style="font-size:28px;margin-top:4px">4 <span>open</span></h2>
     </div>
     <button class="iconbtn solid" aria-label="Add">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <i data-lucide="plus"></i>
     </button>
   </div>
   <span class="pill" style="align-self:center">Added</span>
@@ -174,7 +183,7 @@ straight away. The weight is suggested and adjustable.</figcaption>
 <div class="phone">
   <div class="toprow">
     <button class="iconbtn" aria-label="Back">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <i data-lucide="arrow-left"></i>
     </button>
     <span class="kicker">A few questions</span>
     <button class="textbtn">Skip</button>
@@ -190,7 +199,7 @@ straight away. The weight is suggested and adjustable.</figcaption>
   <div class="replybar">
     <span>Anything else?</span>
     <button class="send" aria-label="Send">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <i data-lucide="arrow-right"></i>
     </button>
   </div>
   <div class="actions"><button class="primary">Make it a task</button><button class="textbtn">Not now</button></div>
@@ -203,7 +212,7 @@ information. Short follow-up questions, your words only. You can skip at any poi
 <div class="phone">
   <div class="toprow">
     <button class="iconbtn" aria-label="Back">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <i data-lucide="arrow-left"></i>
     </button>
     <span class="kicker">Your task</span>
     <span style="width:44px"></span>
@@ -239,6 +248,7 @@ Nothing is saved until you tap. Edit or start over.</figcaption>
     for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
     document.getElementById('dark').appendChild(c);
   }
+  if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>

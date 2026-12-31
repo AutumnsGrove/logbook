@@ -75,6 +75,15 @@
   .prompt { margin-top: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line);
     background: var(--chip); color: var(--muted); font-size: 13.5px; min-height: 70px; }
   .spacer { flex: 1; }
+  /* Lucide icons */
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
+  .iconbtn svg.lucide, .send svg.lucide { width: 20px; height: 20px; }
+  .check svg.lucide, .hb svg.lucide, .square svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
+  .chipicon svg.lucide { width: 13px; height: 13px; }
+  .pill svg.lucide, .spark svg.lucide, .notifapp svg.lucide { width: 12px; height: 12px; }
+  .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
+  .looparrow svg.lucide { width: 18px; height: 18px; }
+  .brand .mark svg { width: 28px; height: 28px; display: block; }
 </style>
 </head>
 <body>
@@ -92,11 +101,11 @@ data is made up.</p>
 <div class="phone">
   <div class="toprow">
     <button class="iconbtn" aria-label="Back">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <i data-lucide="arrow-left"></i>
     </button>
     <span class="kicker">Yearly goal · 2026</span>
     <button class="iconbtn" aria-label="Add a thing">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <i data-lucide="plus"></i>
     </button>
   </div>
   <h2 class="headline">Bake more <span>bread</span></h2>
@@ -123,11 +132,11 @@ data is made up.</p>
     <div class="cardhead"><span class="kicker">THE LOOP</span><span class="cardmeta">repeat</span></div>
     <div class="loop">
       <div class="loopitem">Try a new loaf</div>
-      <span class="looparrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <span class="looparrow" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
       <div class="loopitem">Bake it again</div>
     </div>
     <div class="loopback">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+      <i data-lucide="repeat-2"></i>
       loops back to the start
     </div>
   </div>
@@ -149,7 +158,7 @@ streak, and a plain log of things done. No progress bars, no scores.</figcaption
 <div class="phone">
   <div class="toprow">
     <button class="iconbtn" aria-label="Back">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <i data-lucide="arrow-left"></i>
     </button>
     <span class="kicker">Check-in · December 2026</span>
     <span style="width:44px"></span>
@@ -193,12 +202,14 @@ plus one line to remember. No grades, no streak pressure.</figcaption>
 <h2 class="sect">Dark · Autumn</h2>
 <div class="row" id="dark"></div>
 
+<script src="https://unpkg.com/lucide@latest"></script>
 <script>
   for (const f of document.querySelectorAll('#light figure')) {
     const c = f.cloneNode(true);
     for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
     document.getElementById('dark').appendChild(c);
   }
+  if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>
