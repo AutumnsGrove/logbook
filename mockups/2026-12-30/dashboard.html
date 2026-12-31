@@ -133,6 +133,15 @@
   .wchips .pill { padding: 4px 9px; border-radius: 999px; background: var(--chip); color: var(--ink); font: 500 12px 'Schibsted Grotesk', sans-serif; }
   .wgrid { display: flex; flex-wrap: wrap; gap: 6px; }
   .woption { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 999px; background: var(--chip); color: var(--ink); font: 500 12.5px 'Schibsted Grotesk', sans-serif; }
+  /* Lucide icons */
+  svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
+  .iconbtn svg.lucide, .send svg.lucide { width: 20px; height: 20px; }
+  .check svg.lucide, .hb svg.lucide, .square svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
+  .chipicon svg.lucide { width: 13px; height: 13px; }
+  .pill svg.lucide, .spark svg.lucide, .notifapp svg.lucide { width: 12px; height: 12px; }
+  .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
+  .looparrow svg.lucide { width: 18px; height: 18px; }
+  .brand .mark svg { width: 28px; height: 28px; display: block; }
 </style>
 </head>
 <body>
@@ -189,14 +198,14 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
 <div class="phone">
   <div class="toprow">
     <div class="brand">
-      <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>logbook
+      <span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook
     </div>
     <div style="display:flex;gap:6px">
       <button class="iconbtn" aria-label="Arrange widgets">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
+        <i data-lucide="grip-vertical"></i>
       </button>
       <button class="iconbtn solid" aria-label="Add">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <i data-lucide="plus"></i>
       </button>
     </div>
   </div>
@@ -206,15 +215,15 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
   </div>
   <div class="chips">
     <div class="chip">
-      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a6 6 0 0 0-6 6c0 4 6 10 6 10s6-6 6-10a6 6 0 0 0-6-6z"/></svg></span>
+      <span class="chipicon"><i data-lucide="smile"></i></span>
       <div><div class="chiplabel">MOOD</div><div class="chipval">4.5 <small>good</small></div></div>
     </div>
     <div class="chip">
-      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+      <span class="chipicon"><i data-lucide="clock"></i></span>
       <div><div class="chiplabel">DUE</div><div class="chipval">1 <small>today</small></div></div>
     </div>
     <div class="chip">
-      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="chipicon"><i data-lucide="check"></i></span>
       <div><div class="chiplabel">DONE</div><div class="chipval">2 <small>today</small></div></div>
     </div>
   </div>
@@ -235,12 +244,12 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
   <div class="card">
     <div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">1 of 2</span></div>
     <div class="rowitem">
-      <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><i data-lucide="check"></i></span></button>
       <div style="flex:1"><div class="tt">Drink water</div><div class="meta">daily</div></div>
       <span class="cardmeta">done</span>
     </div>
     <div class="rowitem">
-      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><i data-lucide="check"></i></span></button>
       <div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">daily</div></div>
       <span class="cardmeta">not yet</span>
     </div>
@@ -263,7 +272,7 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
     <button class="amberbtn">Did it</button>
   </div>
   <div class="card suggest">
-    <span class="spark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+    <span class="spark" aria-hidden="true"><i data-lucide="sparkles"></i></span>
     <div style="flex:1;min-width:0">
       <div class="stt">You could bake one new loaf today.</div>
       <div class="meta">For your goal · Bake more bread</div>
@@ -292,22 +301,22 @@ a last-done row. Simple and chill on a quiet day.</figcaption>
   <h2 class="headline" style="font-size:27px">Move things <span>around</span></h2>
   <p class="sub">Drag a widget by its handle, or add a new one.</p>
   <div class="widget">
-    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <span class="grip" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>
     <div class="kicker">PINNED</div>
     <div class="wtitle">Post the parcel</div>
   </div>
   <div class="widget">
-    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <span class="grip" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>
     <div class="kicker">FIRST THINGS FIRST</div>
     <div class="wchips"><span class="pill">Drink water</span><span class="pill">Brush teeth</span></div>
   </div>
   <div class="widget">
-    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <span class="grip" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>
     <div class="kicker">TODAY</div>
     <div class="wline">Ring the dentist · Sort the photo box</div>
   </div>
   <div class="widget">
-    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <span class="grip" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>
     <div class="kicker">SUGGESTION</div>
     <div class="wline">You could bake one new loaf today.</div>
   </div>
@@ -336,12 +345,14 @@ dashboard is the person's own, not a fixed page.</figcaption>
 <h2 class="sect">Dark · Autumn</h2>
 <div class="row" id="dark"></div>
 
+<script src="https://unpkg.com/lucide@latest"></script>
 <script>
   for (const f of document.querySelectorAll('#light figure')) {
     const c = f.cloneNode(true);
     for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
     document.getElementById('dark').appendChild(c);
   }
+  if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>

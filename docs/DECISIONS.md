@@ -87,3 +87,4 @@ Appended, never edited.
     design session's entries.)
 43. 2026-12-30 (Autumn): the mood check-in is a slider from 1 to 5 with half steps, not a row of
     buttons.
+44. 2026-12-30 (Autumn): icons come from Lucide.
