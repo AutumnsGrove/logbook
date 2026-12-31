@@ -782,7 +782,7 @@ function dOverview() {
   const modal = state.modalAdd ? '<div class="d-modalback"><div class="card d-modal" role="dialog" aria-label="Add">' +
     '<div class="kicker">ADD</div><h2 class="headline" style="font-size:26px">What do you want <span>to get done?</span></h2>' +
     '<textarea class="askbox" id="dask" aria-label="What do you want to get done?">renew the car registration before the 15th</textarea>' +
-    '<div class="actions"><button class="primary" onclick="closeAdd()">Add it</button><button class="textbtn" onclick="closeAdd()">Cancel</button></div></div></div>' : '';
+    '<div class="actions"><button class="primary" onclick="addFromModal()">Add it</button><button class="textbtn" onclick="cancelAdd()">Cancel</button></div></div></div>' : '';
   return dk(
     dRail('today') +
     '<main class="d-main"><header class="d-head"><div><div class="kicker">WEDNESDAY 30 DECEMBER · QUIET</div><h1 class="headline" style="margin-top:4px">Today <span>overview</span></h1></div>' +
@@ -903,12 +903,15 @@ function logThing() {
 function saveCheckin() { state.checkinSaved = true; toast('Check-in saved for December.'); render(); }
 function saveDraft() { toast('Saved to To-dos.'); goto('todos'); }
 function openAdd() { state.modalAdd = true; render(); const el = document.getElementById('dask'); if (el) el.focus(); }
-function closeAdd() {
-  const v = (document.getElementById('dask') || {}).value;
+function addFromModal() {
+  const el = document.getElementById('dask');
+  const v = (el && el.value || '').trim();
   state.modalAdd = false;
-  if (v && v.trim()) { state.done.register = false; toast('Added. ' + fmtMood(0).replace('0', '')); }
   render();
+  if (v) toast('Added: ' + v);
+  else toast('Nothing to add yet.');
 }
+function cancelAdd() { state.modalAdd = false; render(); }
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
