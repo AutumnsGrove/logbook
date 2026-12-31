@@ -52,7 +52,7 @@ func New(cfg Config) http.Handler {
 	root := http.NewServeMux()
 	// Outside the guards so that Meridian and the post-boot check can always reach it.
 	root.HandleFunc("GET /healthz", healthz(cfg.Version))
-	root.Handle("/", guard(cfg.AllowedHosts, cfg.FrameOrigins, noStoreAPI(mux)))
+	root.Handle("/", noStoreAPI(guard(cfg.AllowedHosts, cfg.FrameOrigins, mux)))
 	return root
 }
 
