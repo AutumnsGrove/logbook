@@ -1,16 +1,32 @@
 // The one typed client. Components never call fetch.
-export type Todo = { id: string; title: string; created_at: string; done_at?: string };
+export type TodoFields = {
+  title?: string;
+  due_on?: string;
+  weight?: number;
+  weight_suggested?: boolean;
+  pinned?: boolean;
+  notes?: string;
+  first_step?: string;
+};
+export type Todo = TodoFields & {
+  id: string;
+  title: string;
+  created_at: string;
+  done_at?: string;
+};
+
+type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 async function send<T>(
   get: typeof fetch,
   url: string,
   body?: unknown,
-  method?: 'POST',
+  method?: Method,
 ): Promise<T> {
   const init: RequestInit | undefined =
     body !== undefined
       ? {
-          method: 'POST',
+          method: method ?? 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         }
@@ -23,8 +39,11 @@ async function send<T>(
     const why = (await res.text()).trim();
     throw new Error(why || `The server answered ${res.status}.`);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
+
+const part = encodeURIComponent;
 
 export const listTodos = (get: typeof fetch = fetch) => send<Todo[]>(get, '/api/todos');
 
@@ -113,3 +132,127 @@ export function describeUpdate(s: UpdateState): string {
   if (s.available) return 'You have the newest version.';
   return 'Not checked yet.';
 }
+
+export const createTodo = (fields: TodoFields & { title: string }, get: typeof fetch = fetch) =>
+  send<Todo>(get, '/api/todos', fields);
+
+export const editTodo = (id: string, fields: TodoFields, get: typeof fetch = fetch) =>
+  send<Todo>(get, `/api/todos/${part(id)}`, fields, 'PATCH');
+
+export const deleteTodo = (id: string, get: typeof fetch = fetch) =>
+  send<void>(get, `/api/todos/${part(id)}`, undefined, 'DELETE');
+
+export const doneBetween = (since: Date, until: Date, get: typeof fetch = fetch) =>
+  send<Todo[]>(
+    get,
+    `/api/todos/done?since=${part(since.toISOString())}&until=${part(until.toISOString())}`,
+  );
+
+export const editHabit = (id: string, title: string, perWeek: number, get: typeof fetch = fetch) =>
+  send<Habit>(get, `/api/habits/${part(id)}`, { title, per_week: perWeek }, 'PATCH');
+
+export const deleteHabit = (id: string, get: typeof fetch = fetch) =>
+  send<void>(get, `/api/habits/${part(id)}`, undefined, 'DELETE');
+
+export const editLastDone = (
+  id: string,
+  title: string,
+  usualDays: number,
+  get: typeof fetch = fetch,
+) => send<LastDone>(get, `/api/last-done/${part(id)}`, { title, usual_days: usualDays }, 'PATCH');
+
+export const deleteLastDone = (id: string, get: typeof fetch = fetch) =>
+  send<void>(get, `/api/last-done/${part(id)}`, undefined, 'DELETE');
+
+export type Mood = { id: string; day: string; value: number; created_at: string };
+
+export const listMoods = (from: string, to: string, get: typeof fetch = fetch) =>
+  send<Mood[]>(get, `/api/moods?from=${part(from)}&to=${part(to)}`);
+
+export const addMood = (day: string, value: number, get: typeof fetch = fetch) =>
+  send<Mood>(get, '/api/moods', { day, value });
+
+export type GoalKind = 'yearly' | 'project';
+export type Step = { id: string; title: string; done_at?: string };
+export type Entry = { id: string; title: string; day: string };
+export type Goal = {
+  id: string;
+  kind: GoalKind;
+  title: string;
+  year?: number;
+  note?: string;
+  loop: string[];
+  steps: Step[];
+  entries: Entry[];
+  created_at: string;
+};
+export type NewGoal = {
+  kind: GoalKind;
+  title: string;
+  year?: number;
+  note?: string;
+  loop?: string[];
+  steps?: string[];
+};
+
+export const listGoals = (get: typeof fetch = fetch) => send<Goal[]>(get, '/api/goals');
+
+export const addGoal = (goal: NewGoal, get: typeof fetch = fetch) =>
+  send<Goal>(get, '/api/goals', goal);
+
+export const editGoal = (
+  id: string,
+  fields: { title?: string; note?: string; loop?: string[] },
+  get: typeof fetch = fetch,
+) => send<Goal>(get, `/api/goals/${part(id)}`, fields, 'PATCH');
+
+export const deleteGoal = (id: string, get: typeof fetch = fetch) =>
+  send<void>(get, `/api/goals/${part(id)}`, undefined, 'DELETE');
+
+export const addEntry = (id: string, title: string, day: string, get: typeof fetch = fetch) =>
+  send<Goal>(get, `/api/goals/${part(id)}/entries`, { title, day });
+
+export const deleteEntry = (id: string, entry: string, get: typeof fetch = fetch) =>
+  send<Goal>(get, `/api/goals/${part(id)}/entries/${part(entry)}`, undefined, 'DELETE');
+
+export const addStep = (id: string, title: string, get: typeof fetch = fetch) =>
+  send<Goal>(get, `/api/goals/${part(id)}/steps`, { title });
+
+export const setStep = (id: string, step: string, done: boolean, get: typeof fetch = fetch) =>
+  send<Goal>(get, `/api/goals/${part(id)}/steps/${part(step)}`, { done });
+
+export const deleteStep = (id: string, step: string, get: typeof fetch = fetch) =>
+  send<Goal>(get, `/api/goals/${part(id)}/steps/${part(step)}`, undefined, 'DELETE');
+
+export type Checkin = { month: string; note: string; saved_at?: string };
+
+export const getCheckin = (month: string, get: typeof fetch = fetch) =>
+  send<Checkin>(get, `/api/checkins/${part(month)}`);
+
+export const saveCheckin = (month: string, note: string, get: typeof fetch = fetch) =>
+  send<Checkin>(get, `/api/checkins/${part(month)}`, { note }, 'PUT');
+
+export type Appearance = 'light' | 'dark' | 'auto';
+export type Accent = 'ink' | 'indigo' | 'violet' | 'teal' | 'coral' | 'amber';
+export type WidgetName =
+  'pinned' | 'week' | 'first' | 'today' | 'again' | 'suggestion' | 'goal' | 'checkin' | 'mood';
+export type Settings = {
+  appearance: Appearance;
+  accent: Accent;
+  suggest_weights: boolean;
+  mood_on_open: boolean;
+  reminders: boolean;
+  quiet_from: string;
+  quiet_to: string;
+  timezone: string;
+  widgets: WidgetName[];
+};
+
+export const getSettings = (get: typeof fetch = fetch) => send<Settings>(get, '/api/settings');
+
+export const saveSettings = (settings: Settings, get: typeof fetch = fetch) =>
+  send<Settings>(get, '/api/settings', settings, 'PUT');
+
+export type Backup = { last?: string };
+
+export const backupState = (get: typeof fetch = fetch) => send<Backup>(get, '/api/backup');
