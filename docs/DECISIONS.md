@@ -85,3 +85,5 @@ Appended, never edited.
 42. 2026-12-30 (Autumn): the icon is two faded log entries with the newest one ticked off and taking
     off as an arrow, indigo on a dark ground. An arrow was Arturo's suggestion. (31 to 41 are the
     design session's entries.)
+43. 2026-12-30 (Autumn): the mood check-in is a slider from 1 to 5 with half steps, not a row of
+    buttons.
