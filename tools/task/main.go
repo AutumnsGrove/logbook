@@ -38,6 +38,7 @@ const usage = `usage: go run ./tools/task <command>
   setup        set the git hook, install web packages, report missing tools
   check        everything CI requires
   check-fast   what the pre-commit hook runs
+  e2e          browser tests with accessibility checks (needs Playwright browsers)
   dev          run the app locally with throwaway data [--from <snapshot.db>] [--no-open]
   build        build the web app and the binary into bin/
   fmt          format Go and web files
@@ -96,6 +97,7 @@ func stepsFor(cmd string) ([]step, error) {
 		"watcher-test": {watcherTest},
 		"backup-test":  {backupTest},
 		"build":        {build},
+		"e2e":          {build, e2e},
 	}
 	steps, ok := all[cmd]
 	if !ok {
@@ -272,6 +274,9 @@ func build(ctx context.Context) error {
 	}
 	return nil
 }
+
+// e2e drives the built binary in a browser.
+func e2e(ctx context.Context) error { return pnpm(ctx, "run", "test:e2e") }
 
 // guard runs the repo's own rules, which live as tests.
 func guard(ctx context.Context) error {
