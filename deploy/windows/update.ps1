@@ -241,6 +241,20 @@ function Install-Latest {
     Write-Result 'ok' "updated to $($latest.Version)" $latest.Version
 }
 
+# Held by whoever is updating or starting the app. Nothing when someone else has it.
+function Lock-Update {
+    try { [IO.File]::Open((Join-Path $InstallDir '.update.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
+    catch { $null }
+}
+
+# Bring the app back if it has died, but never while an update is swapping the program.
+function Restart-DeadApp {
+    $lock = Lock-Update
+    if (-not $lock) { return }
+    try { if (-not (Get-AppProcess)) { Start-App } }
+    finally { $lock.Dispose() }
+}
+
 # Act on whatever the app has asked for. One run at a time.
 function Invoke-Signals([switch]$Update) {
     $signals = Get-SignalDir
@@ -248,9 +262,8 @@ function Invoke-Signals([switch]$Update) {
     $hasRequest = Test-Path -LiteralPath $requested
     $hasCheck = Test-Path -LiteralPath (Join-Path $signals 'check')
     if (-not ($Update -or $hasRequest -or $hasCheck)) { return }
-    try {
-        $lock = [IO.File]::Open((Join-Path $InstallDir '.update.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
-    } catch {
+    $lock = Lock-Update
+    if (-not $lock) {
         Write-Output 'an update run is already in progress, skipping'
         return
     }
@@ -294,8 +307,7 @@ while ($true) {
         if (([DateTime]::UtcNow - $beat).TotalSeconds -ge 60) {
             Write-Signal 'heartbeat' (Get-Now)
             $beat = [DateTime]::UtcNow
-            # Bring the app back if it has died. Done here, between updates, so it cannot race one.
-            if (-not (Get-AppProcess)) { Start-App }
+            Restart-DeadApp
         }
         Invoke-Signals
     } catch {
