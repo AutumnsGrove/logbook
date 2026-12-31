@@ -1,5 +1,7 @@
 # Logbook
 
+<img src="design/icon/logbook.svg" width="96" height="96" alt="Logbook icon: two faded log entries and a tick that takes off as an arrow">
+
 To-dos, habits and when you last did things.
 
 **Status:** the skeleton. It serves a page, keeps an empty database, and can update itself. The
@@ -25,11 +27,18 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | `LOGBOOK_ALLOWED_HOSTS` | none | names accepted besides loopback |
 | `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as Atrium |
 
+## The icon
+Two past entries, faded, and the newest one ticked off and taking off. The art is in
+`design/icon/`, and [its notes](design/icon/README.md) say how to render it again. The app ships it
+as the tab icon and the Home Screen icon.
+
 ## Layout
 | Path | What |
 |---|---|
 | `cmd/`, `internal/` | the Go server |
 | `web/` | the SvelteKit app |
+| `design/icon/` | the icon masters |
+| `mockups/` | screen designs and icon options |
 | `deploy/` | install script, update watcher, Meridian snippets |
 | `tools/task/` | checks, builds and the dev stack, on Linux and Windows |
 
