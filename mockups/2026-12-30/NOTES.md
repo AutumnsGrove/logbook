@@ -27,6 +27,10 @@ dashboard with big hero numbers and an Appearance light/dark toggle, matching bo
 insight nudge); and the KANAL-Centre Pompidou site by `@base_design` (colour-block bands, huge type, a
 live date and green and red "open now" dots). The reference images are not committed.
 
+- `navigation.html`: the four navigation options drawn after both said the bottom tab bar felt
+  strange: A menu drawer, B top chips, C title switcher, D floating dock, plus two ways to put a
+  round Mood button at the bottom. They picked D (the floating dock) with a Mood button.
+
 ## What they said, before drawing
 
 - **Autonomy.** Interview style like Lattice's Fireside editor: a text box asks what you want to get
@@ -70,9 +74,11 @@ or goal from the session is written down here.
 - Autumn: icons can come from Lucide, so the mockups use Lucide icons and the new app icon (decision 42)
   as the brand mark.
 - Autumn: asked for full navigation around the app (no way to reach settings before) and for the mood
-  check-in to be re-summonable on demand. Now: 4-tab bottom nav, settings gear in each main header,
-  widget headers open their full pages, a To-dos/Habits/Last done switch, and the mood chip opens the
-  check-in again (decisions 45 and 46). Desktop rail carries Today, Goals, Check-in and Settings.
+  check-in to be re-summonable on demand. First tried a 4-tab bottom bar; both said it felt strange,
+  so four options were drawn in `navigation.html` and they picked the floating dock (decision 45)
+  with a round Mood button in it, plus the mood chip opening the check-in again (decision 46).
+  Settings gear sits in each main header; widget headers open their full pages; To-dos carries the
+  To-dos/Habits/Last done switch; the desktop keeps its rail with Settings.
 - Arturo: a way to theme the app with an accent color. Settings now has Accent color swatches (Ink by
   default, plus Indigo, Violet, Teal, Coral, Amber); the explorer applies it live to primary actions,
   active tabs and toggles (decision 47).
