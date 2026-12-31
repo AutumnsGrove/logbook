@@ -1,0 +1,14 @@
+[Unit]
+Description=Logbook nightly backup at 03:20
+
+[Timer]
+# Between Outpost (02:45) and Pixelsort (03:40), with jitter so a slow night does not line up with
+# the clock.
+OnCalendar=*-*-* 03:20:00
+RandomizedDelaySec=10min
+# A box that was off at 03:20 takes the backup when it comes back rather than skipping the night.
+Persistent=true
+Unit=logbook-backup.service
+
+[Install]
+WantedBy=timers.target

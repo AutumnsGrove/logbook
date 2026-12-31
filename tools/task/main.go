@@ -41,7 +41,7 @@ const usage = `usage: go run ./tools/task <command>
   dev          run the app locally with throwaway data [--from <snapshot.db>] [--no-open]
   build        build the web app and the binary into bin/
   fmt          format Go and web files
-  fmt-check, vet, test, lint, vuln, web-check, web, guard, watcher-test`
+  fmt-check, vet, test, lint, vuln, web-check, web, guard, watcher-test, backup-test`
 
 type step func(context.Context) error
 
@@ -79,7 +79,7 @@ func run(ctx context.Context, args []string) error {
 }
 
 func stepsFor(cmd string) ([]step, error) {
-	fast := []step{fmtCheck, vet, test, webCheck, guard, watcherTest}
+	fast := []step{fmtCheck, vet, test, webCheck, guard, watcherTest, backupTest}
 	all := map[string][]step{
 		"setup":        {setup},
 		"check":        append(append([]step{}, fast...), lint, vuln, build),
@@ -94,6 +94,7 @@ func stepsFor(cmd string) ([]step, error) {
 		"web":          {web},
 		"guard":        {guard},
 		"watcher-test": {watcherTest},
+		"backup-test":  {backupTest},
 		"build":        {build},
 	}
 	steps, ok := all[cmd]
@@ -289,6 +290,15 @@ func watcherTest(ctx context.Context) error {
 		fmt.Println("note: no update watcher to test on", runtime.GOOS)
 		return nil
 	}
+}
+
+// backupTest runs the nightly backup script's tests against fakes. It needs bash, so Windows skips it.
+func backupTest(ctx context.Context) error {
+	if runtime.GOOS == "windows" {
+		fmt.Println("note: skipping the backup script test on windows (it needs bash)")
+		return nil
+	}
+	return sh(ctx, "", "bash", "deploy/backup/test.sh")
 }
 
 func setup(ctx context.Context) error {

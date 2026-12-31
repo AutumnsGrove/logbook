@@ -19,6 +19,10 @@ The image package on GHCR must be public, because both machines pull without a l
 
 Check it: `curl -s http://127.0.0.1:8906/healthz` and `docker compose exec logbook /logbook doctor`.
 
+The installer also enables a nightly backup (`logbook-backup.timer`). It needs `rclone` and a
+remote named `r2logbook` pointing at your own bucket; see [BACKUP.md](BACKUP.md). Until that is set
+up, `doctor` warns that no backup has run and the timer will fail; keep test data only.
+
 Restore: `docker compose stop`, copy a snapshot over `data/logbook.db`, delete the `-wal` and `-shm`
 files beside it, `docker compose up -d`.
 

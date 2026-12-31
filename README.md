@@ -13,6 +13,7 @@ test notifications. The rest is in [PLAN.md](PLAN.md).
 | Work on it (or have an agent set you up) | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) |
 | Run your own copy | [docs/INSTALL.md](docs/INSTALL.md) |
 | Know how changes are made | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Back it up or restore it | [docs/BACKUP.md](docs/BACKUP.md) |
 
 ## Run it
     go run ./tools/task dev      # throwaway data with sample to-dos, hot reload, opens http://localhost:5180
@@ -29,6 +30,7 @@ test notifications. The rest is in [PLAN.md](PLAN.md).
 | `LOGBOOK_LOG_FILE` | none (console) | where the log goes when there is no console, as on Windows |
 | `LOGBOOK_UPDATE_TAG` | `latest` | updater only: another image tag or release, for testing rollback |
 | `LOGBOOK_VAPID_KEY` | none | Web Push private key from `logbook pushkey`; empty turns notifications off |
+| `LOGBOOK_BACKUP_REMOTE` | `r2logbook:logbook-backups` | nightly backup target (an rclone remote; its credentials stay in rclone's config) |
 
 `logbook --env-file <path> serve` reads these from a file; a variable already set wins.
 
@@ -47,7 +49,7 @@ as the tab icon and the Home Screen icon.
 | `web/` | the SvelteKit app |
 | `design/icon/` | the icon masters |
 | `mockups/` | screen designs and icon options |
-| `deploy/` | install scripts and update watchers for Linux and Windows, Meridian snippets |
+| `deploy/` | install scripts, update watchers and backup units for Linux and Windows, Meridian snippets |
 | `tools/task/` | checks, builds and the dev stack, on Linux and Windows |
 
 ## Check it
