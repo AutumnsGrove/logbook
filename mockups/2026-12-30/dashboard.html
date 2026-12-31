@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: the dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; background: #09090b; color: #f2f2f5;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font: 600 26px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 72ch; font-size: 14px; color: #9a9ba6; }
+  .sect { margin: 30px 0 14px; font: 600 12px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em;
+    text-transform: uppercase; color: #9a9ba6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 390px; }
+  figcaption { margin-top: 10px; font-size: 13px; color: #9a9ba6; line-height: 1.45; }
+  figcaption b { color: #f2f2f5; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; padding: 18px 16px 14px; gap: 9px;
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
+    --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #3f9a49; }
+  .phone.dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
+    --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f;
+    border-color: rgba(242,242,245,.1); }
+  .phone.sheetmode { display: block; padding: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #d32a0f; outline-offset: 2px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 9px; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+    color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kicker { font: 600 10px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 29px/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .tiny { margin: 0; font-size: 12px; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 7px 8px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line); }
+  .chipicon { width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .chiplabel { font: 600 8.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chipval { font: 600 14px/1.25 'Schibsted Grotesk', sans-serif; white-space: nowrap; }
+  .chipval small { font-weight: 400; font-size: 10.5px; color: var(--muted); }
+  .gradrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grad { display: flex; flex-direction: column; gap: 3px; padding: 12px 12px 10px; border-radius: 20px;
+    min-height: 132px; color: #fff; }
+  .grad-orange { background: linear-gradient(135deg, #ff7a2f 0%, #d32a0f 55%, #7e1400 100%); }
+  .grad-green { background: linear-gradient(135deg, #b6f36a 0%, #4da649 55%, #13603c 100%); }
+  .gradtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gradlabel { font: 600 9.5px 'Schibsted Grotesk', sans-serif; letter-spacing: .11em; text-transform: uppercase; opacity: .9; }
+  .gpill { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.24); color: #fff;
+    font: 600 9px 'Schibsted Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .gradbig { margin-top: 4px; font: 600 19px/1.15 'Bricolage Grotesque', sans-serif; letter-spacing: -.2px; }
+  .gradbig .num { font-size: 31px; line-height: 1; }
+  .gradbig small { display: block; font: 500 11px 'Schibsted Grotesk', sans-serif; opacity: .88; }
+  .gradbottom { margin-top: auto; font-size: 11px; opacity: .88; }
+  .ticks { display: flex; gap: 3px; padding-top: 3px; }
+  .ticks i { height: 4px; flex: 1; border-radius: 2px; background: rgba(255,255,255,.28); display: block; }
+  .ticks i.on { background: rgba(255,255,255,.95); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px 12px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .cardmeta { font-size: 11px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; }
+  .ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--indigo); display: block; }
+  .hb { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; }
+  .square { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--green); display: flex;
+    align-items: center; justify-content: center; color: transparent; }
+  .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
+  .tt { font-weight: 600; font-size: 14.5px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 15px; flex: none; }
+  .meter i { width: 4px; border-radius: 2px; background: var(--ink); display: block; }
+  .meter i.off { background: var(--line); }
+  .lastdone { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; }
+  .amberbtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; flex: none;
+    background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber); font: 600 13.5px 'Schibsted Grotesk', sans-serif; }
+  .suggest { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px 10px 14px; }
+  .spark { width: 26px; height: 26px; border-radius: 50%; background: var(--chip); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .stt { font-weight: 500; font-size: 13.5px; }
+  .textbtn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; }
+  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink);
+    color: var(--bg); font-weight: 600; font-size: 14.5px; }
+  .ghost { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-weight: 500; font-size: 13px; }
+  /* mood sheet */
+  .backdrop { position: absolute; inset: 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--bg); color: var(--ink); opacity: .45; }
+  .bsheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--line); padding: 10px 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 -18px 50px rgba(0,0,0,.25); }
+  .handle { width: 40px; height: 4px; border-radius: 99px; background: var(--line); align-self: center; }
+  .moodrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .moodbt { min-height: 62px; border-radius: 16px; border: 1px solid var(--line); background: var(--chip);
+    color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font: 600 18px 'Bricolage Grotesque', sans-serif; padding: 4px; }
+  .moodbt small { font: 500 9.5px 'Schibsted Grotesk', sans-serif; color: var(--muted); }
+  .moodbt.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .moodbt.on small { color: var(--bg); opacity: .75; }
+  .halfrow { display: flex; align-items: center; gap: 6px; }
+  .halfrow .kicker { flex: none; margin-right: 2px; }
+  .half { flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--muted); font: 500 12.5px 'Schibsted Grotesk', sans-serif; padding: 0; }
+  .half.on { background: color-mix(in srgb, var(--amber) 16%, transparent); border-color: transparent; color: var(--amber); font-weight: 600; }
+  .moodread { font: 600 14px 'Schibsted Grotesk', sans-serif; color: var(--muted); }
+  .moodread b { color: var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; }
+  /* arrange */
+  .widget { position: relative; border: 1.5px dashed var(--soft); border-radius: 18px; padding: 11px 14px; background: var(--card); }
+  .grip { position: absolute; top: 8px; right: 10px; color: var(--muted); }
+  .wtitle { font-weight: 600; font-size: 14.5px; margin-top: 3px; }
+  .wline { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .wchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .wchips .pill { padding: 4px 9px; border-radius: 999px; background: var(--chip); color: var(--ink); font: 500 12px 'Schibsted Grotesk', sans-serif; }
+  .wgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .woption { padding: 8px 12px; border-radius: 999px; background: var(--chip); color: var(--ink); font: 500 12.5px 'Schibsted Grotesk', sans-serif; }
+</style>
+</head>
+<body>
+<h1>The morning dashboard</h1>
+<p class="lede">Phone frames, 390 by 844, in the Orra-inspired look with both themes. The dashboard opens
+with what matters right now: a mood check-in first (optional), then a quiet day laid out as widgets you can
+move and add to. Pinned urgent item at the top as one of the two gradient cards; first things first; today
+sorted by weight; a gentle suggestion; a last-done row. Three kinds of thing look different: to-dos get a
+circle, habits a rounded green square, last done an amber pill. Sample data is made up.</p>
+
+<h2 class="sect">Light · Arturo</h2>
+<div class="row" id="light">
+
+<!-- 1. MOOD -->
+<figure>
+<div class="phone sheetmode">
+  <div class="backdrop" aria-hidden="true">
+    <div class="toprow"><div class="brand"><span class="mark">✓</span>logbook</div><span class="iconbtn solid">+</span></div>
+    <div class="kicker">WEDNESDAY 30 DECEMBER</div>
+    <h2 class="headline">Today <span>overview</span></h2>
+    <div class="chips"><div class="chip"></div><div class="chip"></div><div class="chip"></div></div>
+    <div class="gradrow"><div class="grad grad-orange"></div><div class="grad grad-green"></div></div>
+    <div class="card" style="min-height:90px"></div>
+    <div class="card" style="min-height:96px"></div>
+  </div>
+  <div class="bsheet" role="dialog" aria-label="Mood check-in">
+    <span class="handle" aria-hidden="true"></span>
+    <div class="kicker">MOOD</div>
+    <h2 class="headline" style="font-size:27px">How are you <span>feeling?</span></h2>
+    <p class="sub">Every time you open the app, if you want to. Skip is fine.</p>
+    <div class="moodrow">
+      <button class="moodbt">1<small>Rough</small></button>
+      <button class="moodbt">2<small>Low</small></button>
+      <button class="moodbt">3<small>Okay</small></button>
+      <button class="moodbt">4<small>Good</small></button>
+      <button class="moodbt">5<small>Great</small></button>
+    </div>
+    <div class="halfrow">
+      <span class="kicker">Half steps</span>
+      <button class="half">1½</button>
+      <button class="half">2½</button>
+      <button class="half">3½</button>
+      <button class="half on">4½</button>
+    </div>
+    <div class="moodread"><b>4.5</b> · Good, nearly great</div>
+    <div class="actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="primary">Save mood</button>
+      <button class="textbtn">Skip today</button>
+    </div>
+  </div>
+</div>
+<figcaption><b>1. Open the app: how are you?</b> A 1 to 5 mood check-in with half steps, always
+optional. It records a data point for wellbeing, and a good mood feeds the gentle suggestions.</figcaption>
+</figure>
+
+<!-- 2. QUIET DAY -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <div class="brand">
+      <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>logbook
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Arrange widgets">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
+      </button>
+      <button class="iconbtn solid" aria-label="Add">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+  <div>
+    <div class="kicker">WEDNESDAY 30 DECEMBER</div>
+    <h2 class="headline" style="margin-top:3px">Today <span>overview</span></h2>
+  </div>
+  <div class="chips">
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a6 6 0 0 0-6 6c0 4 6 10 6 10s6-6 6-10a6 6 0 0 0-6-6z"/></svg></span>
+      <div><div class="chiplabel">MOOD</div><div class="chipval">4.5 <small>good</small></div></div>
+    </div>
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+      <div><div class="chiplabel">DUE</div><div class="chipval">1 <small>today</small></div></div>
+    </div>
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <div><div class="chiplabel">DONE</div><div class="chipval">2 <small>today</small></div></div>
+    </div>
+  </div>
+  <div class="gradrow">
+    <div class="grad grad-orange">
+      <div class="gradtop"><span class="gradlabel">PINNED</span><span class="gpill">HEAVY</span></div>
+      <div class="gradbig">Post the parcel</div>
+      <div class="gradbottom">2 days late · tick it off</div>
+      <div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="grad grad-green">
+      <div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>
+      <div class="gradbig"><span class="num">4</span><small>things done</small></div>
+      <div class="gradbottom">+2 from last week</div>
+      <div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">1 of 2</span></div>
+    <div class="rowitem">
+      <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Drink water</div><div class="meta">daily</div></div>
+      <span class="cardmeta">done</span>
+    </div>
+    <div class="rowitem">
+      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">daily</div></div>
+      <span class="cardmeta">not yet</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Ring the dentist</div><div class="meta">Due today</div></div>
+      <div class="meter" aria-label="Weight medium"><i></i><i></i><i class="off"></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Sort the photo box</div><div class="meta">No date</div></div>
+      <div class="meter" aria-label="Weight light"><i></i><i class="off"></i><i class="off"></i></div>
+    </div>
+  </div>
+  <div class="card lastdone">
+    <div style="flex:1;min-width:0"><div class="tt">Water the plants</div><div class="meta">6 days ago · usually every 5</div></div>
+    <button class="amberbtn">Did it</button>
+  </div>
+  <div class="card suggest">
+    <span class="spark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+    <div style="flex:1;min-width:0">
+      <div class="stt">You could put one new album on today.</div>
+      <div class="meta">For your goal · Listen to more music</div>
+    </div>
+    <button class="textbtn">Not today</button>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn on">Today</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
+</div>
+<figcaption><b>2. A quiet day.</b> The most pertinent thing right now (a pinned card) sits at the top with
+the feel-good weekly count beside it. First things first, today sorted by weight, a soft suggestion, and
+a last-done row. Simple and chill on a quiet day.</figcaption>
+</figure>
+
+<!-- 3. ARRANGE -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="textbtn">Cancel</button>
+    <span class="kicker">ARRANGE</span>
+    <button class="ghost">Done</button>
+  </div>
+  <h2 class="headline" style="font-size:27px">Move things <span>around</span></h2>
+  <p class="sub">Drag a widget by its handle, or add a new one.</p>
+  <div class="widget">
+    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <div class="kicker">PINNED</div>
+    <div class="wtitle">Post the parcel</div>
+  </div>
+  <div class="widget">
+    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <div class="kicker">FIRST THINGS FIRST</div>
+    <div class="wchips"><span class="pill">Drink water</span><span class="pill">Brush teeth</span></div>
+  </div>
+  <div class="widget">
+    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <div class="kicker">TODAY</div>
+    <div class="wline">Ring the dentist · Sort the photo box</div>
+  </div>
+  <div class="widget">
+    <span class="grip" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+    <div class="kicker">SUGGESTION</div>
+    <div class="wline">You could put one new album on today.</div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">ADD A WIDGET</span><span class="cardmeta">tap to add</span></div>
+    <div class="wgrid">
+      <span class="woption">Pinned item</span><span class="woption">First things first</span>
+      <span class="woption">Today</span><span class="woption">Time to do again</span>
+      <span class="woption">Goal spotlight</span><span class="woption">Mood</span>
+      <span class="woption">Monthly check-in</span><span class="woption">Suggestion</span>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn on">Today</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
+</div>
+<figcaption><b>3. Arrange.</b> Widgets can be moved by a handle and added from inside the UI, so the
+dashboard is the person's own, not a fixed page.</figcaption>
+</figure>
+
+</div>
+
+<h2 class="sect">Dark · Autumn</h2>
+<div class="row" id="dark"></div>
+
+<script>
+  for (const f of document.querySelectorAll('#light figure')) {
+    const c = f.cloneNode(true);
+    for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
+    document.getElementById('dark').appendChild(c);
+  }
+</script>
+</body>
+</html>
