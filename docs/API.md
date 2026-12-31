@@ -103,5 +103,6 @@ not there is fine; a missing endpoint is 400.
 ### `POST /api/push/test`
 
 Sends the test notification to every stored phone and forgets any the push service says are
-gone. Replies 200 with `{"sent": n}`. If no send succeeded and at least one failed it is 502
-plain text; no key on the install is 503.
+gone. All phones are sent to at once and the whole send waits at most 15 seconds. Replies 200 with
+`{"sent": n}`. If no send succeeded and at least one failed it is 502 plain text; no key on the
+install is 503.

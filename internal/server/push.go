@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/AutumnsGrove/logbook/internal/store"
 	"github.com/AutumnsGrove/shared-shell/webpush"
@@ -22,6 +23,10 @@ type PushStore interface {
 	Subscriptions(ctx context.Context) ([]store.Subscription, error)
 	DeleteSubscription(ctx context.Context, endpoint string) error
 }
+
+// pushSendTimeout keeps a stalled push service from outlasting the server's 30 s WriteTimeout,
+// so the person still gets an answer instead of a dropped connection.
+var pushSendTimeout = 15 * time.Second
 
 // testMessage is what the test notification says.
 var testMessage = webpush.Message{
@@ -96,21 +101,37 @@ func pushRoutes(mux *http.ServeMux, push Pusher, db PushStore) {
 			http.Error(w, "something went wrong", http.StatusInternalServerError)
 			return
 		}
-		sent, failed := 0, 0
+		// Send to every phone at once, under one deadline, so one stalled service cannot hold up
+		// the others or the reply.
+		ctx, cancel := context.WithTimeout(r.Context(), pushSendTimeout)
+		defer cancel()
+		type outcome struct {
+			endpoint string
+			err      error
+		}
+		results := make(chan outcome, len(subs))
 		for _, saved := range subs {
-			sub := webpush.Subscription{Endpoint: saved.Endpoint}
+			endpoint := saved.Endpoint
+			sub := webpush.Subscription{Endpoint: endpoint}
 			sub.Keys.P256dh, sub.Keys.Auth = saved.P256dh, saved.Auth
-			switch err := push.Send(r.Context(), sub, testMessage); {
-			case err == nil:
+			go func() {
+				results <- outcome{endpoint, push.Send(ctx, sub, testMessage)}
+			}()
+		}
+		sent, failed := 0, 0
+		for range subs {
+			got := <-results
+			switch {
+			case got.err == nil:
 				sent++
-			case errors.Is(err, webpush.ErrGone):
+			case errors.Is(got.err, webpush.ErrGone):
 				// The phone is gone for good: forget it rather than fail the next send too.
-				if delErr := db.DeleteSubscription(r.Context(), saved.Endpoint); delErr != nil {
+				if delErr := db.DeleteSubscription(r.Context(), got.endpoint); delErr != nil {
 					slog.Error("forget gone subscription", "err", delErr)
 				}
 			default:
 				failed++
-				slog.Error("send notification", "err", err)
+				slog.Error("send notification", "err", got.err)
 			}
 		}
 		// Every attempt failing is a problem the person should hear about. Subscriptions the push
