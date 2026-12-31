@@ -28,7 +28,7 @@ const (
 	embedDir = "internal/webui/dist"
 	devData  = "data-dev"
 	devAPI   = "127.0.0.1:18906"
-	devUI    = "http://localhost:5173"
+	devUI    = "http://localhost:5180"
 )
 
 var goPackages = []string{"./cmd/...", "./internal/...", "./tools/..."}
@@ -415,7 +415,7 @@ func dev(ctx context.Context, args []string) error {
 		"LOGBOOK_DATA_DIR="+devData,
 		"LOGBOOK_UPDATE_DIR="+filepath.Join(devData, "update-signal"))
 	// node runs Vite directly: a pnpm wrapper would leave it running on Windows after Ctrl-C.
-	ui := command(ctx, "web", "node", filepath.Join("node_modules", "vite", "bin", "vite.js"), "dev", "--strictPort")
+	ui := command(ctx, "web", "node", filepath.Join("node_modules", "vite", "bin", "vite.js"), "dev")
 
 	exited := make(chan error, 2)
 	for _, c := range []*exec.Cmd{api, ui} {

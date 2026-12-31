@@ -33,7 +33,7 @@ Test first: watch it fail for the right reason. Happy, bad and sad routes. Commi
 After any change a person can see, **do not stop at a passing test**. Start the dev stack in the
 background and put it in front of them:
 
-    go run ./tools/task dev          # opens http://localhost:5173
+    go run ./tools/task dev          # opens http://localhost:5180
 
 - It uses throwaway data in `data-dev/`. For real data, ask first, then pass a snapshot:
   `go run ./tools/task dev --from <snapshot.db>`. It is copied, never opened in place.
