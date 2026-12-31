@@ -48,7 +48,7 @@ goals, movable widgets with pinned items, a monthly check-in and motivation (dec
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.
 In this order. Each is its own pull request, and each ends with something a person can try. Plain
-screens: the design session comes later. **Test data only** until backups exist and the name is final.
+screens: the design session comes later. **Test data only** until backups exist.
 
 | Step | Done when |
 |---|---|
