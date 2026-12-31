@@ -34,6 +34,37 @@ export const addTodo = (title: string, get: typeof fetch = fetch) =>
 export const setDone = (id: string, done: boolean, get: typeof fetch = fetch) =>
   send<Todo>(get, `/api/todos/${encodeURIComponent(id)}/done`, { done });
 
+export type Habit = {
+  id: string;
+  title: string;
+  per_week: number;
+  created_at: string;
+  days: string[];
+};
+export type LastDone = {
+  id: string;
+  title: string;
+  usual_days: number;
+  created_at: string;
+  days: string[];
+};
+
+export const listHabits = (get: typeof fetch = fetch) => send<Habit[]>(get, '/api/habits');
+
+export const addHabit = (title: string, perWeek: number, get: typeof fetch = fetch) =>
+  send<Habit>(get, '/api/habits', { title, per_week: perWeek });
+
+export const setHabitDay = (id: string, day: string, done: boolean, get: typeof fetch = fetch) =>
+  send<Habit>(get, `/api/habits/${encodeURIComponent(id)}/check`, { day, done });
+
+export const listLastDone = (get: typeof fetch = fetch) => send<LastDone[]>(get, '/api/last-done');
+
+export const addLastDone = (title: string, usualDays: number, get: typeof fetch = fetch) =>
+  send<LastDone>(get, '/api/last-done', { title, usual_days: usualDays });
+
+export const setLastDoneDay = (id: string, day: string, done: boolean, get: typeof fetch = fetch) =>
+  send<LastDone>(get, `/api/last-done/${encodeURIComponent(id)}/did`, { day, done });
+
 export type PushInfo = { enabled: boolean; public_key?: string };
 export type PushSubscriptionJSON = {
   endpoint: string;

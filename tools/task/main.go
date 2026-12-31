@@ -346,7 +346,8 @@ func seedDevData(from, to string) error {
 	return nil
 }
 
-// sampleTodos are stand-ins with the shape of real things (mockups/2026-12-30/NOTES.md).
+// sampleTodos, sampleHabits and sampleLastDones are stand-ins with the shape of real things
+// (mockups/2026-12-30/NOTES.md).
 var sampleTodos = []struct {
 	title string
 	done  bool
@@ -358,29 +359,84 @@ var sampleTodos = []struct {
 	{"Sort the photo box", true},
 }
 
-// seedDevTodos puts synthetic rows in the dev database the first time, so a fresh dev stack has
-// something to show. A database that already has a to-do is left alone.
-func seedDevTodos(ctx context.Context, path string) error {
+var sampleHabits = []struct {
+	title   string
+	perWeek int
+	daysAgo []int
+}{
+	{"Drink water", 7, []int{2, 1}},
+	{"Brush teeth", 7, []int{1}},
+	{"Stretch", 5, []int{2}},
+}
+
+var sampleLastDones = []struct {
+	title     string
+	usualDays int
+	daysAgo   int
+}{
+	{"Water the plants", 5, 6},
+	{"Change the bed sheets", 14, 9},
+	{"Descale the kettle", 60, 41},
+}
+
+// seedDev puts synthetic rows in the dev database the first time, so a fresh dev stack has something
+// to show. A table that already has a row is left alone.
+func seedDev(ctx context.Context, path string) error {
 	s, err := store.Open(ctx, path)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = s.Close() }()
+	day := func(ago int) string { return time.Now().UTC().AddDate(0, 0, -ago).Format("2006-01-02") }
+
 	todos, err := s.Todos(ctx)
 	if err != nil {
 		return err
 	}
-	if len(todos) > 0 {
-		return nil
-	}
-	for _, sample := range sampleTodos {
-		todo, err := s.AddTodo(ctx, sample.title)
-		if err != nil {
-			return err
+	if len(todos) == 0 {
+		for _, sample := range sampleTodos {
+			todo, addErr := s.AddTodo(ctx, sample.title)
+			if addErr != nil {
+				return addErr
+			}
+			if sample.done {
+				if _, doneErr := s.SetDone(ctx, todo.ID, true); doneErr != nil {
+					return doneErr
+				}
+			}
 		}
-		if sample.done {
-			if _, err := s.SetDone(ctx, todo.ID, true); err != nil {
-				return err
+	}
+
+	habits, err := s.Habits(ctx)
+	if err != nil {
+		return err
+	}
+	if len(habits) == 0 {
+		for _, sample := range sampleHabits {
+			habit, addErr := s.AddHabit(ctx, sample.title, sample.perWeek)
+			if addErr != nil {
+				return addErr
+			}
+			for _, ago := range sample.daysAgo {
+				if _, dayErr := s.SetHabitDay(ctx, habit.ID, day(ago), true); dayErr != nil {
+					return dayErr
+				}
+			}
+		}
+	}
+
+	lastDones, err := s.LastDones(ctx)
+	if err != nil {
+		return err
+	}
+	if len(lastDones) == 0 {
+		for _, sample := range sampleLastDones {
+			item, addErr := s.AddLastDone(ctx, sample.title, sample.usualDays)
+			if addErr != nil {
+				return addErr
+			}
+			if _, dayErr := s.SetLastDoneDay(ctx, item.ID, day(sample.daysAgo), true); dayErr != nil {
+				return dayErr
 			}
 		}
 	}
@@ -407,7 +463,7 @@ func dev(ctx context.Context, args []string) error {
 			return err
 		}
 	}
-	if err := seedDevTodos(ctx, devDB); err != nil {
+	if err := seedDev(ctx, devDB); err != nil {
 		return err
 	}
 	if err := install(ctx); err != nil {

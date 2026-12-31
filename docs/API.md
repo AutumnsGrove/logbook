@@ -71,6 +71,57 @@ control characters is 400.
 Body `{"done": true}` or `{"done": false}`. Replies 200 with the to-do. Ticking an already
 finished to-do keeps its first `done_at`. A missing `done` is 400; an unknown id is 404.
 
+## Habits
+
+A habit is:
+
+```json
+{ "id": "<uuidv7>", "title": "Drink water", "per_week": 7, "created_at": "2026-12-31T09:00:00.000000000Z", "days": ["2026-12-29", "2026-12-30"] }
+```
+
+`days` lists every day the habit was done, oldest first, one entry per day (the phone's own calendar
+day as `YYYY-MM-DD`). `per_week` is 1 to 7. A day may be today or in the past; one day ahead of UTC
+is allowed for time zones already on tomorrow, and a future date is refused.
+
+### `GET /api/habits`
+
+Every habit, oldest first, each with its `days`. `[]` when there are none.
+
+### `POST /api/habits`
+
+Body `{"title": "...", "per_week": 5}`. Replies 201 with the habit. A missing or out-of-range
+`per_week`, or a bad title, is 400.
+
+### `POST /api/habits/{id}/check`
+
+Body `{"day": "YYYY-MM-DD", "done": true}` or `false`. Replies 200 with the habit. A day counts once
+(ticking twice keeps one entry); `done: false` removes that day. A missing `done` or bad day is 400;
+an unknown id is 404.
+
+## Last done
+
+A last-done item is:
+
+```json
+{ "id": "<uuidv7>", "title": "Water the plants", "usual_days": 5, "created_at": "2026-12-31T09:00:00.000000000Z", "days": ["2026-12-25"] }
+```
+
+`usual_days` is 0 to 3650, where 0 means it has no usual gap. `days` works like a habit's.
+
+### `GET /api/last-done`
+
+Every item, oldest first, each with its `days`. `[]` when there are none.
+
+### `POST /api/last-done`
+
+Body `{"title": "...", "usual_days": 5}` (`usual_days` may be left out, meaning 0). Replies 201 with
+the item. A bad title or out-of-range gap is 400.
+
+### `POST /api/last-done/{id}/did`
+
+Body `{"day": "YYYY-MM-DD", "done": true}` or `false`. Replies 200 with the item. One day counts once;
+`done: false` takes a mistaken tap back. A missing `done` or bad day is 400; an unknown id is 404.
+
 ## Notifications
 
 `LOGBOOK_VAPID_KEY` holds this install's push key. Without it the subscribe and test routes answer
