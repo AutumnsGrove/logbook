@@ -87,7 +87,8 @@
   .square { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--green); display: flex;
     align-items: center; justify-content: center; color: transparent; }
   .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
-  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  button.chip { font: inherit; color: inherit; text-align: left; cursor: pointer; }
   .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
     font: 500 13px 'Schibsted Grotesk', sans-serif; }
   .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
@@ -169,6 +170,9 @@ index. Sample data is made up.</p>
       <button class="iconbtn" aria-label="Arrange widgets">
         <i data-lucide="grip-vertical"></i>
       </button>
+      <button class="iconbtn" aria-label="Settings">
+        <i data-lucide="settings"></i>
+      </button>
       <button class="iconbtn solid" aria-label="Add">
         <i data-lucide="plus"></i>
       </button>
@@ -179,10 +183,10 @@ index. Sample data is made up.</p>
     <h2 class="headline" style="margin-top:3px">A full <span>day</span></h2>
   </div>
   <div class="chips">
-    <div class="chip">
+    <button class="chip" aria-label="Mood 3.5 okay. Open the check-in again">
       <span class="chipicon"><i data-lucide="smile"></i></span>
       <div><div class="chiplabel">MOOD</div><div class="chipval">3.5 <small>okay</small></div></div>
-    </div>
+    </button>
     <div class="chip">
       <span class="chipicon"><i data-lucide="clock"></i></span>
       <div><div class="chiplabel">DUE</div><div class="chipval">4 <small>today</small></div></div>
@@ -244,6 +248,7 @@ index. Sample data is made up.</p>
   </div>
   <nav class="nav" aria-label="Main">
     <button class="navbtn on">Today</button>
+    <button class="navbtn">To-dos</button>
     <button class="navbtn">Goals</button>
     <button class="navbtn">Check-in</button>
   </nav>
@@ -365,6 +370,7 @@ a soft "you could" tied to a goal. Quiet hours hold the rest until morning.</fig
     <div class="brand">
       <span class="mark"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#100f17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/><path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/></g></svg></span>logbook
     </div>
+    <button class="iconbtn" aria-label="Settings"><i data-lucide="settings"></i></button>
     <button class="iconbtn solid" aria-label="New goal">
       <i data-lucide="plus"></i>
     </button>
@@ -409,6 +415,7 @@ a soft "you could" tied to a goal. Quiet hours hold the rest until morning.</fig
   <div class="spacer"></div>
   <nav class="nav" aria-label="Main">
     <button class="navbtn">Today</button>
+    <button class="navbtn">To-dos</button>
     <button class="navbtn on">Goals</button>
     <button class="navbtn">Check-in</button>
   </nav>

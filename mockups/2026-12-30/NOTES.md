@@ -69,5 +69,12 @@ or goal from the session is written down here.
 - Autumn: asked for desktop mockups and one big interactive explorer to click through everything.
 - Autumn: icons can come from Lucide, so the mockups use Lucide icons and the new app icon (decision 42)
   as the brand mark.
+- Autumn: asked for full navigation around the app (no way to reach settings before) and for the mood
+  check-in to be re-summonable on demand. Now: 4-tab bottom nav, settings gear in each main header,
+  widget headers open their full pages, a To-dos/Habits/Last done switch, and the mood chip opens the
+  check-in again (decisions 45 and 46). Desktop rail carries Today, Goals, Check-in and Settings.
+- Arturo: a way to theme the app with an accent color. Settings now has Accent color swatches (Ink by
+  default, plus Indigo, Violet, Teal, Coral, Amber); the explorer applies it live to primary actions,
+  active tabs and toggles (decision 47).
 
 Waiting on Arturo's comments. Add them here as they come in, with who said them.

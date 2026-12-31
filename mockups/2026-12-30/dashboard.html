@@ -91,7 +91,12 @@
   .stt { font-weight: 500; font-size: 13.5px; }
   .textbtn { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--muted);
     font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
-  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  button.chip { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .linkbtn { min-height: 44px; min-width: 44px; margin: -15px 0 -13px; padding: 0; border: 0; background: transparent;
+    color: var(--muted); font: 500 11.5px 'Schibsted Grotesk', sans-serif; display: inline-flex; align-items: center;
+    justify-content: flex-end; gap: 2px; cursor: pointer; }
+  .linkbtn svg.lucide { width: 13px; height: 13px; }
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
   .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
     font: 500 13px 'Schibsted Grotesk', sans-serif; }
   .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
@@ -190,7 +195,8 @@ circle, habits a rounded green square, last done an amber pill. Sample data is m
   </div>
 </div>
 <figcaption><b>1. Open the app: how are you?</b> A 1 to 5 mood check-in with half steps, always
-optional. It records a data point for wellbeing, and a good mood feeds the gentle suggestions.</figcaption>
+optional. It records a data point for wellbeing, and a good mood feeds the gentle suggestions. Tap the
+mood chip on Today to open it again any time.</figcaption>
 </figure>
 
 <!-- 2. QUIET DAY -->
@@ -204,6 +210,9 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
       <button class="iconbtn" aria-label="Arrange widgets">
         <i data-lucide="grip-vertical"></i>
       </button>
+      <button class="iconbtn" aria-label="Settings">
+        <i data-lucide="settings"></i>
+      </button>
       <button class="iconbtn solid" aria-label="Add">
         <i data-lucide="plus"></i>
       </button>
@@ -214,10 +223,10 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
     <h2 class="headline" style="margin-top:3px">Today <span>overview</span></h2>
   </div>
   <div class="chips">
-    <div class="chip">
+    <button class="chip" aria-label="Mood 4.5 good. Open the check-in again">
       <span class="chipicon"><i data-lucide="smile"></i></span>
       <div><div class="chiplabel">MOOD</div><div class="chipval">4.5 <small>good</small></div></div>
-    </div>
+    </button>
     <div class="chip">
       <span class="chipicon"><i data-lucide="clock"></i></span>
       <div><div class="chiplabel">DUE</div><div class="chipval">1 <small>today</small></div></div>
@@ -242,7 +251,7 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">1 of 2</span></div>
+    <div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><button class="linkbtn" aria-label="Open habits">1 of 2 <i data-lucide="chevron-right"></i></button></div>
     <div class="rowitem">
       <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><i data-lucide="check"></i></span></button>
       <div style="flex:1"><div class="tt">Drink water</div><div class="meta">daily</div></div>
@@ -255,7 +264,7 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">3 open</span></div>
+    <div class="cardhead"><span class="kicker">TODAY</span><button class="linkbtn" aria-label="Open all to-dos">3 open <i data-lucide="chevron-right"></i></button></div>
     <div class="rowitem">
       <button class="check" aria-label="Mark done"><span class="ring"></span></button>
       <div style="flex:1;min-width:0"><div class="tt">Ring the dentist</div><div class="meta">Due today</div></div>
@@ -281,13 +290,15 @@ optional. It records a data point for wellbeing, and a good mood feeds the gentl
   </div>
   <nav class="nav" aria-label="Main">
     <button class="navbtn on">Today</button>
+    <button class="navbtn">To-dos</button>
     <button class="navbtn">Goals</button>
     <button class="navbtn">Check-in</button>
   </nav>
 </div>
 <figcaption><b>2. A quiet day.</b> The most pertinent thing right now (a pinned card) sits at the top with
 the feel-good weekly count beside it. First things first, today sorted by weight, a soft suggestion, and
-a last-done row. Simple and chill on a quiet day.</figcaption>
+a last-done row. Simple and chill on a quiet day. Tap the mood chip to bring the check-in back, the card
+headers to open their full pages, and the gear for settings.</figcaption>
 </figure>
 
 <!-- 3. ARRANGE -->
@@ -332,6 +343,7 @@ a last-done row. Simple and chill on a quiet day.</figcaption>
   </div>
   <nav class="nav" aria-label="Main">
     <button class="navbtn on">Today</button>
+    <button class="navbtn">To-dos</button>
     <button class="navbtn">Goals</button>
     <button class="navbtn">Check-in</button>
   </nav>

@@ -71,6 +71,10 @@
   .amberbar svg.lucide, .loopicon svg.lucide, .loopback svg.lucide { width: 15px; height: 15px; }
   .looparrow svg.lucide { width: 18px; height: 18px; }
   .brand .mark svg { width: 28px; height: 28px; display: block; }
+  .swatches { display: flex; gap: 6px; margin-top: 8px; }
+  .swatch { min-width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: 1; }
+  .swatch i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 2px solid var(--line); }
+  .swatch.on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 </style>
 </head>
 <body>
@@ -98,6 +102,15 @@ month cap and that model features pause at it. Backups and updates live here too
       <button>Light</button>
       <button>Dark</button>
       <button class="on">Auto</button>
+    </div>
+    <div class="cardhead" style="margin:12px 0 0"><span class="kicker">ACCENT COLOR</span><span class="cardmeta">the whole app follows</span></div>
+    <div class="swatches" role="group" aria-label="Accent color">
+      <button class="swatch on" aria-pressed="true" aria-label="Ink"><i style="background:#141416"></i></button>
+      <button class="swatch" aria-pressed="false" aria-label="Indigo"><i style="background:#4a55d6"></i></button>
+      <button class="swatch" aria-pressed="false" aria-label="Violet"><i style="background:#7c4dff"></i></button>
+      <button class="swatch" aria-pressed="false" aria-label="Teal"><i style="background:#0e7f70"></i></button>
+      <button class="swatch" aria-pressed="false" aria-label="Coral"><i style="background:#b8341d"></i></button>
+      <button class="swatch" aria-pressed="false" aria-label="Amber"><i style="background:#e09a4a"></i></button>
     </div>
   </div>
   <div class="card">

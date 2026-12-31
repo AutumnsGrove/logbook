@@ -88,3 +88,10 @@ Appended, never edited.
 43. 2026-12-30 (Autumn): the mood check-in is a slider from 1 to 5 with half steps, not a row of
     buttons.
 44. 2026-12-30 (Autumn): icons come from Lucide.
+45. 2026-12-30 (Autumn): the app is fully navigable. Phone bottom tabs are Today, To-dos, Goals and
+    Check-in; To-dos carries a switch for To-dos, Habits and Last done. A settings button sits in
+    each main header. Widget headers open their full pages.
+46. 2026-12-30 (Autumn): the mood check-in can be brought back on demand by tapping the mood chip on
+    Today.
+47. 2026-12-30 (Arturo): the app can be themed with an accent color, picked in settings; the whole
+    app follows it. Ink is the default.
