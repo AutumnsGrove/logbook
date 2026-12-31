@@ -19,6 +19,7 @@ services:
       LOGBOOK_ADDR: 127.0.0.1:8906
       LOGBOOK_ALLOWED_HOSTS: ${LOGBOOK_ALLOWED_HOSTS:-}
       LOGBOOK_FRAME_ORIGINS: ${LOGBOOK_FRAME_ORIGINS:-}
+      LOGBOOK_VAPID_KEY: ${LOGBOOK_VAPID_KEY:-}
     volumes:
       - ./data:/data
       - ./update-signal:/update-signal

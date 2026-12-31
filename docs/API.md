@@ -10,8 +10,8 @@ Rules for all of them:
 - Loopback and the tailnet only. The Host and Origin guards apply to everything except `/healthz`.
 - Nothing under `/api` or `/healthz` is ever cached (`Cache-Control: no-store`).
 - Times are UTC ISO 8601 strings. Ids are unique across installs, never a bare row counter.
-- A 400 reply is plain text saying how to fix the request. The to-do client functions show that
-  text as the error; the update functions still throw `The server answered <status>.`.
+- A refused request replies plain text saying how to fix it; the client shows that text as the
+  error. The update functions still throw `The server answered <status>.`.
 - A write is JSON with `Content-Type: application/json`; anything else is 415. An oversized body
   is 413.
 
@@ -70,3 +70,38 @@ control characters is 400.
 
 Body `{"done": true}` or `{"done": false}`. Replies 200 with the to-do. Ticking an already
 finished to-do keeps its first `done_at`. A missing `done` is 400; an unknown id is 404.
+
+## Notifications
+
+`LOGBOOK_VAPID_KEY` holds this install's push key. Without it the subscribe and test routes answer
+503 and `GET /api/push` says notifications are off.
+
+### `GET /api/push`
+
+```json
+{ "enabled": true, "public_key": "<applicationServerKey>" }
+```
+
+When no key is set the reply is `{"enabled": false}` with no `public_key`.
+
+### `POST /api/push/subscribe`
+
+Body is the browser's `PushSubscription.toJSON()` without `expirationTime`:
+
+```json
+{ "endpoint": "https://...", "keys": { "p256dh": "...", "auth": "..." } }
+```
+
+The server validates it before storing; the same endpoint again replaces its keys. Replies 201
+`{"subscribed": true}`. An invalid subscription is 400; no key on the install is 503.
+
+### `POST /api/push/unsubscribe`
+
+Body `{"endpoint": "..."}`. Replies 200 `{"subscribed": false}`. Forgetting an endpoint that is
+not there is fine; a missing endpoint is 400.
+
+### `POST /api/push/test`
+
+Sends the test notification to every stored phone and forgets any the push service says are
+gone. Replies 200 with `{"sent": n}`. If every send failed it is 502 plain text; no key on the
+install is 503.
