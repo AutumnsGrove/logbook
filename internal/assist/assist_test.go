@@ -214,6 +214,14 @@ func TestADateTheyNeverGaveIsDropped(t *testing.T) {
 		"sort out the garage, due May":        true,
 		"sort out the garage May 2031":        true,
 		"clear the 3 shelves from room 101":   false,
+		"put the boxes on 2 shelves":          false,
+		"get it lifted by 3 people":           false,
+		"sort out the garage by the 15, ok":   true,
+		"sort out the garage next may":        true,
+		"sort out the garage, due may":        true,
+		"sort out the garage early May":       true,
+		"sort out the garage late may":        true,
+		"sort out the garage mid-May":         true,
 	} {
 		got, err := a.Interview(context.Background(), "2031-01-06", []assist.Turn{{Who: "you", Text: words}})
 		if err != nil || (got.DueOn != "") != keep {
@@ -248,5 +256,18 @@ func TestCallsInFlightCountAgainstTheCap(t *testing.T) {
 	close(release)
 	if err := <-first; err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestADayAtTheEndOfAnEarlierReplyStillCounts(t *testing.T) {
+	a, _ := setup(t, &fake{chat: `{"question":"","title":"Sort out the garage","due_on":"2031-01-15"}`}, 5)
+	turns := []assist.Turn{
+		{Who: "you", Text: "sort out the garage by the 15"},
+		{Who: "app", Text: "Anything first?"},
+		{Who: "you", Text: "move the tins"},
+	}
+	got, err := a.Interview(context.Background(), "2031-01-06", turns)
+	if err != nil || got.DueOn != "2031-01-15" {
+		t.Fatalf("got %+v %v", got, err)
 	}
 }
