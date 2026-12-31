@@ -193,9 +193,9 @@ describe('the rest of the pitch', () => {
     await createTodo({ title: 'a', weight: 2 }, get(201));
     await editTodo('a/b', { pinned: true }, get(200));
     await expect(deleteTodo('1', get(204, null))).resolves.toBeUndefined();
-    await editHabit('h', 'x', 3, get(200));
+    await editHabit('h', { per_week: 3 }, get(200));
     await deleteHabit('h', get(204, null));
-    await editLastDone('l', 'x', 0, get(200));
+    await editLastDone('l', { usual_days: 0 }, get(200));
     await deleteLastDone('l', get(204, null));
     expect(calls()).toEqual([
       'POST /api/todos',

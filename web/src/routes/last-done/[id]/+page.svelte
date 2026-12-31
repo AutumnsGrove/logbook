@@ -16,9 +16,10 @@
   let confirming = $state(false);
   let earlier = $state('');
 
-  const save = (title: string, usual: number) => {
+  // Only what changed is sent, so a second edit cannot put the first one back.
+  const save = (fields: Parameters<typeof editLastDone>[1]) => {
     const { id } = item!;
-    return app.run(() => editLastDone(id, title, usual));
+    return app.run(() => editLastDone(id, fields));
   };
 
   function mark(day: string, done: boolean, text: string) {
@@ -52,7 +53,7 @@
           class="input"
           maxlength="500"
           value={item.title}
-          onchange={(event) => save(event.currentTarget.value, item.usual_days)}
+          onchange={(event) => save({ title: event.currentTarget.value })}
         />
       </label>
       <label class="field">
@@ -64,7 +65,7 @@
           max="3650"
           inputmode="numeric"
           value={item.usual_days}
-          onchange={(event) => save(item.title, event.currentTarget.valueAsNumber || 0)}
+          onchange={(event) => save({ usual_days: event.currentTarget.valueAsNumber || 0 })}
         />
       </label>
     </div>

@@ -35,6 +35,8 @@
   );
 
   let confirming = $state(false);
+  /** A step or a logged thing waiting on a yes. */
+  let removing = $state<{ what: string; write: (id: string) => Promise<unknown>; said: string }>();
   let editing = $state(false);
   let logging = $state(false);
   let thing = $state('');
@@ -146,7 +148,12 @@
                   type="button"
                   class="textbtn"
                   aria-label="Take back {entry.title}"
-                  onclick={() => change((id) => deleteEntry(id, entry.id), 'Taken back.')}
+                  onclick={() =>
+                    (removing = {
+                      what: entry.title,
+                      write: (id) => deleteEntry(id, entry.id),
+                      said: 'Taken back.',
+                    })}
                 >
                   <X size={16} />
                 </button>
@@ -182,7 +189,12 @@
                   type="button"
                   class="textbtn"
                   aria-label="Remove {step.title}"
-                  onclick={() => change((id) => deleteStep(id, step.id), 'Step removed.')}
+                  onclick={() =>
+                    (removing = {
+                      what: step.title,
+                      write: (id) => deleteStep(id, step.id),
+                      said: 'Step removed.',
+                    })}
                 >
                   <X size={16} />
                 </button>
@@ -224,6 +236,19 @@
 
     <div class="spacer"></div>
     <button type="button" class="primary phone-only log" onclick={open}>I did a thing</button>
+
+    {#if removing}
+      <ConfirmDelete
+        what={removing.what}
+        with={null}
+        onkeep={() => (removing = undefined)}
+        ondelete={() => {
+          const { write, said } = removing!;
+          removing = undefined;
+          void change(write, said);
+        }}
+      />
+    {/if}
 
     {#if editing}
       <Sheet label="Edit goal" onclose={() => (editing = false)}>

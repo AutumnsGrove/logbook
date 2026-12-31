@@ -125,7 +125,8 @@ an unknown id is 404.
 
 ### `PATCH /api/habits/{id}`
 
-Body `{"title": "...", "per_week": 5}`, both required. Replies 200 with the habit.
+Body `{"title": "...", "per_week": 5}`: send only what changes, at least one. Replies 200 with the
+habit.
 
 ### `DELETE /api/habits/{id}`
 
@@ -157,7 +158,8 @@ Body `{"day": "YYYY-MM-DD", "done": true}` or `false`. Replies 200 with the item
 
 ### `PATCH /api/last-done/{id}`
 
-Body `{"title": "...", "usual_days": 5}`, both required. Replies 200 with the item.
+Body `{"title": "...", "usual_days": 5}`: send only what changes, at least one. Replies 200 with the
+item.
 
 ### `DELETE /api/last-done/{id}`
 

@@ -13,9 +13,10 @@
   const habit = $derived(app.habits.find((h) => h.id === page.params.id));
   let confirming = $state(false);
 
-  const save = (title: string, perWeek: number) => {
+  // Only what changed is sent, so a second edit cannot put the first one back.
+  const save = (fields: Parameters<typeof editHabit>[1]) => {
     const { id } = habit!;
-    return app.run(() => editHabit(id, title, perWeek));
+    return app.run(() => editHabit(id, fields));
   };
 
   async function remove() {
@@ -45,7 +46,7 @@
           class="input"
           maxlength="500"
           value={habit.title}
-          onchange={(event) => save(event.currentTarget.value, habit.per_week)}
+          onchange={(event) => save({ title: event.currentTarget.value })}
         />
       </label>
       <div class="field">
@@ -54,7 +55,7 @@
           label="Times a week"
           value={habit.per_week}
           options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, text: String(n) }))}
-          onchange={(perWeek) => save(habit.title, perWeek)}
+          onchange={(perWeek) => save({ per_week: perWeek })}
         />
       </div>
     </div>

@@ -76,7 +76,7 @@ func TestEditAndDeleteHabitsAndLastDone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err = s.EditHabit(t.Context(), h.ID, "Stretch well", 3)
+	h, err = s.EditHabit(t.Context(), h.ID, ptr("Stretch well"), ptr(3))
 	if err != nil || h.Title != "Stretch well" || h.PerWeek != 3 {
 		t.Fatalf("got %+v %v", h, err)
 	}
@@ -90,7 +90,7 @@ func TestEditAndDeleteHabitsAndLastDone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l, err = s.EditLastDone(t.Context(), l.ID, "Descale", 30)
+	l, err = s.EditLastDone(t.Context(), l.ID, ptr("Descale"), ptr(30))
 	if err != nil || l.UsualDays != 30 || l.Title != "Descale" {
 		t.Fatalf("got %+v %v", l, err)
 	}
