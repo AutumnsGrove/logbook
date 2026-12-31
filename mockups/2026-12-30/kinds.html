@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: the three kinds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; background: #09090b; color: #f2f2f5;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font: 600 26px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 72ch; font-size: 14px; color: #9a9ba6; }
+  .sect { margin: 30px 0 14px; font: 600 12px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em;
+    text-transform: uppercase; color: #9a9ba6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 390px; }
+  figcaption { margin-top: 10px; font-size: 13px; color: #9a9ba6; line-height: 1.45; }
+  figcaption b { color: #f2f2f5; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; padding: 20px 18px 18px; gap: 12px;
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
+    --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e;
+    --green-tint: rgba(63,154,73,.13); --amber-tint: rgba(211,90,18,.12); --indigo-tint: rgba(74,85,214,.10); }
+  .phone.dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
+    --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f;
+    --green-tint: rgba(108,196,111,.15); --amber-tint: rgba(240,163,94,.15); --indigo-tint: rgba(154,162,255,.14);
+    border-color: rgba(242,242,245,.1); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #d32a0f; outline-offset: 2px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+    color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kicker { font: 600 10.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 30px/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .sub { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 12px 15px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .cardmeta { font-size: 11.5px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+  .tt { font-weight: 600; font-size: 14.5px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .ring { width: 25px; height: 25px; border-radius: 50%; border: 2px solid var(--indigo); display: block; }
+  .ring.done { background: var(--indigo); }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 15px; flex: none; }
+  .meter i { width: 4px; border-radius: 2px; background: var(--ink); display: block; }
+  .meter.amber i { background: var(--amber); }
+  .meter i.off { background: var(--line); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+    background: var(--chip); color: var(--muted); font: 600 9.5px 'Schibsted Grotesk', sans-serif;
+    letter-spacing: .09em; text-transform: uppercase; }
+  .pill.amber { background: var(--amber-tint); color: var(--amber); }
+  .pill.green { background: var(--green-tint); color: var(--green); }
+  .pill.indigo { background: var(--indigo-tint); color: var(--indigo); }
+  .hb { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .square { width: 25px; height: 25px; border-radius: 8px; border: 2px solid var(--green); display: flex;
+    align-items: center; justify-content: center; color: transparent; }
+  .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 2px 2px 4px 12px; }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: var(--muted); }
+  .day i { width: 22px; height: 22px; border-radius: 50%; background: var(--chip); display: block; }
+  .day.on i { background: var(--green); }
+  .day.today i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--green); }
+  .amberbtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; flex: none;
+    background: var(--amber-tint); color: var(--amber); font: 600 13.5px 'Schibsted Grotesk', sans-serif; }
+  .bigago { font: 600 15px 'Bricolage Grotesque', sans-serif; color: var(--amber); }
+  .amberbar { width: 32px; height: 32px; border-radius: 11px; background: var(--amber-tint); color: var(--amber);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .indigobar { width: 32px; height: 32px; border-radius: 50%; background: var(--indigo-tint); color: var(--indigo);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .spacer { flex: 1; }
+  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink);
+    color: var(--bg); font-weight: 600; font-size: 14.5px; align-self: flex-start; }
+</style>
+</head>
+<body>
+<h1>The three kinds</h1>
+<p class="lede">Phone frames, 390 by 844. Decision 34: to-dos, habits and last done look different from one
+another, and the more fun they look, the better it feels. To-dos are indigo circles and sorted by weight;
+habits are green rounded squares with a week of dots; last done is amber with a big "Did it" pill. Both
+themes. Sample data is made up.</p>
+
+<h2 class="sect">Light · Arturo</h2>
+<div class="row" id="light">
+
+<!-- TO-DOS -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="iconbtn" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="kicker">To-dos</span>
+    <button class="iconbtn solid" aria-label="Add a to-do">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <h2 class="headline">4 <span>open</span></h2>
+  <span class="pill green" style="align-self:flex-start">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    2 done today
+  </span>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">TODAY</span><span class="pill amber">1 late</span></div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Post the parcel</div><div class="meta">2 days late</div></div>
+      <div class="meter" aria-label="Weight heavy"><i></i><i></i><i></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Ring the dentist</div><div class="meta">Due today</div></div>
+      <div class="meter" aria-label="Weight medium"><i></i><i></i><i class="off"></i></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">LATER</span><span class="cardmeta">2</span></div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Renew the car registration</div><div class="meta">Thursday 15 January</div></div>
+      <div class="meter" aria-label="Weight heavy"><i></i><i></i><i></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Sort the photo box</div><div class="meta">No date</div></div>
+      <div class="meter" aria-label="Weight light"><i></i><i class="off"></i><i class="off"></i></div>
+    </div>
+  </div>
+  <div class="card" style="opacity:.75">
+    <div class="rowitem">
+      <button class="check" aria-label="Mark not done"><span class="ring done"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt" style="text-decoration:line-through">Order the new filters</div><div class="meta">Done today</div></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button class="primary">Add a to-do</button>
+</div>
+<figcaption><b>To-dos.</b> Indigo circles, sorted by weight, late ones flagged amber, finished ones
+fade out with a strikethrough.</figcaption>
+</figure>
+
+<!-- HABITS -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="iconbtn" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="kicker">Habits</span>
+    <button class="iconbtn" aria-label="Add a habit">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <h2 class="headline">This <span>week</span></h2>
+  <span class="pill green" style="align-self:flex-start">Times per week, not streaks</span>
+  <div class="card">
+    <div class="rowitem">
+      <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Drink water</div><div class="meta">2 of 7 this week</div></div>
+    </div>
+    <div class="week" aria-label="This week">
+      <div class="day on"><i></i><span>M</span></div>
+      <div class="day on today"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>W</span></div>
+      <div class="day"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>F</span></div>
+      <div class="day"><i></i><span>S</span></div>
+      <div class="day"><i></i><span>S</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">1 of 7 this week</div></div>
+    </div>
+    <div class="week" aria-label="This week">
+      <div class="day on"><i></i><span>M</span></div>
+      <div class="day today"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>W</span></div>
+      <div class="day"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>F</span></div>
+      <div class="day"><i></i><span>S</span></div>
+      <div class="day"><i></i><span>S</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Stretch</div><div class="meta">1 of 5 this week</div></div>
+    </div>
+    <div class="week" aria-label="This week">
+      <div class="day on"><i></i><span>M</span></div>
+      <div class="day today"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>W</span></div>
+      <div class="day"><i></i><span>T</span></div>
+      <div class="day"><i></i><span>F</span></div>
+      <div class="day"><i></i><span>S</span></div>
+      <div class="day"><i></i><span>S</span></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button class="primary">Add a habit</button>
+</div>
+<figcaption><b>Habits.</b> Green rounded squares and a week of dots. Counts times per week, so a missed
+day resets nothing, and there is no streak pressure.</figcaption>
+</figure>
+
+<!-- LAST DONE -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="iconbtn" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="kicker">Last done</span>
+    <button class="iconbtn" aria-label="Add a last-done item">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <h2 class="headline">Last <span>done</span></h2>
+  <div class="card" style="border-color: color-mix(in srgb, var(--amber) 35%, var(--line))">
+    <div class="rowitem">
+      <span class="amberbar" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+      </span>
+      <div style="flex:1;min-width:0">
+        <div class="tt">Water the plants</div>
+        <div class="meta">usually every 5 days</div>
+      </div>
+      <button class="amberbtn">Did it</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:2px 0 2px 42px">
+      <span class="bigago">6 days ago</span>
+      <span class="pill amber">time to do it again</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <span class="amberbar" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+      </span>
+      <div style="flex:1;min-width:0">
+        <div class="tt">Change the bed sheets</div>
+        <div class="meta">usually every 14 days</div>
+      </div>
+      <button class="amberbtn">Did it</button>
+    </div>
+    <div style="padding:2px 0 2px 42px"><span class="bigago">9 days ago</span></div>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <span class="amberbar" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>
+      </span>
+      <div style="flex:1;min-width:0">
+        <div class="tt">Descale the kettle</div>
+        <div class="meta">usually every 60 days</div>
+      </div>
+      <button class="amberbtn">Did it</button>
+    </div>
+    <div style="padding:2px 0 2px 42px"><span class="bigago">41 days ago</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="primary">Add a last-done item</button>
+</div>
+<figcaption><b>Last done.</b> Amber, with the days ago in big type and a fat "Did it" pill. Once past the
+usual gap it says so in words as well as amber.</figcaption>
+</figure>
+
+</div>
+
+<h2 class="sect">Dark · Autumn</h2>
+<div class="row" id="dark"></div>
+
+<script>
+  for (const f of document.querySelectorAll('#light figure')) {
+    const c = f.cloneNode(true);
+    for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
+    document.getElementById('dark').appendChild(c);
+  }
+</script>
+</body>
+</html>

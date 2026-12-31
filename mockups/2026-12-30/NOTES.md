@@ -5,6 +5,10 @@ Autumn and Arturo. The 2026-12-28 mockups stay retired; this is the first set dr
 - `add-gesture.html`: four phone frames. Ask, added with a weight, it asks first (interview), your task.
 - `dashboard.html`: three phone frames. Mood check-in on open, a quiet day, arrange widgets.
 - `goals.html`: two phone frames. A yearly goal and the monthly check-in.
+- `kinds.html`: three phone frames. To-dos, habits and last done, each in its own fun look.
+- `settings.html`: one phone frame. Appearance, the assistant, notifications, models and cost, data.
+- `more.html`: five phone frames. A busy day, a task's detail, delete confirm, a notification, the
+  goals index.
 
 Each page shows every frame in both themes: **light** (Arturo's pick) and **dark** (Autumn's). The dark
 frames are copies of the light ones with the other theme's variables. Open the files in a browser; the
@@ -12,10 +16,12 @@ fonts come from Google Fonts.
 
 The look takes after the Orra dashboard by Vlad Polishchuk (seen on `@theuinspo`): calm grey cards and
 chips, a bold mixed-weight headline, two gradient stat cards for the headline things, status rows with
-weights. A second reference from Arturo's list: `@soni.axion` (Sonia Tkachuk, Axion studio), the
-Nov 29 reel "solid design looks sleek in both light and dark modes", a calm finance dashboard with
-big hero numbers, small stat cards and an Appearance light/dark toggle. That one matches the choice of
-both themes. The reference images are not committed.
+weights. Further references from Arturo's list, taken for the vibes: `@soni.axion` (Sonia Tkachuk, Axion
+studio), the Nov 29 reel "solid design looks sleek in both light and dark modes" (a calm finance
+dashboard with big hero numbers and an Appearance light/dark toggle, matching both themes); Auré by
+`@hyperactive_design` (a soft "at a glance" greeting, stat chips, a Needs Attention panel and an
+insight nudge); and the KANAL-Centre Pompidou site by `@base_design` (colour-block bands, huge type, a
+live date and green and red "open now" dots). The reference images are not committed.
 
 ## What they said, before drawing
 
@@ -28,7 +34,7 @@ both themes. The reference images are not committed.
   and adjustable, suggested and never forced, tunable over time, toggleable. (Arturo)
 - **Kinds.** To-dos, habits and last done look different, and the more fun the better. (Autumn)
 - **Goals.** Yearly goals (OKR style) with a timeline, steps, and a log of "I did a thing". A goal can
-  carry a loop of activities: "listen to more music", make a DJ set, practice the DJ set. (Arturo)
+  carry a loop of activities, one leading into the next and back, rather than a streak. (Arturo)
   Goal boards for coding projects and day-to-day chores belong here too. (Autumn)
 - **Dashboard.** Opens with the most pertinent information right now. A quiet day is simple and chill.
   Movable widgets, added from inside the UI, pinned items for urgent things, first things first like
@@ -45,10 +51,13 @@ both themes. The reference images are not committed.
 ## What is made up
 
 All screens use stand-ins. `Post the parcel` stands in for an urgent pinned item (Arturo's real one is
-not written down here). `Renew the car registration`, `Ring the dentist`, `Sort the photo box`,
-`Water the plants`, `Stretch`, `Listen to more music`, `Make a DJ set` and `Practice the DJ set` are
-also stand-ins with the same shape as real things.
+not written down here). `Renew the car registration`, `Ring the dentist`, `Call the plumber`,
+`Sort the photo box`, `Water the plants`, `Stretch`, `Bake more bread this year`, `Try a new loaf`
+and `Bake it again` are also stand-ins with the same shape as real things. No real task, place, time
+or goal from the session is written down here.
 
 ## Comments on these mockups
 
-Waiting on Autumn and Arturo. Add comments here as they come in, with who said them.
+- Autumn, on the first three pages: "that looks clean as hell".
+
+Waiting on Arturo's comments. Add them here as they come in, with who said them.

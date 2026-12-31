@@ -20,7 +20,7 @@
 - Irreversible actions in the UI: deleting anything confirms first
 - Limits: request timeouts 30 s (set); `mem_limit` 128m / `memswap_limit` 192m (a guess, measure on
   the box). Size limits: with the features
-- Mockups: superseded 2026-12-30; a design session comes first
+- Mockups: the 2026-12-30 set in `mockups/2026-12-30/`, in light and dark
 - Meridian: everyday, build stamp, restart/stop/start/update
 - Installable app: yes (manifest, icons, shell worker)
 - Post-boot check: check_docker_health + check_http http://localhost:8906/healthz
@@ -31,12 +31,14 @@
 One place for three kinds of thing: a to-do, a habit you want to keep, and a "last done" item such
 as watering the plants. It may take over from the older ProjectReminder project, which is on hold.
 
-## Direction (2026-12-30, not yet designed)
+## Direction (2026-12-30, designed; not yet built)
 An intuitive dashboard where a light assistant helps behind the scenes, one that suggests and never
 acts on its own (`docs/DECISIONS.md` 27). You say what you want to get done in your own words and,
 in an interview, it asks a few questions and arranges your words into the item. Nova's Go packages
 supply the models: text generation, embeddings and decision models. Arturo's direction: yearly
 goals, movable widgets with pinned items, a monthly check-in and motivation (decisions 22 to 26).
+The design session is done: `mockups/2026-12-30/` draws the add gesture, the dashboard, a yearly
+goal, the monthly check-in, settings and the extra states, in light and dark.
 
 ## Slices
 | Slice | State |
@@ -44,11 +46,13 @@ goals, movable widgets with pinned items, a monthly check-in and motivation (dec
 | 0 to 2 Skeleton, a way in, update handshake, image publishing | written, not yet run on the board |
 | Working together: two people, Windows, dev stack | done |
 | Web Push in `@autumnsgrove/shell` | merged, not yet tried on a phone |
+| Design session 2026-12-30: add gesture, dashboard, goals, check-in, settings | done, mockups drawn |
 
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.
 In this order. Each is its own pull request, and each ends with something a person can try. Plain
-screens: the design session comes later. **Test data only** until backups exist.
+screens for now; the 2026-12-30 mockups are the reference for the build after. **Test data only**
+until backups exist.
 
 | Step | Done when |
 |---|---|
@@ -57,7 +61,7 @@ screens: the design session comes later. **Test data only** until backups exist.
 | C. Windows release, install and updater | the same on Arturo's machine and Android phone |
 | D. Notification test | a button sends a notification to each phone |
 
-After that: the design session, then backups, then the rest of the product.
+After that: backups, then the rest of the product built from the 2026-12-30 mockups.
 
 ## Open
 See `docs/OPEN-QUESTIONS.md`.
