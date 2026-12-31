@@ -398,9 +398,13 @@ var dated = regexp.MustCompile(`(?i:` +
 	`\b(today|tonight|tomorrow|day|days|week|weeks|weekend|fortnight|month|months|year)\b|` +
 	`\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|` +
 	`\b(january|february|march|april|june|july|august|september|october|november|december)\b|` +
-	`\b(jan|feb|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|` +
+	`\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|` +
 	`\b\d{1,2}(st|nd|rd|th)\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}\b|` +
-	`\b(in|by|before|until|of) may\b|\bmay \d{1,2}\b|\b\d{1,2} may\b)`)
+	`\b(in|by|before|until|of) may\b|\bmay (\d{1,2}|\d{4})\b|\b\d{1,2} may\b|` +
+	// Capitalized after these, so "this may be a mess" is still not a month.
+	`\b(next|this|due|from|on) (?-i:May)\b|` +
+	// A bare day of the month, after a word that dates it.
+	`\b(by|on|before|until) (the )?\d{1,2}\b)`)
 
 // clean holds a model's draft to the rules, since a prompt is only a request.
 func clean(d Draft, first, own string, asked int) Draft {
