@@ -10,7 +10,8 @@ Rules for all of them:
 - Loopback and the tailnet only. The Host and Origin guards apply to everything except `/healthz`.
 - Nothing under `/api` or `/healthz` is ever cached (`Cache-Control: no-store`).
 - Times are UTC ISO 8601 strings. Ids are unique across installs, never a bare row counter.
-- A 400 reply is plain text saying how to fix the request; the client shows it as is.
+- A 400 reply is plain text saying how to fix the request. Today `api.ts` still throws
+  `The server answered <status>.` for any failure; the to-dos slice (#15) changes it to show that text.
 
 ## `GET /healthz`
 
