@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#7a5cd6"/><g transform="translate(256 256) scale(0.82) translate(-256 -256)"><path d="M128 264l88 88 168-184" fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Logbook</title>
+  <!--
+    Two past entries in the log, faded, and the newest one ticked off and taking off as an arrow.
+    logbook-maskable.svg is this file with only the scale changed. A test holds the two equal.
+  -->
+  <rect width="512" height="512" fill="#100f17"/>
+  <g transform="translate(256 256) scale(0.9) translate(-256 -256)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M136 142H300M136 226H212" stroke="#4a4f8f" stroke-width="44"/>
+    <path d="M136 326L204 390L382 212M294 210H384V300" stroke="#9aa2ff" stroke-width="48"/>
+  </g>
+</svg>
