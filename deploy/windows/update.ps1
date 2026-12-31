@@ -121,6 +121,11 @@ function Stop-App {
         $running | Stop-Process -Force
         $running | Wait-Process -Timeout 30
     }
+    # Windows can hold the file a moment longer. After 15 s, let whatever replaces it report why.
+    for ($i = 0; $i -lt 150 -and (Test-Path -LiteralPath $Exe); $i++) {
+        try { [IO.File]::Open($Exe, 'Open', 'ReadWrite', 'None').Dispose(); return }
+        catch { Start-Sleep -Milliseconds 100 }
+    }
 }
 
 # --- the update ---
