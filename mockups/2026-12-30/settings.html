@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: settings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; background: #09090b; color: #f2f2f5;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font: 600 26px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 72ch; font-size: 14px; color: #9a9ba6; }
+  .sect { margin: 30px 0 14px; font: 600 12px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em;
+    text-transform: uppercase; color: #9a9ba6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 390px; }
+  figcaption { margin-top: 10px; font-size: 13px; color: #9a9ba6; line-height: 1.45; }
+  figcaption b { color: #f2f2f5; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; padding: 18px 18px 16px; gap: 10px;
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
+    --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e;
+    --green-tint: rgba(63,154,73,.13); }
+  .phone.dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
+    --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f;
+    --green-tint: rgba(108,196,111,.15); border-color: rgba(242,242,245,.1); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #d32a0f; outline-offset: 2px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+    color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .kicker { font: 600 10.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 28px/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .tiny { margin: 0; font-size: 12px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px 12px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .cardmeta { font-size: 11px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .tt { font-weight: 500; font-size: 14px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
+  .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; }
+  .seg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .toggle { position: relative; width: 46px; height: 44px; border: 0; background: transparent; padding: 0 3px; flex: none;
+    display: inline-flex; align-items: center; justify-content: flex-start; }
+  .toggle::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; bottom: 9px; border-radius: 999px; background: var(--chip); }
+  .toggle i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); display: block; }
+  .toggle.on { justify-content: flex-end; }
+  .toggle.on::before { background: var(--ink); }
+  .toggle.on i { background: var(--bg); }
+  .bar { height: 6px; border-radius: 99px; background: var(--chip); overflow: hidden; margin: 2px 0 6px; }
+  .bar i { display: block; width: 42%; height: 100%; background: var(--ink); border-radius: 99px; }
+  .spend { font: 700 24px 'Bricolage Grotesque', sans-serif; letter-spacing: -.5px; }
+  .spend small { font: 400 12.5px 'Schibsted Grotesk', sans-serif; color: var(--muted); letter-spacing: 0; }
+  .textbtn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+  .ghost { min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-weight: 500; font-size: 12.5px; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<h1>Settings</h1>
+<p class="lede">Phone frame, 390 by 844, both themes. Appearance can pick Light, Dark or Auto (Arturo light,
+Autumn dark). The assistant's weight guessing is a suggestion you can switch off. The cost shows the $5 a
+month cap and that model features pause at it. Backups and updates live here too.</p>
+
+<h2 class="sect">Light · Arturo</h2>
+<div class="row" id="light">
+
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="iconbtn" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="kicker">Settings</span>
+    <span style="width:44px"></span>
+  </div>
+  <h2 class="headline">Make it <span>yours</span></h2>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">APPEARANCE</span><span class="cardmeta">both, always</span></div>
+    <div class="seg" role="group" aria-label="Appearance">
+      <button>Light</button>
+      <button>Dark</button>
+      <button class="on">Auto</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">THE ASSISTANT</span></div>
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Suggest a weight</div><div class="meta">Always a suggestion, never forced</div></div>
+      <button class="toggle on" role="switch" aria-checked="true" aria-label="Suggest a weight"><i></i></button>
+    </div>
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Mood check-in on open</div><div class="meta">Optional, skip any time</div></div>
+      <button class="toggle on" role="switch" aria-checked="true" aria-label="Mood check-in on open"><i></i></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">NOTIFICATIONS</span></div>
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Reminders</div><div class="meta">Only things that lift you up</div></div>
+      <button class="toggle on" role="switch" aria-checked="true" aria-label="Reminders"><i></i></button>
+    </div>
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Quiet hours</div><div class="meta">Nothing between these</div></div>
+      <span class="meta">22:00 to 08:00</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">MODELS AND COST</span><span class="cardmeta">each install, one key</span></div>
+    <div class="spend">$2.10 <small>of $5 this month</small></div>
+    <div class="bar" role="img" aria-label="42 percent of the monthly cap used"><i></i></div>
+    <p class="tiny">At the cap, model features pause until next month. Adding by hand always works.</p>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Backups</div><div class="meta">Before real data goes in</div></div>
+      <span class="meta">Not set up</span>
+    </div>
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Update</div><div class="meta">You are up to date</div></div>
+      <button class="ghost">Check</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="tiny" style="text-align:center">Logbook · build r123.abc</p>
+</div>
+<figcaption><b>Settings.</b> Appearance picks Light, Dark or Auto. Weight suggestions can be switched off.
+The monthly cap is visible and explained. Backups say plainly they are not set up yet.</figcaption>
+</figure>
+
+</div>
+
+<h2 class="sect">Dark · Autumn</h2>
+<div class="row" id="dark"></div>
+
+<script>
+  for (const f of document.querySelectorAll('#light figure')) {
+    const c = f.cloneNode(true);
+    for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
+    document.getElementById('dark').appendChild(c);
+  }
+</script>
+</body>
+</html>

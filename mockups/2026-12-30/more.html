@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook mockups: more states</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; background: #09090b; color: #f2f2f5;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.45; }
+  h1 { margin: 0 0 4px; font: 600 26px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 72ch; font-size: 14px; color: #9a9ba6; }
+  .sect { margin: 30px 0 14px; font: 600 12px 'Schibsted Grotesk', sans-serif; letter-spacing: .14em;
+    text-transform: uppercase; color: #9a9ba6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; width: 390px; }
+  figcaption { margin-top: 10px; font-size: 13px; color: #9a9ba6; line-height: 1.45; }
+  figcaption b { color: #f2f2f5; font-weight: 600; }
+  .phone { width: 390px; height: 844px; border-radius: 36px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; padding: 18px 16px 14px; gap: 9px;
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(0,0,0,.14);
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    --bg: #eaeaee; --card: #ffffff; --ink: #141416; --muted: #7b7c86; --soft: #b3b4bd;
+    --line: rgba(20,20,22,.08); --chip: #f1f1f4; --amber: #d35a12; --indigo: #4a55d6; --green: #2f8f4e;
+    --green-tint: rgba(63,154,73,.13); --amber-tint: rgba(211,90,18,.12); --indigo-tint: rgba(74,85,214,.10);
+    --coral: #c9391f; --wall: linear-gradient(165deg, #dfe4ff 0%, #f1ecff 50%, #fdf1e8 100%); }
+  .phone.dark { --bg: #0d0d10; --card: #1b1b20; --ink: #f2f2f5; --muted: #9697a2; --soft: #5a5b64;
+    --line: rgba(242,242,245,.09); --chip: #19191e; --amber: #f0a35e; --indigo: #9aa2ff; --green: #6cc46f;
+    --green-tint: rgba(108,196,111,.15); --amber-tint: rgba(240,163,94,.15); --indigo-tint: rgba(154,162,255,.14);
+    --coral: #ff9a86; --wall: linear-gradient(165deg, #141a30 0%, #1e1630 55%, #2a1618 100%);
+    border-color: rgba(242,242,245,.1); }
+  .phone.sheetmode { display: block; padding: 0; }
+  .phone.wall { background: var(--wall); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #d32a0f; outline-offset: 2px; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 19px 'Bricolage Grotesque', sans-serif; letter-spacing: -.4px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 9px; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+    color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .iconbtn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .kicker { font: 600 10px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .headline { margin: 0; font: 700 29px/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.7px; }
+  .headline span { font-weight: 400; color: var(--soft); }
+  .sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .tiny { margin: 0; font-size: 12px; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .chip { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 7px 8px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line); }
+  .chipicon { width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .chiplabel { font: 600 8.5px/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chipval { font: 600 14px/1.25 'Schibsted Grotesk', sans-serif; white-space: nowrap; }
+  .chipval small { font-weight: 400; font-size: 10.5px; color: var(--muted); }
+  .gradrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grad { display: flex; flex-direction: column; gap: 3px; padding: 12px 12px 10px; border-radius: 20px;
+    min-height: 128px; color: #fff; }
+  .grad-orange { background: linear-gradient(135deg, #ff7a2f 0%, #d32a0f 55%, #7e1400 100%); }
+  .grad-green { background: linear-gradient(135deg, #b6f36a 0%, #4da649 55%, #13603c 100%); }
+  .gradtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gradlabel { font: 600 9.5px 'Schibsted Grotesk', sans-serif; letter-spacing: .11em; text-transform: uppercase; opacity: .9; }
+  .gpill { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.24); color: #fff;
+    font: 600 9px 'Schibsted Grotesk', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .gradbig { margin-top: 4px; font: 600 19px/1.15 'Bricolage Grotesque', sans-serif; letter-spacing: -.2px; }
+  .gradbig .num { font-size: 31px; line-height: 1; }
+  .gradbig small { display: block; font: 500 11px 'Schibsted Grotesk', sans-serif; opacity: .88; }
+  .gradbottom { margin-top: auto; font-size: 11px; opacity: .88; }
+  .ticks { display: flex; gap: 3px; padding-top: 3px; }
+  .ticks i { height: 4px; flex: 1; border-radius: 2px; background: rgba(255,255,255,.28); display: block; }
+  .ticks i.on { background: rgba(255,255,255,.95); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px 12px; }
+  .cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .cardmeta { font-size: 11px; color: var(--muted); }
+  .rowitem { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .tt { font-weight: 600; font-size: 14.5px; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .check { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--indigo); display: block; }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 15px; flex: none; }
+  .meter i { width: 4px; border-radius: 2px; background: var(--ink); display: block; }
+  .meter i.off { background: var(--line); }
+  .hb { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center; margin-left: -10px; }
+  .square { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--green); display: flex;
+    align-items: center; justify-content: center; color: transparent; }
+  .hb.done .square { background: var(--green); border-color: var(--green); color: #fff; }
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  .navbtn { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; }
+  .navbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .primary { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink);
+    color: var(--bg); font-weight: 600; font-size: 14.5px; }
+  .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-weight: 500; font-size: 13.5px; }
+  .textbtn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+  .textbtn.coral { color: var(--coral); }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
+  .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: 500 13px 'Schibsted Grotesk', sans-serif; }
+  .seg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .toggle { position: relative; width: 46px; height: 44px; border: 0; background: transparent; padding: 0 3px; flex: none;
+    display: inline-flex; align-items: center; justify-content: flex-start; }
+  .toggle::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; bottom: 9px; border-radius: 999px; background: var(--chip); }
+  .toggle i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); display: block; }
+  .toggle.on { justify-content: flex-end; }
+  .toggle.on::before { background: var(--ink); }
+  .toggle.on i { background: var(--bg); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+    background: var(--chip); color: var(--muted); font: 600 9.5px 'Schibsted Grotesk', sans-serif;
+    letter-spacing: .09em; text-transform: uppercase; }
+  .pill.green { background: var(--green-tint); color: var(--green); }
+  .pill.amber { background: var(--amber-tint); color: var(--amber); }
+  .spacer { flex: 1; }
+  /* dim backdrop and sheet */
+  .backdrop { position: absolute; inset: 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--bg); color: var(--ink); opacity: .4; }
+  .bsheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--line); padding: 10px 18px 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 -18px 50px rgba(0,0,0,.25); }
+  .handle { width: 40px; height: 4px; border-radius: 99px; background: var(--line); align-self: center; }
+  /* lock screen-ish notification frame */
+  .lock { padding: 34px 20px 24px; gap: 10px; align-items: stretch; display: flex; flex-direction: column; }
+  .clock { text-align: center; margin-top: 40px; }
+  .clock .time { font: 700 60px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -2px; }
+  .clock .date { font: 500 13px 'Schibsted Grotesk', sans-serif; color: var(--muted); margin-top: 6px; }
+  .notif { margin-top: 26px; background: color-mix(in srgb, var(--card) 82%, transparent); border: 1px solid var(--line);
+    border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .notiftop { display: flex; align-items: center; gap: 7px; font: 600 10px 'Schibsted Grotesk', sans-serif;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .notifapp { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center; }
+  .notiftitle { font-weight: 600; font-size: 14.5px; }
+  .notifbody { font-size: 13px; color: var(--muted); }
+  .loopicon { width: 30px; height: 30px; border-radius: 10px; background: var(--green-tint); color: var(--green);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+</style>
+</head>
+<body>
+<h1>More states</h1>
+<p class="lede">Phone frames, 390 by 844, in the Orra-inspired look with both themes. A busy day, a task's
+detail with its weight, the delete confirmation, a notification that makes you feel good, and the goals
+index. Sample data is made up.</p>
+
+<h2 class="sect">Light · Arturo</h2>
+<div class="row" id="light">
+
+<!-- BUSY DAY -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <div class="brand">
+      <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>logbook
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" aria-label="Arrange widgets">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
+      </button>
+      <button class="iconbtn solid" aria-label="Add">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+  <div>
+    <div class="kicker">THURSDAY 8 JANUARY</div>
+    <h2 class="headline" style="margin-top:3px">A full <span>day</span></h2>
+  </div>
+  <div class="chips">
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a6 6 0 0 0-6 6c0 4 6 10 6 10s6-6 6-10a6 6 0 0 0-6-6z"/></svg></span>
+      <div><div class="chiplabel">MOOD</div><div class="chipval">3.5 <small>okay</small></div></div>
+    </div>
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+      <div><div class="chiplabel">DUE</div><div class="chipval">4 <small>today</small></div></div>
+    </div>
+    <div class="chip">
+      <span class="chipicon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <div><div class="chiplabel">DONE</div><div class="chipval">1 <small>today</small></div></div>
+    </div>
+  </div>
+  <div class="gradrow">
+    <div class="grad grad-orange">
+      <div class="gradtop"><span class="gradlabel">PINNED</span><span class="gpill">HEAVY</span></div>
+      <div class="gradbig">Post the parcel</div>
+      <div class="gradbottom">2 days late · tick it off</div>
+      <div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="grad grad-green">
+      <div class="gradtop"><span class="gradlabel">THIS WEEK</span><span class="gpill">NICE</span></div>
+      <div class="gradbig"><span class="num">6</span><small>things done</small></div>
+      <div class="gradbottom">+3 from last week</div>
+      <div class="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">FIRST THINGS FIRST</span><span class="cardmeta">1 of 2</span></div>
+    <div class="rowitem">
+      <button class="hb done" aria-pressed="true" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Drink water</div><div class="meta">daily</div></div>
+      <span class="cardmeta">done</span>
+    </div>
+    <div class="rowitem">
+      <button class="hb" aria-pressed="false" aria-label="Done today"><span class="square"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <div style="flex:1"><div class="tt">Brush teeth</div><div class="meta">daily</div></div>
+      <span class="cardmeta">not yet</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">TODAY</span><span class="cardmeta">4 open</span></div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Ring the dentist</div><div class="meta">Due today</div></div>
+      <div class="meter" aria-label="Weight medium"><i></i><i></i><i class="off"></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Call the plumber</div><div class="meta">Due today</div></div>
+      <div class="meter" aria-label="Weight medium"><i></i><i></i><i class="off"></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Renew the car registration</div><div class="meta">Thursday 15 January</div></div>
+      <div class="meter" aria-label="Weight heavy"><i></i><i></i><i></i></div>
+    </div>
+    <div class="rowitem">
+      <button class="check" aria-label="Mark done"><span class="ring"></span></button>
+      <div style="flex:1;min-width:0"><div class="tt">Sort the photo box</div><div class="meta">No date</div></div>
+      <div class="meter" aria-label="Weight light"><i></i><i class="off"></i><i class="off"></i></div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn on">Today</button>
+    <button class="navbtn">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
+</div>
+<figcaption><b>A busy day.</b> The dashboard changes with the day: pinned and due come first, the soft
+suggestion and the last-done row step back. Still calm, just fuller.</figcaption>
+</figure>
+
+<!-- TASK DETAIL -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <button class="iconbtn" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="kicker">To-do</span>
+    <span style="width:40px"></span>
+  </div>
+  <h2 class="headline" style="font-size:26px">Renew the <span>car registration</span></h2>
+  <p class="sub">Due Thursday 15 January</p>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">WEIGHT</span><span class="cardmeta">suggested, not forced</span></div>
+    <div class="seg" role="group" aria-label="Weight">
+      <button>Light</button>
+      <button>Medium</button>
+      <button class="on">Heavy</button>
+    </div>
+    <p class="tiny" style="margin-top:8px">Change it any time, or switch suggestions off in settings.</p>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <div style="flex:1;min-width:0"><div class="tt">Pin to the top</div><div class="meta">Keep it in front of you</div></div>
+      <button class="toggle on" role="switch" aria-checked="true" aria-label="Pin to the top"><i></i></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">DETAILS</span><span class="cardmeta">optional</span></div>
+    <div class="rowitem" style="min-height:38px">
+      <span class="meta" style="flex:none;width:74px">First step</span>
+      <span style="font-size:13.5px">Find the insurance details</span>
+    </div>
+    <div class="rowitem" style="min-height:38px">
+      <span class="meta" style="flex:none;width:74px">Notes</span>
+      <span style="font-size:13.5px">Bring the old certificate</span>
+    </div>
+    <div style="padding-top:6px">
+      <button class="ghost" style="width:100%;min-height:44px">Add details with a few questions</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+    <button class="primary">Mark done</button>
+    <button class="ghost">Move to tomorrow</button>
+  </div>
+  <button class="textbtn coral" style="align-self:flex-start;padding-left:0">Delete this to-do</button>
+</div>
+<figcaption><b>A task's detail.</b> The weight is a segmented choice, the pin sits right beside it, and
+details can be added later by a few questions. Delete confirms first.</figcaption>
+</figure>
+
+<!-- DELETE CONFIRM -->
+<figure>
+<div class="phone sheetmode">
+  <div class="backdrop" aria-hidden="true">
+    <div class="toprow"><span class="iconbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span><span class="kicker">To-do</span><span style="width:40px"></span></div>
+    <h2 class="headline" style="font-size:26px">Renew the <span>car registration</span></h2>
+    <div class="card" style="min-height:96px"></div>
+    <div class="card" style="min-height:62px"></div>
+    <div class="card" style="min-height:120px"></div>
+  </div>
+  <div class="bsheet" role="dialog" aria-label="Delete this to-do">
+    <span class="handle" aria-hidden="true"></span>
+    <h2 class="headline" style="font-size:25px">Delete <span>this?</span></h2>
+    <p class="sub">Renew the car registration goes, along with its history. You cannot undo this.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="primary">Keep it</button>
+      <button class="ghost" style="color:var(--coral)">Delete</button>
+    </div>
+  </div>
+</div>
+<figcaption><b>Delete confirms.</b> Irreversible actions confirm first. The safe choice comes first,
+the destructive one is quiet but clear.</figcaption>
+</figure>
+
+<!-- NOTIFICATION -->
+<figure>
+<div class="phone wall lock">
+  <div class="clock">
+    <div class="time">09:41</div>
+    <div class="date">Wednesday 31 December</div>
+  </div>
+  <div class="notif">
+    <div class="notiftop">
+      <span class="notifapp"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      logbook · now
+    </div>
+    <div class="notiftitle">You did 4 things this week.</div>
+    <div class="notifbody">That is 2 more than last week. Nice.</div>
+  </div>
+  <div class="notif">
+    <div class="notiftop">
+      <span class="notifapp"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      logbook · now
+    </div>
+    <div class="notiftitle">You could bake one new loaf today.</div>
+    <div class="notifbody">For your goal: Bake more bread.</div>
+  </div>
+  <div class="spacer"></div>
+  <p class="tiny" style="text-align:center">Quiet hours: 22:00 to 08:00</p>
+</div>
+<figcaption><b>A notification.</b> Welcome when it makes you feel good about yourself: a weekly count, or
+a soft "you could" tied to a goal. Quiet hours hold the rest until morning.</figcaption>
+</figure>
+
+<!-- GOALS INDEX -->
+<figure>
+<div class="phone">
+  <div class="toprow">
+    <div class="brand">
+      <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>logbook
+    </div>
+    <button class="iconbtn solid" aria-label="New goal">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div>
+    <div class="kicker">GOALS</div>
+    <h2 class="headline" style="margin-top:3px">Where you are <span>going</span></h2>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">YEARLY · 2026</span><span class="cardmeta">2</span></div>
+    <div class="rowitem">
+      <span class="loopicon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></span>
+      <div style="flex:1;min-width:0"><div class="tt">Bake more bread</div><div class="meta">Loop · 2 things done this month</div></div>
+    </div>
+    <div class="rowitem">
+      <span class="loopicon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></span>
+      <div style="flex:1;min-width:0"><div class="tt">Read 12 books</div><div class="meta">Last thing: last week</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><span class="kicker">PROJECTS</span><span class="cardmeta">3</span></div>
+    <div class="rowitem">
+      <span class="loopicon" style="background:var(--indigo-tint);color:var(--indigo)" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h4"/></svg>
+      </span>
+      <div style="flex:1;min-width:0"><div class="tt">logbook</div><div class="meta">3 steps · next: wire up to-dos</div></div>
+    </div>
+    <div class="rowitem">
+      <span class="loopicon" style="background:var(--indigo-tint);color:var(--indigo)" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h4"/></svg>
+      </span>
+      <div style="flex:1;min-width:0"><div class="tt">garden plans</div><div class="meta">2 steps · next: build the beds</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="rowitem">
+      <span class="switchdot" aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:var(--amber);display:block;margin:0 10px 0 4px"></span>
+      <div style="flex:1;min-width:0"><div class="tt">Call the plumber</div><div class="meta">Everyday chore · no date</div></div>
+      <span class="pill amber">open</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <nav class="nav" aria-label="Main">
+    <button class="navbtn">Today</button>
+    <button class="navbtn on">Goals</button>
+    <button class="navbtn">Check-in</button>
+  </nav>
+</div>
+<figcaption><b>The goals index.</b> Yearly goals with loops, project goals for coding projects, and
+everyday chores alongside. Each one opens to its own timeline and "I did a thing" log.</figcaption>
+</figure>
+
+</div>
+
+<h2 class="sect">Dark · Autumn</h2>
+<div class="row" id="dark"></div>
+
+<script>
+  for (const f of document.querySelectorAll('#light figure')) {
+    const c = f.cloneNode(true);
+    for (const p of c.querySelectorAll('.phone')) p.classList.add('dark');
+    document.getElementById('dark').appendChild(c);
+  }
+</script>
+</body>
+</html>

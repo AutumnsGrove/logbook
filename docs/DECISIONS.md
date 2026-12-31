@@ -59,8 +59,8 @@ Appended, never edited.
     month; adding by hand always works.
 30. 2026-12-30 (Autumn): offline. The app always works by hand. When the model is down or slow, what
     was typed is kept as a plain item, never lost.
-31. 2026-12-30 (Arturo): a goal can carry a loop of activities in a category; his example is "listen
-    to more music", with making a DJ set and practicing it.
+31. 2026-12-30 (Arturo): a goal can carry a loop of activities in a category, where one activity
+    leads into the next and loops back, rather than a streak.
 32. 2026-12-30 (Arturo): every task gets an artificial weight (how intense or time sensitive it is)
     so important things sort up and are done on time. The guess is a suggestion, never forced, can
     be adjusted, can be tuned over time from the person's intent, and can be switched off.
@@ -77,8 +77,7 @@ Appended, never edited.
 37. 2026-12-30 (Arturo): the dashboard opens with the most pertinent information right now. A quiet
     day stays simple and chill; first things first, like drink water and brush teeth, come early.
 38. 2026-12-30 (Autumn): notifications are welcome when they make you feel good about yourself.
-39. 2026-12-30 (Autumn): goal boards for each coding project, alongside day-to-day chores like
-    calling the storage unit place.
+39. 2026-12-30 (Autumn): goal boards for each coding project, alongside day-to-day chores.
 40. 2026-12-30 (Autumn and Arturo): the look takes after the Orra dashboard by Vlad Polishchuk (seen
     on @theuinspo): calm cards and chips, a bold mixed-weight headline, two gradient stat cards for
     the headline things, status rows with weights. The whole look and vibe.
