@@ -38,6 +38,8 @@ type Config struct {
 	LastDones    LastDones
 	Goals        Goals
 	Journal      Journal
+	// Assistant is the model-backed helper. Nil means this install has no model.
+	Assistant Assistant
 	// Backup says when the nightly backup last succeeded. Nil means this install has none.
 	Backup func() (time.Time, bool, error)
 }
@@ -71,6 +73,7 @@ func New(cfg Config) http.Handler {
 	if cfg.Journal != nil {
 		journalRoutes(mux, cfg.Journal)
 	}
+	assistRoutes(mux, cfg.Assistant)
 	mux.HandleFunc("GET /api/backup", backupState(cfg.Backup))
 
 	root := http.NewServeMux()
