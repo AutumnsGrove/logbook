@@ -4,8 +4,21 @@
 
 To-dos, habits and when you last did things.
 
-**Status:** early. To-dos work, it installs and updates itself, and it can send Web Push
-test notifications. The rest is in [PLAN.md](PLAN.md).
+**Status:** early. The whole interface from the 2026-12-30 mockups works, in light and dark, on a
+phone and a computer. No language model is connected yet: the helper that reads dates, guesses a
+weight and asks for details is a set of plain rules that run on your device. Keep to test data until
+your copy has backups. The rest is in [PLAN.md](PLAN.md).
+
+## What it does
+| Screen | What you can do |
+|---|---|
+| Today | add in your own words, see what matters now, rearrange or hide the widgets |
+| To-dos | group by when, tick off and undo, weights, pins, notes and a first step |
+| Habits | keep them and see the recent days, with no streak to break |
+| Last done | see how long it has been and log it again |
+| Goals | a yearly goal with steps, a loop of activities and a journal, with no progress bar |
+| Check-in | what you got done in a month, and how you felt |
+| Settings | light or dark, accent color, weight guesses, mood check-in, notifications, backup file |
 
 ## Start here
 | You want to | Read |
@@ -54,4 +67,6 @@ as the tab icon and the Home Screen icon.
 
 ## Check it
     go run ./tools/task check
-Needs Go, Node, pnpm and golangci-lint. MIT licence.
+    go run ./tools/task e2e      # builds, then drives the real binary in a browser
+Needs Go, Node, pnpm and golangci-lint. The browser tests also need Playwright's Chromium, once:
+`pnpm --dir web exec playwright install chromium`. MIT licence.

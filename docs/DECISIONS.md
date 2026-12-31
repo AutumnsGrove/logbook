@@ -108,3 +108,13 @@ Appended, never edited.
     is the kanban view (Backlog, Ready, In progress, In review, Done). One issue per piece, one pull
     request, and `Closes #<n>` in the pull request body. The owner is the assignee; the area is a
     label (`backend`, `frontend`, `infra`, `docs`).
+51. 2026-12-31 (Autumn): build the whole interface from the 2026-12-30 mockups now, with the
+    backend it needs, as one piece. For this piece it crosses the split in decision 49.
+52. 2026-12-31 (the agent, for Autumn and Arturo to overrule): until Nova is connected, the helper
+    is plain rules on the device (`web/src/lib/assist.ts`). It only suggests (decision 27), and
+    settings say that no model is set up.
+53. 2026-12-31 (the agent, to overrule): muted text, amber and green are a shade darker than the
+    mockups, so that small text passes the accessibility contrast check.
+54. 2026-12-31 (the agent, to overrule): the good-news notification (decision 38) is at most one a
+    day, from 17:00 in the phone's time zone, outside quiet hours, only with reminders on and
+    something done this week. Reminders are off until you turn them on.

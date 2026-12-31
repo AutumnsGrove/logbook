@@ -8,7 +8,7 @@ Test first, three routes (happy, bad, sad). No sleeping, no network beyond `http
 | Update watcher, Linux | `deploy/watcher/test.sh`, with fake `docker` and `curl` |
 | Update watcher, Windows | `deploy/windows/test.ps1`, with real binaries and a fake release |
 | Frontend logic | Vitest |
-| Browser | Playwright with axe, in Chromium and WebKit: arrives with the first real screen |
+| Browser | Playwright with axe in `web/e2e`, against the real binary: `go run ./tools/task e2e`. Chromium at phone and computer size; CI adds WebKit at phone size |
 | Task runner | `tools/task`, beside the code |
 | Repo rules | `internal/invariants` |
 | Fuzz | every parser and validator, with seeds |
