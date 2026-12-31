@@ -8,15 +8,18 @@
     "build": "vite build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p src/service-worker/tsconfig.json --noEmit",
     "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@autumnsgrove/shell": "github:AutumnsGrove/shared-shell#aa3b5be3442839e930939f428af79d79dbfc155c",
+    "@axe-core/playwright": "4.14.1",
     "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "@fontsource-variable/schibsted-grotesk": "^6.0.2",
     "@lucide/svelte": "^1.98.0",
+    "@playwright/test": "1.63.0",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
