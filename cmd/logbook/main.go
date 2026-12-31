@@ -129,6 +129,8 @@ func serve(ctx context.Context, cfg config.Config) error {
 		Update:       update.Dir(cfg.UpdateDir),
 		Todos:        db,
 		PushStore:    db,
+		Habits:       db,
+		LastDones:    db,
 	}
 	if cfg.VAPIDKey != "" {
 		sender, err := push.New(cfg.VAPIDKey)

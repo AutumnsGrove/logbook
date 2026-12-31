@@ -34,6 +34,8 @@ type Config struct {
 	Todos        Todos
 	Push         Pusher
 	PushStore    PushStore
+	Habits       Habits
+	LastDones    LastDones
 }
 
 var loopbackHosts = []string{"localhost", "127.0.0.1", "::1"}
@@ -52,6 +54,12 @@ func New(cfg Config) http.Handler {
 	}
 	if cfg.PushStore != nil {
 		pushRoutes(mux, cfg.Push, cfg.PushStore)
+	}
+	if cfg.Habits != nil {
+		habitRoutes(mux, cfg.Habits)
+	}
+	if cfg.LastDones != nil {
+		lastDoneRoutes(mux, cfg.LastDones)
 	}
 
 	root := http.NewServeMux()
