@@ -11,7 +11,9 @@ const webRoot = fileURLToPath(new URL('.', import.meta.url));
 const api = { target: 'http://127.0.0.1:18906', changeOrigin: false };
 
 export default defineConfig(async ({ command }) => ({
-  server: { proxy: { '/api': api, '/healthz': api } },
+  // 5180 keeps out of the way of Lattice's dev stack on 5173-5176. strictPort fails loudly instead
+  // of quietly moving, so tools/task dev always opens the address it printed.
+  server: { port: 5180, strictPort: true, proxy: { '/api': api, '/healthz': api } },
   plugins: [
     await sveltekit({
       adapter: adapter({ fallback: 'index.html' }),
