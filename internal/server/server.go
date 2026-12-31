@@ -52,7 +52,7 @@ func New(cfg Config) http.Handler {
 	root := http.NewServeMux()
 	// Outside the guards so that Meridian and the post-boot check can always reach it.
 	root.HandleFunc("GET /healthz", healthz(cfg.Version))
-	root.Handle("/", guard(cfg.AllowedHosts, cfg.FrameOrigins, mux))
+	root.Handle("/", guard(cfg.AllowedHosts, cfg.FrameOrigins, noStoreAPI(mux)))
 	return root
 }
 
@@ -83,6 +83,16 @@ func updateAsk(ask func() error) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusAccepted)
 	}
+}
+
+// noStoreAPI keeps every /api reply out of caches, errors included.
+func noStoreAPI(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			w.Header().Set("Cache-Control", "no-store")
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func guard(allowed, frames []string, next http.Handler) http.Handler {

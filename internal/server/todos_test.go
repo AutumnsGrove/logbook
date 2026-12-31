@@ -64,8 +64,13 @@ func TestTodoRoutes(t *testing.T) {
 		{"sad missing", "/api/todos/nope/done", `{"done":true}`, js, http.StatusNotFound},
 		{"sad no value", "/api/todos/" + added.ID + "/done", `{}`, js, http.StatusBadRequest},
 	} {
-		if got := call(t, h, http.MethodPost, tc.path, tc.body, tc.contentType).Code; got != tc.want {
-			t.Errorf("%s: got %d, want %d", tc.name, got, tc.want)
+		got := call(t, h, http.MethodPost, tc.path, tc.body, tc.contentType)
+		if got.Code != tc.want {
+			t.Errorf("%s: got %d, want %d", tc.name, got.Code, tc.want)
+		}
+		// Nothing under /api is cacheable, refusals included.
+		if cache := got.Header().Get("Cache-Control"); cache != "no-store" {
+			t.Errorf("%s: Cache-Control %q, want no-store", tc.name, cache)
 		}
 	}
 }
