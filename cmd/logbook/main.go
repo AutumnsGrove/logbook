@@ -131,6 +131,9 @@ func serve(ctx context.Context, cfg config.Config) error {
 		PushStore:    db,
 		Habits:       db,
 		LastDones:    db,
+		Goals:        db,
+		Journal:      db,
+		Backup:       func() (time.Time, bool, error) { return backupHeartbeat(cfg.DataDir) },
 	}
 	if cfg.VAPIDKey != "" {
 		sender, err := push.New(cfg.VAPIDKey)

@@ -36,6 +36,10 @@ type Config struct {
 	PushStore    PushStore
 	Habits       Habits
 	LastDones    LastDones
+	Goals        Goals
+	Journal      Journal
+	// Backup says when the nightly backup last succeeded. Nil means this install has none.
+	Backup func() (time.Time, bool, error)
 }
 
 var loopbackHosts = []string{"localhost", "127.0.0.1", "::1"}
@@ -61,6 +65,13 @@ func New(cfg Config) http.Handler {
 	if cfg.LastDones != nil {
 		lastDoneRoutes(mux, cfg.LastDones)
 	}
+	if cfg.Goals != nil {
+		goalRoutes(mux, cfg.Goals)
+	}
+	if cfg.Journal != nil {
+		journalRoutes(mux, cfg.Journal)
+	}
+	mux.HandleFunc("GET /api/backup", backupState(cfg.Backup))
 
 	root := http.NewServeMux()
 	// Outside the guards so that Meridian and the post-boot check can always reach it.

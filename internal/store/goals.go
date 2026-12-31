@@ -205,13 +205,13 @@ func (s *Store) goals(ctx context.Context, id string) ([]Goal, error) {
 		var goal string
 		var step Step
 		var done sql.NullString
-		if err := row.Scan(&goal, &step.ID, &step.Title, &done); err != nil {
-			return err
+		if scanErr := row.Scan(&goal, &step.ID, &step.Title, &done); scanErr != nil {
+			return scanErr
 		}
 		if done.Valid {
-			at, err := time.Parse(stamp, done.String)
-			if err != nil {
-				return err
+			at, parseErr := time.Parse(stamp, done.String)
+			if parseErr != nil {
+				return parseErr
 			}
 			step.DoneAt = &at
 		}
@@ -227,8 +227,8 @@ func (s *Store) goals(ctx context.Context, id string) ([]Goal, error) {
 	err = s.each(ctx, func(row *sql.Rows) error {
 		var goal string
 		var e Entry
-		if err := row.Scan(&goal, &e.ID, &e.Title, &e.Day); err != nil {
-			return err
+		if scanErr := row.Scan(&goal, &e.ID, &e.Title, &e.Day); scanErr != nil {
+			return scanErr
 		}
 		if i, ok := index[goal]; ok {
 			out[i].Entries = append(out[i].Entries, e)
@@ -375,8 +375,8 @@ func (s *Store) DeleteStep(ctx context.Context, goal, step string) (Goal, error)
 
 // change runs one update on a part of a goal and returns the goal as it now is.
 func (s *Store) change(ctx context.Context, goal string, missing error, query string, args ...any) (Goal, error) {
-	if err := s.exists(ctx, goal); err != nil {
-		return Goal{}, err
+	if found := s.exists(ctx, goal); found != nil {
+		return Goal{}, found
 	}
 	res, err := s.db.ExecContext(ctx, query, args...)
 	if err != nil {

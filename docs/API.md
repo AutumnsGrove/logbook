@@ -56,6 +56,17 @@ A to-do is:
 
 `done_at` is absent while the to-do is open. Titles are trimmed, one line, 1 to 500 characters.
 
+A to-do may also carry these, each left out when empty:
+
+| Field | What |
+|---|---|
+| `due_on` | the day it is due, `YYYY-MM-DD` |
+| `weight` | 1 light, 2 medium, 3 heavy. A suggestion, never forced (decision 32) |
+| `weight_suggested` | the app guessed the weight and nobody has changed it |
+| `pinned` | kept at the top |
+| `notes` | several lines, up to 2000 characters |
+| `first_step` | one line |
+
 ### `GET /api/todos`
 
 Open to-dos oldest first, then up to 50 finished ones most recently done first. `[]` when there
@@ -63,8 +74,22 @@ are none.
 
 ### `POST /api/todos`
 
-Body `{"title": "..."}`. Replies 201 with the new to-do. A title that is blank, too long or has
-control characters is 400.
+Body `{"title": "..."}`, plus any of the fields above. Replies 201 with the new to-do. A title that
+is blank, too long or has control characters is 400, as is a bad day or weight.
+
+### `GET /api/todos/done?since=<RFC 3339>&until=<RFC 3339>`
+
+Everything finished from `since` up to `until`, oldest first: the week's count and the monthly
+receipt. A missing or bad time is 400.
+
+### `PATCH /api/todos/{id}`
+
+Body is any of `title` and the fields above; what is left out stays. An empty `due_on`, `notes` or
+`first_step` clears it, and `weight` 0 removes the weight. Replies 200 with the to-do.
+
+### `DELETE /api/todos/{id}`
+
+Replies 204. An unknown or already deleted id is 404. The app asks first.
 
 ### `POST /api/todos/{id}/done`
 
@@ -98,6 +123,14 @@ Body `{"day": "YYYY-MM-DD", "done": true}` or `false`. Replies 200 with the habi
 (ticking twice keeps one entry); `done: false` removes that day. A missing `done` or bad day is 400;
 an unknown id is 404.
 
+### `PATCH /api/habits/{id}`
+
+Body `{"title": "...", "per_week": 5}`, both required. Replies 200 with the habit.
+
+### `DELETE /api/habits/{id}`
+
+Replies 204; unknown is 404.
+
 ## Last done
 
 A last-done item is:
@@ -121,6 +154,74 @@ the item. A bad title or out-of-range gap is 400.
 
 Body `{"day": "YYYY-MM-DD", "done": true}` or `false`. Replies 200 with the item. One day counts once;
 `done: false` takes a mistaken tap back. A missing `done` or bad day is 400; an unknown id is 404.
+
+### `PATCH /api/last-done/{id}`
+
+Body `{"title": "...", "usual_days": 5}`, both required. Replies 200 with the item.
+
+### `DELETE /api/last-done/{id}`
+
+Replies 204; unknown is 404.
+
+## Mood
+
+A mood is `{"id", "day", "value", "created_at"}`, `value` 1 to 5 in half steps.
+
+### `GET /api/moods?from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+Both days included, oldest first.
+
+### `POST /api/moods`
+
+Body `{"day": "YYYY-MM-DD", "value": 4.5}`. Replies 201. Each check-in is kept.
+
+## Goals
+
+```json
+{ "id": "<uuidv7>", "kind": "yearly", "title": "Bake more bread", "year": 2031, "note": "",
+  "loop": ["Try a new loaf", "Bake it again"],
+  "steps": [{ "id": "<uuidv7>", "title": "Buy flour", "done_at": "..." }],
+  "entries": [{ "id": "<uuidv7>", "title": "Baked the first loaf", "day": "2031-01-04" }],
+  "created_at": "..." }
+```
+
+`kind` is `yearly` (needs a `year`) or `project`. There is no progress score (decision 35).
+`entries` are newest first.
+
+| Route | Body | Reply |
+|---|---|---|
+| `GET /api/goals` | | every goal |
+| `POST /api/goals` | `kind`, `title`, `year`, `note`, `loop`, `steps` (titles) | 201 goal |
+| `PATCH /api/goals/{id}` | any of `title`, `note`, `loop` | 200 goal |
+| `DELETE /api/goals/{id}` | | 204 |
+| `POST /api/goals/{id}/entries` | `title`, `day` | 201 goal |
+| `DELETE /api/goals/{id}/entries/{entry}` | | 200 goal |
+| `POST /api/goals/{id}/steps` | `title` | 201 goal |
+| `POST /api/goals/{id}/steps/{step}` | `done` | 200 goal |
+| `DELETE /api/goals/{id}/steps/{step}` | | 200 goal |
+
+## Monthly check-in
+
+`GET /api/checkins/{YYYY-MM}` replies `{"month", "note", "saved_at"}`; `saved_at` is absent and
+`note` empty until something is kept. `PUT` with `{"note": "..."}` keeps it.
+
+## Settings
+
+One set per install, shared by every device that opens it.
+
+```json
+{ "appearance": "auto", "accent": "ink", "suggest_weights": true, "mood_on_open": true,
+  "reminders": false, "quiet_from": "22:00", "quiet_to": "08:00", "timezone": "UTC",
+  "widgets": ["pinned", "week", "first", "today", "again", "suggestion"] }
+```
+
+`appearance` is `light`, `dark` or `auto`; `accent` is `ink`, `indigo`, `violet`, `teal`, `coral` or
+`amber`; `widgets` is the dashboard in order, from the names above plus `goal`, `checkin` and `mood`,
+each at most once. `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
+
+## `GET /api/backup`
+
+`{"last": "<time>"}` when the nightly backup has run, otherwise `{}`.
 
 ## Notifications
 

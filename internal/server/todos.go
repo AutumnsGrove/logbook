@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
+	"time"
 
 	"github.com/AutumnsGrove/logbook/internal/store"
 )
@@ -17,7 +18,10 @@ const maxBody = 8 << 10
 // Todos is what the to-do routes need from the database.
 type Todos interface {
 	Todos(ctx context.Context) ([]store.Todo, error)
-	AddTodo(ctx context.Context, title string) (store.Todo, error)
+	CreateTodo(ctx context.Context, f store.TodoFields) (store.Todo, error)
+	EditTodo(ctx context.Context, id string, f store.TodoFields) (store.Todo, error)
+	DeleteTodo(ctx context.Context, id string) error
+	DoneBetween(ctx context.Context, since, until time.Time) ([]store.Todo, error)
 	SetDone(ctx context.Context, id string, done bool) (store.Todo, error)
 }
 
@@ -27,14 +31,33 @@ func todoRoutes(mux *http.ServeMux, todos Todos) {
 		reply(w, http.StatusOK, list, err)
 	})
 	mux.HandleFunc("POST /api/todos", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Title string `json:"title"`
-		}
+		var in store.TodoFields
 		if !read(w, r, &in) {
 			return
 		}
-		todo, err := todos.AddTodo(r.Context(), in.Title)
+		todo, err := todos.CreateTodo(r.Context(), in)
 		reply(w, http.StatusCreated, todo, err)
+	})
+	mux.HandleFunc("GET /api/todos/done", func(w http.ResponseWriter, r *http.Request) {
+		since, errSince := time.Parse(time.RFC3339, r.URL.Query().Get("since"))
+		until, errUntil := time.Parse(time.RFC3339, r.URL.Query().Get("until"))
+		if errSince != nil || errUntil != nil {
+			http.Error(w, "Say from when until when.", http.StatusBadRequest)
+			return
+		}
+		list, err := todos.DoneBetween(r.Context(), since, until)
+		reply(w, http.StatusOK, list, err)
+	})
+	mux.HandleFunc("PATCH /api/todos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		var in store.TodoFields
+		if !read(w, r, &in) {
+			return
+		}
+		todo, err := todos.EditTodo(r.Context(), r.PathValue("id"), in)
+		reply(w, http.StatusOK, todo, err)
+	})
+	mux.HandleFunc("DELETE /api/todos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		gone(w, todos.DeleteTodo(r.Context(), r.PathValue("id")))
 	})
 	mux.HandleFunc("POST /api/todos/{id}/done", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -74,7 +97,13 @@ func read(w http.ResponseWriter, r *http.Request, into any) bool {
 
 // reply writes a result, or what the person can do about an error. Anything else stays in the log.
 func reply(w http.ResponseWriter, status int, body any, err error) {
+	var invalid store.Invalid
+	var missing store.Missing
 	switch {
+	case errors.As(err, &invalid):
+		http.Error(w, string(invalid), http.StatusBadRequest)
+	case errors.As(err, &missing):
+		http.Error(w, string(missing), http.StatusNotFound)
 	case errors.Is(err, store.ErrBadTitle):
 		http.Error(w, "Give it a title of up to 500 characters, on one line.", http.StatusBadRequest)
 	case errors.Is(err, store.ErrNotFound):
@@ -98,4 +127,13 @@ func reply(w http.ResponseWriter, status int, body any, err error) {
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(body)
 	}
+}
+
+// gone answers a delete: nothing to send back when it worked.
+func gone(w http.ResponseWriter, err error) {
+	if err != nil {
+		reply(w, http.StatusOK, nil, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
