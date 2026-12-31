@@ -210,6 +210,19 @@ try {
     Restart-DeadApp
     Assert-That 'starts it once the lock is free' (Wait-Healthy $v2)
 
+    # Windows can keep a program file locked for a moment after its process has ended.
+    Write-Host 'the program file is released late'
+    Stop-App
+    $locked = Join-Path $sandbox 'locked'
+    $holder = Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-Command',
+        "`$f = [IO.File]::Open('$Exe', 'Open', 'Read', 'None'); [IO.File]::WriteAllText('$locked', 'x'); Start-Sleep 3; `$f.Dispose()"
+    for ($i = 0; $i -lt 100 -and -not (Test-Path $locked); $i++) { Start-Sleep -Milliseconds 100 }
+    Stop-App
+    $free = $true
+    try { [IO.File]::Open($Exe, 'Open', 'ReadWrite', 'None').Dispose() } catch { $free = $false }
+    Assert-That 'stopping waits until the file can be replaced' $free
+    $holder | Wait-Process
+
     Write-Host 'the watch loop'
     Remove-Item -Recurse -Force $signals
     $script = Join-Path $PSScriptRoot 'update.ps1'
