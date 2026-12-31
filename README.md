@@ -15,7 +15,7 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | Know how changes are made | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 
 ## Run it
-    go run ./tools/task dev      # throwaway data, hot reload, opens http://localhost:5173
+    go run ./tools/task dev      # throwaway data with sample to-dos, hot reload, opens http://localhost:5173
     go run ./tools/task build    # the real binary in bin/, serves http://127.0.0.1:8906
 
 ## Settings
