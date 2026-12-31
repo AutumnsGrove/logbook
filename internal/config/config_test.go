@@ -1,6 +1,9 @@
 package config_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/AutumnsGrove/logbook/internal/config"
@@ -39,5 +42,40 @@ func TestRefuses(t *testing.T) {
 		if _, err := from(m); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+func TestWithFile(t *testing.T) {
+	file := filepath.Join(t.TempDir(), ".env")
+	// Notepad may save a byte order mark and Windows line endings.
+	body := "\ufeff# a comment\r\nLOGBOOK_ALLOWED_HOSTS=box.ts.net\r\n\r\n LOGBOOK_DATA_DIR = \"C:\\Program Data\\data\" \r\nLOGBOOK_LOG_FILE=from-file\r\n"
+	if err := os.WriteFile(file, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	get, err := config.WithFile(func(k string) string {
+		return map[string]string{"LOGBOOK_LOG_FILE": "from-environment"}[k]
+	}, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := config.From(get)
+	if err != nil || c.DataDir != `C:\Program Data\data` || len(c.AllowedHosts) != 1 || c.LogFile != "from-environment" {
+		t.Fatalf("got %+v %v", c, err)
+	}
+}
+
+func TestWithFileRefuses(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := config.WithFile(os.Getenv, filepath.Join(dir, "missing")); err == nil {
+		t.Error("a missing file was accepted")
+	}
+	bad := filepath.Join(dir, "bad")
+	if err := os.WriteFile(bad, []byte("SECRET-without-equals\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := config.WithFile(os.Getenv, bad)
+	// The line may hold a secret, so the error names its number only.
+	if err == nil || strings.Contains(err.Error(), "SECRET") || !strings.Contains(err.Error(), "line 1") {
+		t.Errorf("got %v", err)
 	}
 }
