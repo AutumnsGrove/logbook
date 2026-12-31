@@ -89,10 +89,14 @@ Appended, never edited.
     buttons.
 44. 2026-12-30 (Autumn): icons come from Lucide.
 45. 2026-12-30 (Autumn and Arturo): the app is fully navigable. The bottom tab bar felt strange to
-    both, so phones use a floating dock instead: Today, To-dos, a round Mood button, Goals,
-    Check-in. To-dos carries a switch for To-dos, Habits and Last done. A settings button sits in
-    each main header, and widget headers open their full pages. The desktop keeps its left rail.
+    both, so phones use a floating dock instead: Today, To-dos, Goals, Check-in, and a round Mood
+    button at the right end. To-dos carries a switch for To-dos, Habits and Last done. A settings
+    button sits in each main header, and widget headers open their full pages. The desktop keeps
+    its left rail.
 46. 2026-12-30 (Autumn): the mood check-in can be brought back on demand by tapping the mood chip on
     Today or the round Mood button in the dock.
 47. 2026-12-30 (Arturo): the app can be themed with an accent color, picked in settings; the whole
     app follows it. Ink is the default.
+48. 2026-12-30 (Autumn): the round Mood button sits at the right end of the dock. Its face starts
+    blank, with no mouth; a good rating (4 and up) gets a smile, a low one (2.5 and down) a frown,
+    and in between it stays blank. The face previews live while sliding the mood check-in.
