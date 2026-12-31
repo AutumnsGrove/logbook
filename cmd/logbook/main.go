@@ -21,6 +21,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/AutumnsGrove/logbook/internal/assist"
 	"github.com/AutumnsGrove/logbook/internal/config"
 	"github.com/AutumnsGrove/logbook/internal/push"
 	"github.com/AutumnsGrove/logbook/internal/server"
@@ -134,6 +135,12 @@ func serve(ctx context.Context, cfg config.Config) error {
 		Goals:        db,
 		Journal:      db,
 		Backup:       func() (time.Time, bool, error) { return backupHeartbeat(cfg.DataDir) },
+	}
+	if cfg.ModelKey != "" {
+		handler.Assistant = assist.New(assist.Config{
+			Key: cfg.ModelKey, BaseURL: cfg.ModelBaseURL, ZDR: cfg.ModelZDR,
+			DecisionModel: cfg.DecisionModel, ChatModel: cfg.ChatModel, CapUSD: cfg.ModelCapUSD, Store: db,
+		})
 	}
 	if cfg.VAPIDKey != "" {
 		sender, err := push.New(cfg.VAPIDKey)

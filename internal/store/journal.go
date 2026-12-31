@@ -136,6 +136,8 @@ type Settings struct {
 	QuietTo        string   `json:"quiet_to"`
 	Timezone       string   `json:"timezone"`
 	Widgets        []string `json:"widgets"`
+	// UseModel lets a configured model help. Off means the rules on the device only.
+	UseModel bool `json:"use_model"`
 }
 
 var (
@@ -147,7 +149,7 @@ var (
 
 func defaultSettings() Settings {
 	return Settings{
-		Appearance: "auto", Accent: "ink", SuggestWeights: true, MoodOnOpen: true,
+		Appearance: "auto", Accent: "ink", SuggestWeights: true, MoodOnOpen: true, UseModel: true,
 		QuietFrom: "22:00", QuietTo: "08:00", Timezone: "UTC",
 		Widgets: []string{"pinned", "week", "first", "today", "again", "suggestion", "goal", "checkin"},
 	}

@@ -89,3 +89,33 @@ func TestWithFileRefuses(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+func TestModelSettings(t *testing.T) {
+	c, err := from(nil)
+	if err != nil || c.ModelKey != "" || c.ModelCapUSD != 5 || !c.ModelZDR ||
+		c.DecisionModel != "typesafe/jev-1.16" || c.ChatModel != "openai/gpt-6-luna" ||
+		c.ModelBaseURL != "https://openrouter.ai/api/v1" {
+		t.Fatalf("got %+v %v", c, err)
+	}
+	c, err = from(map[string]string{
+		"LOGBOOK_MODEL_KEY": " k ", "LOGBOOK_MODEL_CAP_USD": "1.5", "LOGBOOK_MODEL_ZDR": "false",
+		"LOGBOOK_DECISION_MODEL": "a/b", "LOGBOOK_CHAT_MODEL": "c/d", "LOGBOOK_MODEL_URL": "http://127.0.0.1:1/api/v1",
+	})
+	if err != nil || c.ModelKey != "k" || c.ModelCapUSD != 1.5 || c.ModelZDR || c.DecisionModel != "a/b" || c.ChatModel != "c/d" {
+		t.Fatalf("got %+v %v", c, err)
+	}
+	for key, bad := range map[string]string{
+		"LOGBOOK_MODEL_CAP_USD": "lots", "LOGBOOK_MODEL_ZDR": "maybe",
+		// The key and everything typed go to this address, so it is never plain http off this machine.
+		"LOGBOOK_MODEL_URL": "http://example.com/api/v1",
+	} {
+		if _, err := from(map[string]string{key: bad}); err == nil {
+			t.Errorf("accepted %s=%s", key, bad)
+		}
+	}
+	for _, bad := range []string{"-1", "NaN", "Inf"} {
+		if _, err := from(map[string]string{"LOGBOOK_MODEL_CAP_USD": bad}); err == nil {
+			t.Errorf("accepted cap %s", bad)
+		}
+	}
+}

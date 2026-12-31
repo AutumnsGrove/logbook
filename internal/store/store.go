@@ -137,6 +137,18 @@ var migrations = []string{
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	) STRICT`,
+	// What each model call cost, for the monthly cap (decision 29).
+	`CREATE TABLE model_calls (
+		id                TEXT PRIMARY KEY,
+		purpose           TEXT NOT NULL,
+		model             TEXT NOT NULL,
+		cost_usd          REAL NOT NULL,
+		prompt_tokens     INTEGER NOT NULL,
+		completion_tokens INTEGER NOT NULL,
+		origin            TEXT NOT NULL,
+		created_at        TEXT NOT NULL
+	) STRICT;
+	CREATE INDEX model_calls_at ON model_calls (created_at)`,
 }
 
 // Open creates the file private to its owner and brings it up to date.
