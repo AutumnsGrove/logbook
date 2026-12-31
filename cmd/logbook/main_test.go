@@ -110,10 +110,13 @@ func TestSnapshotOutAndBackupHeartbeat(t *testing.T) {
 		t.Fatalf("got %q, want %q", out.String(), want)
 	}
 	for name, args := range map[string][]string{
-		"escape":    {"snapshot", "-out", "../outside.db"},
-		"absolute":  {"snapshot", "-out", filepath.Join(dir, "outside.db")},
-		"extra arg": {"snapshot", "extra"},
-		"bad flag":  {"snapshot", "-nope"},
+		"escape":         {"snapshot", "-out", "../outside.db"},
+		"absolute":       {"snapshot", "-out", filepath.Join(dir, "outside.db")},
+		"live database":  {"snapshot", "-out", "logbook.db"},
+		"backups itself": {"snapshot", "-out", "backups"},
+		"dotdot":         {"snapshot", "-out", "backups/../logbook.db"},
+		"extra arg":      {"snapshot", "extra"},
+		"bad flag":       {"snapshot", "-nope"},
 	} {
 		if err := run(t.Context(), args, getenv, &out); err == nil {
 			t.Errorf("%s: accepted", name)

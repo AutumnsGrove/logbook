@@ -76,6 +76,7 @@ jobs:
           go-version-file: go.mod
       - run: go run ./tools/task guard
       - run: go run ./tools/task watcher-test
+      - run: go run ./tools/task backup-test
 
   # Arturo develops on Windows: the same checks and a build must pass there.
   windows:
