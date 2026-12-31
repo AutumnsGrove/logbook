@@ -36,7 +36,9 @@ Then, in PowerShell opened with **Run as administrator**, in that folder:
     powershell -ExecutionPolicy Bypass -File deploy\windows\install.ps1
     tailscale serve --bg --https=8906 http://127.0.0.1:8906
 
-It downloads the newest release and checks its checksum. To install a program you built yourself
+The first time on a tailnet, `tailscale serve` prints a link that switches Serve on, and waits.
+
+The installer downloads the newest release and checks its checksum. To install a program you built yourself
 (`go run ./tools/task build`), add `-FromFile bin\logbook.exe`; Update then replaces it with the
 newest release.
 
