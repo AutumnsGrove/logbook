@@ -277,13 +277,18 @@ func guard(ctx context.Context) error {
 	return goRun(ctx, "test", "-count=1", "./internal/invariants")
 }
 
-// watcherTest covers the systemd update script, which only ever runs on Linux.
+// watcherTest covers the update script for this system: each one only ever runs on its own.
 func watcherTest(ctx context.Context) error {
-	if runtime.GOOS != "linux" {
-		fmt.Println("note: skipping the Linux update watcher test on", runtime.GOOS)
+	switch runtime.GOOS {
+	case "linux":
+		return sh(ctx, "", "bash", "deploy/watcher/test.sh")
+	case "windows":
+		// The PowerShell that ships with Windows 11, which is what Task Scheduler runs.
+		return sh(ctx, "", "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "deploy/windows/test.ps1")
+	default:
+		fmt.Println("note: no update watcher to test on", runtime.GOOS)
 		return nil
 	}
-	return sh(ctx, "", "bash", "deploy/watcher/test.sh")
 }
 
 func setup(ctx context.Context) error {
