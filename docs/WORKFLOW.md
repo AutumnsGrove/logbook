@@ -3,6 +3,19 @@
 Every change goes the same way, whoever asks and whichever harness runs it. The person driving
 describes what they want; the agent does the rest and asks only for decisions that are theirs.
 
+## 0. Pick the work
+Issues in this repository are the shared task list, and the Logbook project board is the kanban
+view of them (decision 50).
+
+- Every piece is one issue: what it is, why, what done means, who owns it (the assignee) and its
+  area (`backend`, `frontend`, `infra` or `docs`).
+- Take the issue, say so in a comment, and move it to In progress on the board. If it waits on
+  another issue, the issue says `Blocked by #<n>` and stays in Backlog.
+- One issue, one branch, one pull request, and the pull request body says `Closes #<n>`.
+- Merging closes the issue; move the board card to Done if GitHub did not.
+- Issues are public: synthetic examples only, never real tasks, places, times, hostnames or
+  tailnet names.
+
 ## 1. Start
     git fetch origin
     git switch -c <type>/<short-topic> origin/main

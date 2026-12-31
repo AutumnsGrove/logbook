@@ -100,3 +100,11 @@ Appended, never edited.
 48. 2026-12-30 (Autumn): the round Mood button sits at the right end of the dock. Its face starts
     blank, with no mouth; a good rating (4 and up) gets a smile, a low one (2.5 and down) a frown,
     and in between it stays blank. The face previews live while sliding the mood check-in.
+49. 2026-12-31 (Autumn): while both build together, Autumn takes the backend, the install on her
+    board and `web/src/lib/api.ts`; Arturo takes the Windows install and the frontend screens. Only
+    Autumn edits `api.ts`: each endpoint lands in the same pull request as its typed function there
+    and its shape in `docs/API.md`. The frontend asks for a backend change with an issue.
+50. 2026-12-31 (Autumn): GitHub Issues are the shared task list and a GitHub Project called Logbook
+    is the kanban view (Backlog, Ready, In progress, In review, Done). One issue per piece, one pull
+    request, and `Closes #<n>` in the pull request body. The owner is the assignee; the area is a
+    label (`backend`, `frontend`, `infra`, `docs`).
