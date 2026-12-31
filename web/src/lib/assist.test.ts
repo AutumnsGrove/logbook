@@ -23,6 +23,9 @@ describe('reading a date out of the words', () => {
   it('leaves words alone when they are not a date', () => {
     expect(readDue('Water the plants', today)).toEqual({ title: 'Water the plants' });
     expect(readDue('read the 100th page', today).due).toBeUndefined();
+    expect(readDue('cook sunday roast', today)).toEqual({ title: 'Cook sunday roast' });
+    expect(readDue("read today's paper", today)).toEqual({ title: "Read today's paper" });
+    expect(readDue('ring the bank friday', today).due).toBe('2031-01-10');
     // Nothing but a date is still a title.
     expect(readDue('tomorrow', today).title).toBe('Tomorrow');
   });

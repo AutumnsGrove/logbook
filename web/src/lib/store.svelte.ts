@@ -110,6 +110,8 @@ class App {
   }
 
   async change(part: Partial<Settings>): Promise<boolean> {
+    // Before the first load these are only defaults, and saving them would undo the real ones.
+    if (!this.loaded) return false;
     const next = { ...this.settings, ...part };
     this.settings = next;
     applyLook(next);

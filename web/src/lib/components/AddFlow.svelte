@@ -323,7 +323,9 @@
           {#if app.settings.suggest_weights && !existing}
             <div>
               <dt>Weight</dt>
-              <dd>{names[suggestWeight(fields.title, fields.due_on, app.today)]}, suggested</dd>
+              <dd class="weight">
+                {names[suggestWeight(fields.title, fields.due_on, app.today)]}, suggested
+              </dd>
             </div>
           {/if}
           {#if fields.first_step}<div>
@@ -450,6 +452,13 @@
     background: var(--card);
     border: 1px solid var(--edge);
   }
+  .reply:focus-within {
+    outline: 3px solid var(--indigo);
+    outline-offset: 2px;
+  }
+  .reply input:focus-visible {
+    outline: none;
+  }
   .reply input {
     flex: 1;
     min-width: 0;
@@ -489,6 +498,9 @@
   }
   dl div:last-child {
     border-bottom: 0;
+  }
+  .weight::first-letter {
+    text-transform: uppercase;
   }
   dt {
     color: var(--muted);
