@@ -67,3 +67,15 @@ func TestAssistWithoutAModel(t *testing.T) {
 		t.Fatal(code)
 	}
 }
+
+func TestTheLongestAllowedInterviewFits(t *testing.T) {
+	turns := make([]string, 12)
+	for i := range turns {
+		turns[i] = `{"who":"you","text":"` + strings.Repeat("庭", 500) + `"}`
+	}
+	h := server.New(server.Config{Assistant: assistant{}})
+	body := `{"today":"2031-01-06","turns":[` + strings.Join(turns, ",") + `]}`
+	if code, got := ask(t, h, "POST", "/api/assist/interview", body); code != 200 {
+		t.Fatalf("%d %s", code, got)
+	}
+}

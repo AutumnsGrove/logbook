@@ -77,11 +77,16 @@ func todoRoutes(mux *http.ServeMux, todos Todos) {
 
 // read decodes a small JSON body. Demanding the JSON type also keeps a plain HTML form from writing.
 func read(w http.ResponseWriter, r *http.Request, into any) bool {
+	return readUpTo(w, r, into, maxBody)
+}
+
+// readUpTo is read with its own limit, for the one body that is allowed to be long.
+func readUpTo(w http.ResponseWriter, r *http.Request, into any, limit int64) bool {
 	if kind, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || kind != "application/json" {
 		http.Error(w, "send JSON", http.StatusUnsupportedMediaType)
 		return false
 	}
-	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
 	d.DisallowUnknownFields()
 	if err := d.Decode(into); err != nil {
 		var tooBig *http.MaxBytesError

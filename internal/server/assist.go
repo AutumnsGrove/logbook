@@ -15,6 +15,9 @@ type Assistant interface {
 	Interview(ctx context.Context, today string, turns []assist.Turn) (assist.Draft, error)
 }
 
+// Twelve lines of 500 characters, each of which JSON may escape to twelve bytes.
+const maxInterview = 128 << 10
+
 func assistRoutes(mux *http.ServeMux, helper Assistant) {
 	if helper == nil {
 		// A nil *assist.Assistant answers as an install without a model.
@@ -40,7 +43,7 @@ func assistRoutes(mux *http.ServeMux, helper Assistant) {
 			Today string        `json:"today"`
 			Turns []assist.Turn `json:"turns"`
 		}
-		if !read(w, r, &in) {
+		if !readUpTo(w, r, &in, maxInterview) {
 			return
 		}
 		got, err := helper.Interview(r.Context(), in.Today, in.Turns)
