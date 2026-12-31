@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/AutumnsGrove/logbook/internal/assist"
@@ -47,7 +48,7 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func setup(t *testing.T, f *fake, capUSD float64) (*assist.Assistant, *store.Store) {
+func setup(t *testing.T, f http.Handler, capUSD float64) (*assist.Assistant, *store.Store) {
 	t.Helper()
 	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "logbook.db"))
 	if err != nil {
@@ -180,5 +181,53 @@ func TestInterviewStopsAskingAfterThreeQuestions(t *testing.T) {
 		if _, err := a.Interview(context.Background(), "2031-01-06", bad); err == nil {
 			t.Fatalf("accepted %v", bad)
 		}
+	}
+}
+
+func TestADateTheyNeverGaveIsDropped(t *testing.T) {
+	f := &fake{chat: `{"question":"","title":"Sort out the garage","due_on":"2031-01-15"}`}
+	a, _ := setup(t, f, 5)
+	for words, keep := range map[string]bool{
+		"sort out the garage":                 false,
+		"sort out the garage, it is a mess":   false,
+		"sort out the garage by wednesday":    true,
+		"sort out the garage in two weeks":    true,
+		"sort out the garage before the 15th": true,
+		"sort out the garage in January":      true,
+		"sort out the garage tomorrow":        true,
+	} {
+		got, err := a.Interview(context.Background(), "2031-01-06", []assist.Turn{{Who: "you", Text: words}})
+		if err != nil || (got.DueOn != "") != keep {
+			t.Errorf("%q: got %q %v", words, got.DueOn, err)
+		}
+	}
+}
+
+func TestCallsInFlightCountAgainstTheCap(t *testing.T) {
+	arrived, release := make(chan struct{}), make(chan struct{})
+	f := &fake{decision: heavyAndClear}
+	var seen atomic.Int32
+	// Only the first call is held: a second one that gets through must not hang the test.
+	held := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if seen.Add(1) == 1 {
+			arrived <- struct{}{}
+			<-release
+		}
+		f.ServeHTTP(w, r)
+	})
+	// Room for one call's worst case and no more.
+	a, _ := setup(t, held, 0.0005)
+	first := make(chan error)
+	go func() {
+		_, err := a.Read(context.Background(), "ring the bank", "2031-01-06")
+		first <- err
+	}()
+	<-arrived
+	if _, err := a.Read(context.Background(), "ring the bank", "2031-01-06"); !errors.Is(err, assist.ErrPaused) {
+		t.Errorf("a second call while the first is out: %v", err)
+	}
+	close(release)
+	if err := <-first; err != nil {
+		t.Fatal(err)
 	}
 }

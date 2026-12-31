@@ -25,6 +25,7 @@ services:
       LOGBOOK_DECISION_MODEL: ${LOGBOOK_DECISION_MODEL:-}
       LOGBOOK_CHAT_MODEL: ${LOGBOOK_CHAT_MODEL:-}
       LOGBOOK_MODEL_ZDR: ${LOGBOOK_MODEL_ZDR:-true}
+      LOGBOOK_MODEL_URL: ${LOGBOOK_MODEL_URL:-}
     volumes:
       - ./data:/data
       - ./update-signal:/update-signal

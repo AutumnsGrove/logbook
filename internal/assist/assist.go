@@ -12,7 +12,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -48,6 +50,11 @@ const (
 
 	// Used only when a reply reports tokens and no price, so the cap is never blind.
 	unpricedPerToken = 5.0 / 1e6
+
+	// The most one call is expected to cost. It is held against the cap while the call is out, so
+	// several at once cannot all slip under it.
+	decisionHold = 0.0005
+	chatHold     = 0.005
 )
 
 // Store is what the helper needs from the database.
@@ -75,6 +82,9 @@ type Assistant struct {
 	cfg     Config
 	decider decide.Decider
 	chat    provider.Provider
+
+	mu   sync.Mutex
+	held float64
 }
 
 // New builds the helper.
@@ -126,20 +136,28 @@ func (a *Assistant) Status(ctx context.Context) (Status, error) {
 	}, nil
 }
 
-// ready refuses before anything is sent.
-func (a *Assistant) ready(ctx context.Context) error {
+// reserve refuses before anything is sent, and otherwise holds the call's likely cost against the
+// cap until release is called, which is after the real cost has been recorded.
+func (a *Assistant) reserve(ctx context.Context, cost float64) (release func(), err error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	s, err := a.Status(ctx)
 	switch {
 	case err != nil:
-		return err
+		return nil, err
 	case !s.Configured:
-		return ErrNotConfigured
+		return nil, ErrNotConfigured
 	case !s.On:
-		return ErrOff
-	case s.Paused:
-		return ErrPaused
+		return nil, ErrOff
+	case s.SpentUSD+a.held >= s.CapUSD:
+		return nil, ErrPaused
 	}
-	return nil
+	a.held += cost
+	return func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		a.held = max(a.held-cost, 0)
+	}, nil
 }
 
 func (a *Assistant) record(ctx context.Context, purpose, model string, u provider.Usage) {
@@ -193,9 +211,11 @@ func (a *Assistant) Read(ctx context.Context, text, today string) (Reading, erro
 	if err != nil {
 		return Reading{}, err
 	}
-	if ready := a.ready(ctx); ready != nil {
-		return Reading{}, ready
+	release, refused := a.reserve(ctx, decisionHold)
+	if refused != nil {
+		return Reading{}, refused
 	}
+	defer release()
 	examples, err := a.cfg.Store.WeightExamples(ctx, maxExamples)
 	if err != nil {
 		return Reading{}, err
@@ -322,9 +342,11 @@ func (a *Assistant) Interview(ctx context.Context, today string, turns []Turn) (
 		fmt.Fprintf(&talk, "Person: %s\n", line)
 		own.WriteString(line + " ")
 	}
-	if ready := a.ready(ctx); ready != nil {
-		return Draft{}, ready
+	release, refused := a.reserve(ctx, chatHold)
+	if refused != nil {
+		return Draft{}, refused
 	}
+	defer release()
 	prompt := fmt.Sprintf("Today is %s %s.\n%s\n%s", day.Weekday(), today, calendar(day), talk.String())
 	if asked >= maxQuestions {
 		prompt += "\nYou have asked enough. Leave \"question\" empty."
@@ -370,6 +392,11 @@ func parse(reply string) (Draft, error) {
 	return d, nil
 }
 
+// dated finds words that can name a day. Without one, a date from the model is invented.
+var dated = regexp.MustCompile(`(?i)\d|\b(today|tonight|tomorrow|day|days|week|weeks|weekend|fortnight|month|months|year|` +
+	`(mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|june|july|august|` +
+	`september|october|november|december)\b`)
+
 // clean holds a model's draft to the rules, since a prompt is only a request.
 func clean(d Draft, first, own string, asked int) Draft {
 	line := func(s string, limit int) string {
@@ -393,7 +420,7 @@ func clean(d Draft, first, own string, asked int) Draft {
 	d.Title = sentence(d.Title)
 	d.FirstStep = ownWords(line(d.FirstStep, 500))
 	d.Notes = ownWords(line(d.Notes, 2000))
-	if _, err := time.Parse("2006-01-02", d.DueOn); err != nil {
+	if _, err := time.Parse("2006-01-02", d.DueOn); err != nil || !dated.MatchString(own) {
 		d.DueOn = ""
 	}
 	return d
