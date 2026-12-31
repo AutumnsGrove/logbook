@@ -79,8 +79,18 @@ func reply(w http.ResponseWriter, status int, body any, err error) {
 		http.Error(w, "Give it a title of up to 500 characters, on one line.", http.StatusBadRequest)
 	case errors.Is(err, store.ErrNotFound):
 		http.Error(w, "That to-do is gone.", http.StatusNotFound)
+	case errors.Is(err, store.ErrBadPerWeek):
+		http.Error(w, "A habit is done 1 to 7 times a week.", http.StatusBadRequest)
+	case errors.Is(err, store.ErrBadUsualGap):
+		http.Error(w, "The usual gap is 0 to 3650 days.", http.StatusBadRequest)
+	case errors.Is(err, store.ErrBadDay):
+		http.Error(w, "Pick a real day that is not in the future.", http.StatusBadRequest)
+	case errors.Is(err, store.ErrNoHabit):
+		http.Error(w, "That habit is gone.", http.StatusNotFound)
+	case errors.Is(err, store.ErrNoLastDone):
+		http.Error(w, "That item is gone.", http.StatusNotFound)
 	case err != nil:
-		slog.Error("to-dos", "err", err)
+		slog.Error("api", "err", err)
 		http.Error(w, "something went wrong", http.StatusInternalServerError)
 	default:
 		w.Header().Set("Content-Type", "application/json")

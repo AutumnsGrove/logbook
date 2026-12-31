@@ -47,6 +47,42 @@ var migrations = []string{
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	) STRICT`,
+	// Habits count days per week, never streaks: a missed day resets nothing (decision 34, mockups
+	// kinds.html). Day is the phone's own calendar day, so weeks are the person's weeks.
+	`CREATE TABLE habits (
+		id         TEXT PRIMARY KEY,
+		title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		per_week   INTEGER NOT NULL CHECK (per_week BETWEEN 1 AND 7),
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL,
+		deleted_at TEXT
+	) STRICT;
+	CREATE TABLE habit_checks (
+		habit_id TEXT NOT NULL REFERENCES habits(id),
+		day      TEXT NOT NULL,
+		origin   TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		PRIMARY KEY (habit_id, day)
+	) STRICT`,
+	// Last done: something you do again and again, with an optional usual gap in days.
+	`CREATE TABLE last_dones (
+		id           TEXT PRIMARY KEY,
+		title        TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		usual_days   INTEGER NOT NULL DEFAULT 0 CHECK (usual_days BETWEEN 0 AND 3650),
+		origin       TEXT NOT NULL,
+		created_at   TEXT NOT NULL,
+		updated_at   TEXT NOT NULL,
+		deleted_at   TEXT
+	) STRICT;
+	CREATE TABLE last_done_events (
+		id         TEXT PRIMARY KEY,
+		item_id    TEXT NOT NULL REFERENCES last_dones(id),
+		done_on    TEXT NOT NULL,
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		UNIQUE (item_id, done_on)
+	) STRICT`,
 }
 
 // Open creates the file private to its owner and brings it up to date.
