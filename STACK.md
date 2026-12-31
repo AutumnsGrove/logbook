@@ -14,3 +14,7 @@ Every dependency, licence and reason. Go: standard library first.
 | @types/node | MIT | types for build config |
 | @autumnsgrove/shell | MIT | the house service worker and Web Push helpers |
 | github.com/AutumnsGrove/shared-shell/webpush | MIT | the Go half of Web Push, standard library only |
+| @lucide/svelte | ISC | the icons (decision 44) |
+| @fontsource-variable/bricolage-grotesque, @fontsource-variable/schibsted-grotesk | OFL-1.1 | the mockups' two typefaces, served by the app itself |
+| @playwright/test | Apache-2.0 | browser tests against the real binary |
+| @axe-core/playwright | MPL-2.0 | accessibility checks inside those tests, test only |

@@ -15,7 +15,8 @@
   (#28); keep to test data until it lands.
 - Exposure: loopback + tailscale serve
 - Identity lock: Host + Origin. Revisit before real data
-- Outbound calls: none today. Planned: model calls, so task text leaves the machine; maybe push
+- Outbound calls: Web Push to the phone's push service, only when notifications are on (a test,
+  or one a day about what got done). Planned: model calls, so task text leaves the machine
 - Secrets: none yet. Planned: each install's own model key, in `.env`
 - Models/providers: none yet. Planned: Nova (`github.com/AutumnsGrove/nova`), OpenRouter
 - Irreversible actions in the UI: deleting anything confirms first
@@ -32,7 +33,7 @@
 One place for three kinds of thing: a to-do, a habit you want to keep, and a "last done" item such
 as watering the plants. It may take over from the older ProjectReminder project, which is on hold.
 
-## Direction (2026-12-30, designed; not yet built)
+## Direction (2026-12-30, designed; interface built 2026-12-31, models not yet)
 An intuitive dashboard where a light assistant helps behind the scenes, one that suggests and never
 acts on its own (`docs/DECISIONS.md` 27). You say what you want to get done in your own words and,
 in an interview, it asks a few questions and arranges your words into the item. Nova's Go packages
@@ -48,6 +49,7 @@ goal, the monthly check-in, settings and the extra states, in light and dark.
 | Working together: two people, Windows, dev stack | done |
 | Web Push in `@autumnsgrove/shell` | merged, not yet tried on a phone |
 | Design session 2026-12-30: add gesture, dashboard, goals, check-in, settings | done, mockups drawn |
+| The interface from the mockups, with its backend (decision 51) | built; no model yet, not tried on a real phone |
 
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.
