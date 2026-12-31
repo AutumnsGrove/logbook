@@ -346,25 +346,32 @@ func seedDevData(from, to string) error {
 	return nil
 }
 
-// sampleTodos, sampleHabits and sampleLastDones are stand-ins with the shape of real things
-// (mockups/2026-12-30/NOTES.md).
+// sampleTodos, sampleHabits and the rest are stand-ins with the shape of real things
+// (mockups/2026-12-30/NOTES.md). dueIn is days from today; nil means no date.
 var sampleTodos = []struct {
-	title string
-	done  bool
+	title  string
+	dueIn  *int
+	weight int
+	pinned bool
+	done   bool
 }{
-	{"Water the plants", false},
-	{"Post the parcel", false},
-	{"Renew the car registration", false},
-	{"Ring the dentist", false},
-	{"Sort the photo box", true},
+	{"Post the parcel", in(-2), 3, true, false},
+	{"Ring the dentist", in(0), 2, false, false},
+	{"Call the plumber", in(0), 2, false, false},
+	{"Renew the car registration", in(15), 3, false, false},
+	{"Sort the photo box", nil, 1, false, false},
+	{"Water the plants", nil, 1, false, true},
+	{"Order the new filters", nil, 1, false, true},
 }
+
+func in(days int) *int { return &days }
 
 var sampleHabits = []struct {
 	title   string
 	perWeek int
 	daysAgo []int
 }{
-	{"Drink water", 7, []int{2, 1}},
+	{"Drink water", 7, []int{2, 1, 0}},
 	{"Brush teeth", 7, []int{1}},
 	{"Stretch", 5, []int{2}},
 }
@@ -379,6 +386,29 @@ var sampleLastDones = []struct {
 	{"Descale the kettle", 60, 41},
 }
 
+var sampleGoals = []struct {
+	goal    store.NewGoal
+	entries []struct {
+		title   string
+		daysAgo int
+	}
+}{
+	{
+		goal: store.NewGoal{Kind: "yearly", Title: "Bake more bread", Loop: []string{"Try a new loaf", "Bake it again"}},
+		entries: []struct {
+			title   string
+			daysAgo int
+		}{{"Tried a new recipe", 40}, {"Kneaded for 15 minutes", 9}, {"Try a new loaf", 2}},
+	},
+	{goal: store.NewGoal{Kind: "yearly", Title: "Read 12 books"}},
+	{goal: store.NewGoal{Kind: "project", Title: "garden plans", Steps: []string{"Build the beds", "Pick the seeds"}}},
+}
+
+var sampleMoods = []struct {
+	daysAgo int
+	value   float64
+}{{22, 2.5}, {16, 3.5}, {9, 3}, {4, 4.5}, {1, 4}}
+
 // seedDev puts synthetic rows in the dev database the first time, so a fresh dev stack has something
 // to show. A table that already has a row is left alone.
 func seedDev(ctx context.Context, path string) error {
@@ -387,57 +417,113 @@ func seedDev(ctx context.Context, path string) error {
 		return err
 	}
 	defer func() { _ = s.Close() }()
-	day := func(ago int) string { return time.Now().UTC().AddDate(0, 0, -ago).Format("2006-01-02") }
+	now := time.Now().UTC()
+	day := func(ago int) string { return now.AddDate(0, 0, -ago).Format("2006-01-02") }
+	for _, seed := range []func() error{
+		func() error { return seedTodos(ctx, s, day) },
+		func() error { return seedHabits(ctx, s, day) },
+		func() error { return seedLastDones(ctx, s, day) },
+		func() error { return seedGoals(ctx, s, now.Year(), day) },
+		func() error { return seedMoods(ctx, s, day) },
+	} {
+		if err := seed(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
+func seedTodos(ctx context.Context, s *store.Store, day func(int) string) error {
 	todos, err := s.Todos(ctx)
-	if err != nil {
+	if err != nil || len(todos) > 0 {
 		return err
 	}
-	if len(todos) == 0 {
-		for _, sample := range sampleTodos {
-			todo, addErr := s.AddTodo(ctx, sample.title)
-			if addErr != nil {
-				return addErr
-			}
-			if sample.done {
-				if _, doneErr := s.SetDone(ctx, todo.ID, true); doneErr != nil {
-					return doneErr
-				}
+	for _, sample := range sampleTodos {
+		fields := store.TodoFields{Title: &sample.title, Weight: &sample.weight, Pinned: &sample.pinned}
+		if sample.dueIn != nil {
+			due := day(-*sample.dueIn)
+			fields.DueOn = &due
+		}
+		todo, err := s.CreateTodo(ctx, fields)
+		if err != nil {
+			return err
+		}
+		if sample.done {
+			if _, err := s.SetDone(ctx, todo.ID, true); err != nil {
+				return err
 			}
 		}
 	}
+	return nil
+}
 
+func seedHabits(ctx context.Context, s *store.Store, day func(int) string) error {
 	habits, err := s.Habits(ctx)
-	if err != nil {
+	if err != nil || len(habits) > 0 {
 		return err
 	}
-	if len(habits) == 0 {
-		for _, sample := range sampleHabits {
-			habit, addErr := s.AddHabit(ctx, sample.title, sample.perWeek)
-			if addErr != nil {
-				return addErr
-			}
-			for _, ago := range sample.daysAgo {
-				if _, dayErr := s.SetHabitDay(ctx, habit.ID, day(ago), true); dayErr != nil {
-					return dayErr
-				}
+	for _, sample := range sampleHabits {
+		habit, err := s.AddHabit(ctx, sample.title, sample.perWeek)
+		if err != nil {
+			return err
+		}
+		for _, ago := range sample.daysAgo {
+			if _, err := s.SetHabitDay(ctx, habit.ID, day(ago), true); err != nil {
+				return err
 			}
 		}
 	}
+	return nil
+}
 
-	lastDones, err := s.LastDones(ctx)
-	if err != nil {
+func seedLastDones(ctx context.Context, s *store.Store, day func(int) string) error {
+	items, err := s.LastDones(ctx)
+	if err != nil || len(items) > 0 {
 		return err
 	}
-	if len(lastDones) == 0 {
-		for _, sample := range sampleLastDones {
-			item, addErr := s.AddLastDone(ctx, sample.title, sample.usualDays)
-			if addErr != nil {
-				return addErr
+	for _, sample := range sampleLastDones {
+		item, err := s.AddLastDone(ctx, sample.title, sample.usualDays)
+		if err != nil {
+			return err
+		}
+		if _, err := s.SetLastDoneDay(ctx, item.ID, day(sample.daysAgo), true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func seedGoals(ctx context.Context, s *store.Store, year int, day func(int) string) error {
+	goals, err := s.Goals(ctx)
+	if err != nil || len(goals) > 0 {
+		return err
+	}
+	for _, sample := range sampleGoals {
+		in := sample.goal
+		if in.Kind == "yearly" {
+			in.Year = year
+		}
+		goal, err := s.AddGoal(ctx, in)
+		if err != nil {
+			return err
+		}
+		for _, entry := range sample.entries {
+			if _, err := s.AddEntry(ctx, goal.ID, entry.title, day(entry.daysAgo)); err != nil {
+				return err
 			}
-			if _, dayErr := s.SetLastDoneDay(ctx, item.ID, day(sample.daysAgo), true); dayErr != nil {
-				return dayErr
-			}
+		}
+	}
+	return nil
+}
+
+func seedMoods(ctx context.Context, s *store.Store, day func(int) string) error {
+	moods, err := s.Moods(ctx, "0001-01-01", "9999-12-31")
+	if err != nil || len(moods) > 0 {
+		return err
+	}
+	for _, sample := range sampleMoods {
+		if _, err := s.AddMood(ctx, day(sample.daysAgo), sample.value); err != nil {
+			return err
 		}
 	}
 	return nil
