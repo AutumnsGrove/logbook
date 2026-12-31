@@ -59,5 +59,7 @@ or goal from the session is written down here.
 ## Comments on these mockups
 
 - Autumn, on the first three pages: "that looks clean as hell".
+- Autumn, on the mood check-in: it should be a slider, not a series of buttons. (Drawn as a slider in
+  `dashboard.html`, 1 to 5 with half steps.)
 
 Waiting on Arturo's comments. Add them here as they come in, with who said them.
