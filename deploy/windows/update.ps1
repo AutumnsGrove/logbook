@@ -17,6 +17,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows downloads badly in 5.1
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+# Started from PowerShell 7, 5.1 inherits its module path and then cannot load Get-FileHash.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')
+}
 
 $Repo = 'AutumnsGrove/logbook'
 $TaskName = 'Logbook'
