@@ -225,6 +225,10 @@ each at most once (`mood` is off until added). `GET /api/settings` reads them; `
 
 ## Notifications
 
+With `reminders` on, the server sends one notification a day, from 17:00 in the `timezone` of the
+settings and never in quiet hours, saying how many things got done this week. A week with nothing
+done sends nothing. It is not an HTTP route.
+
 `LOGBOOK_VAPID_KEY` holds this install's push key. Without it the subscribe and test routes answer
 503 and `GET /api/push` says notifications are off.
 

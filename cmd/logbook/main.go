@@ -141,6 +141,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 			return fmt.Errorf("LOGBOOK_VAPID_KEY: %w", err)
 		}
 		handler.Push = sender
+		go server.RunNudges(ctx, sender, db, db)
 	}
 	srv := &http.Server{
 		Addr:              cfg.Addr,

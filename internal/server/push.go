@@ -101,39 +101,7 @@ func pushRoutes(mux *http.ServeMux, push Pusher, db PushStore) {
 			http.Error(w, "something went wrong", http.StatusInternalServerError)
 			return
 		}
-		// Send to every phone at once, under one deadline, so one stalled service cannot hold up
-		// the others or the reply.
-		ctx, cancel := context.WithTimeout(r.Context(), pushSendTimeout)
-		defer cancel()
-		type outcome struct {
-			endpoint string
-			err      error
-		}
-		results := make(chan outcome, len(subs))
-		for _, saved := range subs {
-			endpoint := saved.Endpoint
-			sub := webpush.Subscription{Endpoint: endpoint}
-			sub.Keys.P256dh, sub.Keys.Auth = saved.P256dh, saved.Auth
-			go func() {
-				results <- outcome{endpoint, push.Send(ctx, sub, testMessage)}
-			}()
-		}
-		sent, failed := 0, 0
-		for range subs {
-			got := <-results
-			switch {
-			case got.err == nil:
-				sent++
-			case errors.Is(got.err, webpush.ErrGone):
-				// The phone is gone for good: forget it rather than fail the next send too.
-				if delErr := db.DeleteSubscription(r.Context(), got.endpoint); delErr != nil {
-					slog.Error("forget gone subscription", "err", delErr)
-				}
-			default:
-				failed++
-				slog.Error("send notification", "err", got.err)
-			}
-		}
+		sent, failed := broadcast(r.Context(), push, db, subs, testMessage)
 		// Every attempt failing is a problem the person should hear about. Subscriptions the push
 		// service says are gone have been forgotten and do not count as failures.
 		if sent == 0 && failed > 0 {
@@ -142,4 +110,40 @@ func pushRoutes(mux *http.ServeMux, push Pusher, db PushStore) {
 		}
 		reply(w, http.StatusOK, map[string]int{"sent": sent}, nil)
 	})
+}
+
+// broadcast sends to every phone at once, under one deadline, so one stalled service cannot hold up
+// the others. A phone the push service says is gone is forgotten and does not count as a failure.
+func broadcast(ctx context.Context, push Pusher, db PushStore, subs []store.Subscription, msg webpush.Message) (sent, failed int) {
+	sending, cancel := context.WithTimeout(ctx, pushSendTimeout)
+	defer cancel()
+	type outcome struct {
+		endpoint string
+		err      error
+	}
+	results := make(chan outcome, len(subs))
+	for _, saved := range subs {
+		endpoint := saved.Endpoint
+		sub := webpush.Subscription{Endpoint: endpoint}
+		sub.Keys.P256dh, sub.Keys.Auth = saved.P256dh, saved.Auth
+		go func() {
+			results <- outcome{endpoint, push.Send(sending, sub, msg)}
+		}()
+	}
+	for range subs {
+		got := <-results
+		switch {
+		case got.err == nil:
+			sent++
+		case errors.Is(got.err, webpush.ErrGone):
+			// The phone is gone for good: forget it rather than fail the next send too.
+			if delErr := db.DeleteSubscription(ctx, got.endpoint); delErr != nil {
+				slog.Error("forget gone subscription", "err", delErr)
+			}
+		default:
+			failed++
+			slog.Error("send notification", "err", got.err)
+		}
+	}
+	return sent, failed
 }
