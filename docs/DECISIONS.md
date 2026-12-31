@@ -59,3 +59,6 @@ Appended, never edited.
     month; adding by hand always works.
 30. 2026-12-30 (Autumn): offline. The app always works by hand. When the model is down or slow, what
     was typed is kept as a plain item, never lost.
+42. 2026-12-30 (Autumn): the icon is two faded log entries with the newest one ticked off and taking
+    off as an arrow, indigo on a dark ground. An arrow was Arturo's suggestion. (31 to 41 are the
+    design session's entries.)
