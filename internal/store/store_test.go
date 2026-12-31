@@ -39,6 +39,39 @@ func TestOpenSnapshotRestore(t *testing.T) {
 	}
 }
 
+func TestVerify(t *testing.T) {
+	dir := t.TempDir()
+	s, err := store.Open(t.Context(), filepath.Join(dir, "a.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	for _, title := range []string{"Water the plants", "Post the parcel"} {
+		if _, err := s.AddTodo(t.Context(), title); err != nil {
+			t.Fatal(err)
+		}
+	}
+	copyTo := filepath.Join(dir, "snap.db")
+	if err := s.Snapshot(t.Context(), copyTo); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := store.Verify(t.Context(), copyTo); err != nil || info.Todos != 2 {
+		t.Fatalf("got %+v %v", info, err)
+	}
+
+	// A snapshot that is not a database, or is not there, is refused.
+	bad := filepath.Join(dir, "bad.db")
+	if err := os.WriteFile(bad, []byte("this is not a database, not even slightly"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Verify(t.Context(), bad); err == nil {
+		t.Fatal("verified garbage")
+	}
+	if _, err := store.Verify(t.Context(), filepath.Join(dir, "missing.db")); err == nil {
+		t.Fatal("verified a missing file")
+	}
+}
+
 func TestOpenRefusesGarbage(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "a.db")
 	if err := os.WriteFile(path, []byte("this is not a database, not even slightly"), 0o600); err != nil {

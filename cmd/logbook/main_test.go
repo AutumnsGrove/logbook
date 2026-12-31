@@ -9,8 +9,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/AutumnsGrove/logbook/internal/push"
+	"github.com/AutumnsGrove/logbook/internal/store"
 )
 
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
@@ -74,6 +76,78 @@ func TestSnapshotAndDoctor(t *testing.T) {
 	}
 	if err := run(t.Context(), []string{"nonsense"}, getenv, &out); err == nil {
 		t.Fatal("an unknown command must fail")
+	}
+	if !strings.Contains(out.String(), "warn backup heartbeat: none yet") {
+		t.Fatalf("a fresh box should warn about no backup yet:\n%s", out.String())
+	}
+}
+
+func TestSnapshotOutAndBackupHeartbeat(t *testing.T) {
+	dir := t.TempDir()
+	data := filepath.Join(dir, "data")
+	getenv := env(map[string]string{
+		"LOGBOOK_DATA_DIR":   data,
+		"LOGBOOK_UPDATE_DIR": filepath.Join(dir, "signal"),
+	})
+	db, err := store.Open(t.Context(), filepath.Join(data, "logbook.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.AddTodo(t.Context(), "Water the plants"); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+
+	var out bytes.Buffer
+	if err := run(t.Context(), []string{"snapshot", "-out", "backups/logbook-2026-12-31.db"}, getenv, &out); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(data, "backups", "logbook-2026-12-31.db")); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "snapshot ok: backups/logbook-2026-12-31.db (1 to-do(s))") {
+		t.Fatalf("got %q", out.String())
+	}
+	for name, args := range map[string][]string{
+		"escape":    {"snapshot", "-out", "../outside.db"},
+		"absolute":  {"snapshot", "-out", filepath.Join(dir, "outside.db")},
+		"extra arg": {"snapshot", "extra"},
+		"bad flag":  {"snapshot", "-nope"},
+	} {
+		if err := run(t.Context(), args, getenv, &out); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+
+	writeBeat := func(body string) {
+		t.Helper()
+		beat := filepath.Join(data, "backups", "heartbeat")
+		if err := os.MkdirAll(filepath.Dir(beat), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(beat, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fresh := time.Now().UTC().Format(time.RFC3339) + "\n"
+	writeBeat(fresh)
+	out.Reset()
+	_ = run(t.Context(), []string{"doctor"}, getenv, &out)
+	if !strings.Contains(out.String(), "ok   backup heartbeat") {
+		t.Fatalf("fresh heartbeat:\n%s", out.String())
+	}
+	stale := time.Now().UTC().Add(-49*time.Hour).Format(time.RFC3339) + "\n"
+	writeBeat(stale)
+	out.Reset()
+	_ = run(t.Context(), []string{"doctor"}, getenv, &out)
+	if !strings.Contains(out.String(), "FAIL backup heartbeat") {
+		t.Fatalf("stale heartbeat:\n%s", out.String())
+	}
+	writeBeat("not a time\n")
+	out.Reset()
+	_ = run(t.Context(), []string{"doctor"}, getenv, &out)
+	if !strings.Contains(out.String(), "FAIL backup heartbeat") {
+		t.Fatalf("garbled heartbeat:\n%s", out.String())
 	}
 }
 

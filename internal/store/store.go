@@ -145,6 +145,33 @@ func (s *Store) migrate(ctx context.Context) error {
 	return nil
 }
 
+// SnapshotInfo is what Verify counts in a snapshot.
+type SnapshotInfo struct{ Todos int }
+
+// Verify opens a snapshot read-only and checks it is a whole, sound database.
+func Verify(ctx context.Context, path string) (SnapshotInfo, error) {
+	if _, err := os.Stat(path); err != nil {
+		return SnapshotInfo{}, fmt.Errorf("open snapshot: %w", err)
+	}
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=query_only(1)&_pragma=busy_timeout(5000)")
+	if err != nil {
+		return SnapshotInfo{}, fmt.Errorf("open snapshot: %w", err)
+	}
+	defer func() { _ = db.Close() }()
+	var check string
+	if err := db.QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&check); err != nil {
+		return SnapshotInfo{}, fmt.Errorf("integrity check: %w", err)
+	}
+	if check != "ok" {
+		return SnapshotInfo{}, fmt.Errorf("integrity check: %s", check)
+	}
+	var info SnapshotInfo
+	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM todos").Scan(&info.Todos); err != nil {
+		return SnapshotInfo{}, fmt.Errorf("count to-dos: %w", err)
+	}
+	return info, nil
+}
+
 // Snapshot writes a consistent copy to path, replacing any earlier one.
 func (s *Store) Snapshot(ctx context.Context, path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
