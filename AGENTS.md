@@ -1,7 +1,7 @@
 # Notes for agents
 
 `logbook`: To-dos, habits and when you last did things. A shared project of two people who each run
-their own copy. The name is expected to change; do not rename anything until it is decided.
+their own copy. The name is Logbook and stays (`docs/DECISIONS.md` 21); do not rename anything.
 
 The house standard is `homelab/docs/project-start.md` (private; not needed to work here). This repo's
 files say what applies, and win where they differ from it.
