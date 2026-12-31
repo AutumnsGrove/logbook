@@ -26,6 +26,10 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | `LOGBOOK_UPDATE_DIR` | `update-signal` | the update handshake |
 | `LOGBOOK_ALLOWED_HOSTS` | none | names accepted besides loopback |
 | `LOGBOOK_FRAME_ORIGINS` | none | who may frame it, such as Atrium |
+| `LOGBOOK_LOG_FILE` | none (console) | where the log goes when there is no console, as on Windows |
+| `LOGBOOK_UPDATE_TAG` | `latest` | updater only: another image tag or release, for testing rollback |
+
+`logbook --env-file <path> serve` reads these from a file; a variable already set wins.
 
 ## The icon
 Two past entries, faded, and the newest one ticked off and taking off. The art is in
@@ -39,7 +43,7 @@ as the tab icon and the Home Screen icon.
 | `web/` | the SvelteKit app |
 | `design/icon/` | the icon masters |
 | `mockups/` | screen designs and icon options |
-| `deploy/` | install script, update watcher, Meridian snippets |
+| `deploy/` | install scripts and update watchers for Linux and Windows, Meridian snippets |
 | `tools/task/` | checks, builds and the dev stack, on Linux and Windows |
 
 ## Check it

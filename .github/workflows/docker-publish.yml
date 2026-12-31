@@ -1,6 +1,7 @@
 name: docker-publish
 
-# One image per commit on main, multi-arch, pushed to GHCR and consumed by the host watcher (docs/UPDATE.md).
+# One image per commit on main, multi-arch, pushed to GHCR, and the same build as a Windows .exe on a
+# GitHub release. Each install's own watcher consumes one of them (docs/UPDATE.md).
 # The version is r<commit count>.<short sha>, the same shape Warbler uses, so the health reply, the image
 # label and the annotation the watcher reads all name the same build.
 #
@@ -25,6 +26,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      version: ${{ steps.vars.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,3 +127,53 @@ jobs:
             echo
             echo "The immutable version tag for this build is ghcr.io/autumnsgrove/logbook:${{ steps.vars.outputs.version }}."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Only after the image has passed its scan, so both platforms move together. The Windows updater
+  # takes the newest release, and checks the download against the .sha256 beside it.
+  windows-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - run: go run ./tools/task web
+
+      - name: Build the Windows program and its checksum
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
+            -ldflags "-s -w -X github.com/AutumnsGrove/logbook/internal/version.Version=${VERSION}" \
+            -o release/logbook-windows-amd64.exe ./cmd/logbook
+          cd release
+          sha256sum logbook-windows-amd64.exe > logbook-windows-amd64.exe.sha256
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # A re-run of the same commit must not replace what an install may already have.
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "release $VERSION already exists"
+            exit 0
+          fi
+          gh release create "$VERSION" release/* --target "$GITHUB_SHA" --latest \
+            --title "Logbook $VERSION" --notes "The Windows build of $VERSION. Install: docs/INSTALL.md."
