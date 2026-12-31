@@ -56,8 +56,8 @@ func TestDoneBetween(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.SetDone(t.Context(), td.ID, true); err != nil {
-		t.Fatal(err)
+	if _, doneErr := s.SetDone(t.Context(), td.ID, true); doneErr != nil {
+		t.Fatal(doneErr)
 	}
 	now := time.Now()
 	got, err := s.DoneBetween(t.Context(), now.Add(-time.Hour), now.Add(time.Hour))
@@ -80,11 +80,11 @@ func TestEditAndDeleteHabitsAndLastDone(t *testing.T) {
 	if err != nil || h.Title != "Stretch well" || h.PerWeek != 3 {
 		t.Fatalf("got %+v %v", h, err)
 	}
-	if err := s.DeleteHabit(t.Context(), h.ID); err != nil {
-		t.Fatal(err)
+	if delErr := s.DeleteHabit(t.Context(), h.ID); delErr != nil {
+		t.Fatal(delErr)
 	}
-	if err := s.DeleteHabit(t.Context(), h.ID); !errors.Is(err, store.ErrNoHabit) {
-		t.Fatalf("got %v", err)
+	if delErr := s.DeleteHabit(t.Context(), h.ID); !errors.Is(delErr, store.ErrNoHabit) {
+		t.Fatalf("got %v", delErr)
 	}
 	l, err := s.AddLastDone(t.Context(), "Descale the kettle", 60)
 	if err != nil {
@@ -121,8 +121,10 @@ func TestMoods(t *testing.T) {
 
 func TestGoals(t *testing.T) {
 	s := open(t, filepath.Join(t.TempDir(), "a.db"))
-	g, err := s.AddGoal(t.Context(), store.NewGoal{Kind: "yearly", Title: "Bake more bread", Year: 2031,
-		Loop: []string{"Try a new loaf", "Bake it again"}, Steps: []string{"Buy flour"}})
+	g, err := s.AddGoal(t.Context(), store.NewGoal{
+		Kind: "yearly", Title: "Bake more bread", Year: 2031,
+		Loop: []string{"Try a new loaf", "Bake it again"}, Steps: []string{"Buy flour"},
+	})
 	if err != nil || len(g.Loop) != 2 || len(g.Steps) != 1 || g.Entries == nil {
 		t.Fatalf("got %+v %v", g, err)
 	}
@@ -176,8 +178,8 @@ func TestSettingsAndCheckins(t *testing.T) {
 		t.Fatalf("defaults: %+v %v", got, err)
 	}
 	got.Appearance, got.Accent, got.Widgets = "dark", "teal", []string{"today", "pinned"}
-	if _, err := s.SaveSettings(t.Context(), got); err != nil {
-		t.Fatal(err)
+	if _, saveErr := s.SaveSettings(t.Context(), got); saveErr != nil {
+		t.Fatal(saveErr)
 	}
 	again, err := s.Settings(t.Context())
 	if err != nil || again.Appearance != "dark" || len(again.Widgets) != 2 {
@@ -193,8 +195,8 @@ func TestSettingsAndCheckins(t *testing.T) {
 		v := again
 		change(&v)
 		var invalid store.Invalid
-		if _, err := s.SaveSettings(t.Context(), v); !errors.As(err, &invalid) {
-			t.Errorf("%s: %v", name, err)
+		if _, saveErr := s.SaveSettings(t.Context(), v); !errors.As(saveErr, &invalid) {
+			t.Errorf("%s: %v", name, saveErr)
 		}
 	}
 	c, err := s.Checkin(t.Context(), "2031-01")
