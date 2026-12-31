@@ -151,8 +151,11 @@
   .dockbtn.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .dockbtn svg.lucide { width: 19px; height: 19px; }
   .dockmood { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent);
-    display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin: 0 3px; }
-  .dockmood svg.lucide { width: 22px; height: 22px; }
+    display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin-left: 4px; }
+  .dockmood svg { width: 26px; height: 26px; display: block; }
+  .chipicon svg.face { width: 16px; height: 16px; display: block; }
+  .moodfacewrap { display: flex; justify-content: center; padding: 2px 0 0; }
+  .moodface { width: 64px; height: 64px; color: var(--ink); }
   .spacer { flex: 1; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 4px; border-radius: 999px; background: var(--chip); }
@@ -373,7 +376,7 @@ const TODOS = [
 const state = {
   theme: 'light',
   screen: 'mood',
-  mood: 4.5,
+  mood: null,
   done: { order: true },
   habits: { water: true, teeth: false, stretch: false },
   didIt: {},
@@ -437,8 +440,17 @@ const SCREENS = [
 function theme() { return 'theme-' + state.theme; }
 function ph(inner, extra = '') { return '<div class="frame phone ' + theme() + ' ' + extra + '">' + inner + '</div>'; }
 function dk(inner) { return '<div class="frame desktop ' + theme() + '">' + inner + '</div>'; }
-function fmtMood(v) { return String(v); }
+function fmtMood(v) { return (v === null || v === undefined) ? '—' : String(v); }
+function faceSvg(v) {
+  const none = v === null || v === undefined || v === '';
+  const n = none ? null : Number(v);
+  let mouth = '';
+  if (n !== null && n >= 4) mouth = '<path d="M8 14s1.5 2 4 2 4-2 4-2"/>';
+  else if (n !== null && n <= 2.5) mouth = '<path d="M16 16s-1.5-2-4-2-4 2-4 2"/>';
+  return '<svg class="face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01"/><path d="M15 9h.01"/>' + mouth + '</svg>';
+}
 function moodReadout(v) {
+  if (v === null || v === undefined || v === '') return '<b>—</b> · slide to pick a mood';
   const n = Number(v);
   const words = { '1': 'Rough', '1.5': 'Rough, easing', '2': 'Low', '2.5': 'Low, lifting', '3': 'Okay', '3.5': 'Okay, nearly good', '4': 'Good', '4.5': 'Good, nearly great', '5': 'Great' };
   return '<b>' + fmtMood(n) + '</b> · ' + (words[String(n)] || 'Good');
@@ -474,6 +486,7 @@ function chip(icon, label, value) {
   return '<div class="chip"><span class="chipicon">' + icon + '</span><div><div class="chiplabel">' + label + '</div><div class="chipval">' + value + '</div></div></div>';
 }
 function moodWord(v) {
+  if (v === null || v === undefined) return '';
   const n = Number(v);
   if (n <= 1.5) return 'rough';
   if (n <= 2.5) return 'low';
@@ -482,9 +495,12 @@ function moodWord(v) {
   return 'great';
 }
 function moodChip() {
+  const unrated = state.mood === null || state.mood === undefined;
   const w = moodWord(state.mood);
-  return '<button class="chip" aria-label="Mood ' + fmtMood(state.mood) + ' ' + w + '. Open the check-in again" onclick="goto(\'mood\')">' +
-    '<span class="chipicon">' + I.drop + '</span><div><div class="chiplabel">MOOD</div><div class="chipval">' + fmtMood(state.mood) + ' <small>' + w + '</small></div></div></button>';
+  const label = unrated ? 'Mood not rated yet. Open the check-in.' : 'Mood ' + fmtMood(state.mood) + ' ' + w + '. Open the check-in again.';
+  const val = unrated ? 'Not rated' : fmtMood(state.mood) + ' <small>' + w + '</small>';
+  return '<button class="chip" aria-label="' + label + '" onclick="goto(\'mood\')">' +
+    '<span class="chipicon">' + faceSvg(state.mood) + '</span><div><div class="chiplabel">MOOD</div><div class="chipval' + (unrated ? '" style="font-size:12.5px' : '') + '">' + val + '</div></div></button>';
 }
 function cardLink(label, target, aria) {
   return '<button class="linkbtn" aria-label="' + aria + '" onclick="goto(\'' + target + '\')">' + label + ' ' + I.chevron + '</button>';
@@ -552,9 +568,9 @@ function bottomNav(active) {
   return '<div class="dockrow"><nav class="dock" aria-label="Main">' +
     '<button class="dockbtn ' + (active === 'today' ? 'on' : '') + '" aria-label="Today" onclick="goto(\'quiet\')">' + I.sun + 'Today</button>' +
     '<button class="dockbtn ' + (active === 'todos' ? 'on' : '') + '" aria-label="To-dos" onclick="goto(\'todos\')">' + I.list + 'To-dos</button>' +
-    '<button class="dockmood" aria-label="Mood check-in" title="Mood check-in" onclick="goto(\'mood\')">' + I.drop + '</button>' +
     '<button class="dockbtn ' + (active === 'goals' ? 'on' : '') + '" aria-label="Goals" onclick="goto(\'goals\')">' + I.target + 'Goals</button>' +
     '<button class="dockbtn ' + (active === 'checkin' ? 'on' : '') + '" aria-label="Check-in" onclick="goto(\'checkin\')">' + I.receipt + 'Check-in</button>' +
+    '<button class="dockmood" aria-label="Mood check-in" title="Mood check-in" onclick="goto(\'mood\')">' + faceSvg(state.mood) + '</button>' +
     '</nav></div>';
 }
 function dashboardBackdrop() {
@@ -594,7 +610,8 @@ function sMood() {
     '<div class="bsheet" role="dialog" aria-label="Mood check-in"><span class="handle" aria-hidden="true"></span>' +
     '<div class="kicker">MOOD</div><h2 class="headline" style="font-size:27px">How are you <span>feeling?</span></h2>' +
     '<p class="sub">Every time you open the app, if you want to. Skip is fine.</p>' +
-    '<div class="moods"><input class="moodslider" type="range" min="1" max="5" step="0.5" value="' + state.mood + '" aria-label="Mood, 1 to 5 in half steps" oninput="setMood(this.value)">' +
+    '<div class="moodfacewrap"><span class="moodface" id="moodface">' + faceSvg(state.mood) + '</span></div>' +
+    '<div class="moods"><input class="moodslider" type="range" min="1" max="5" step="0.5" value="' + (state.mood === null || state.mood === undefined ? 3 : state.mood) + '" aria-label="Mood, 1 to 5 in half steps" oninput="setMood(this.value)">' +
     '<div class="moodscale" aria-hidden="true"><div><b>1</b><span>Rough</span></div><div><b>2</b><span>Low</span></div><div><b>3</b><span>Okay</span></div><div><b>4</b><span>Good</span></div><div><b>5</b><span>Great</span></div></div></div>' +
     '<div class="moodread" id="moodread">' + moodReadout(state.mood) + '</div>' +
     '<div class="actions"><button class="primary" onclick="saveMood()">Save mood</button><button class="textbtn" onclick="goto(\'quiet\')">Skip today</button></div></div>',
@@ -991,8 +1008,15 @@ function setMood(v) {
   state.mood = Number(v);
   const el = document.getElementById('moodread');
   if (el) el.innerHTML = moodReadout(v);
+  const f = document.getElementById('moodface');
+  if (f) f.innerHTML = faceSvg(state.mood);
 }
-function saveMood() { state.moodSaved = true; toast('Mood saved: ' + fmtMood(state.mood) + '.'); goto('quiet'); }
+function saveMood() {
+  if (state.mood === null || state.mood === undefined) { toast('Slide to pick a mood first.'); return; }
+  state.moodSaved = true;
+  toast('Mood saved: ' + fmtMood(state.mood) + ' ' + moodWord(state.mood) + '.');
+  goto('quiet');
+}
 function setWeight(w) { state.weight = w; render(); }
 function togglePin() { state.pin = !state.pin; render(); }
 function markDone() { state.done.register = true; toast('Done. Moved to the finished list.'); goto('todos'); }

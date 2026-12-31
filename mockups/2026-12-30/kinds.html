@@ -101,8 +101,11 @@
   .dockbtn { min-width: 62px; min-height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 500 10px 'Schibsted Grotesk', sans-serif; padding: 2px 8px; cursor: pointer; }
   .dockbtn.on { background: var(--ink); color: var(--bg); font-weight: 600; }
   .dockbtn svg.lucide { width: 19px; height: 19px; }
-  .dockmood { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin: 0 3px; }
-  .dockmood svg.lucide { width: 22px; height: 22px; }
+  .dockmood { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; margin-left: 4px; }
+  .dockmood svg { width: 26px; height: 26px; display: block; }
+  .chipicon svg.face { width: 16px; height: 16px; display: block; }
+  .moodface { width: 64px; height: 64px; color: var(--ink); }
+  .moodface svg { width: 100%; height: 100%; display: block; }
 </style>
 </head>
 <body>
@@ -171,9 +174,9 @@ themes. Sample data is made up.</p>
     <div class="dockrow"><nav class="dock" aria-label="Main">
     <button class="dockbtn" aria-label="Today"><i data-lucide="sun"></i>Today</button>
     <button class="dockbtn on" aria-label="To-dos"><i data-lucide="list-checks"></i>To-dos</button>
-    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><i data-lucide="smile"></i></button>
     <button class="dockbtn" aria-label="Goals"><i data-lucide="target"></i>Goals</button>
     <button class="dockbtn" aria-label="Check-in"><i data-lucide="receipt"></i>Check-in</button>
+    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><svg class="face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></button>
   </nav></div>
 </div>
 <figcaption><b>To-dos.</b> Indigo circles, sorted by weight, late ones flagged amber, finished ones
@@ -246,9 +249,9 @@ fade out with a strikethrough.</figcaption>
     <div class="dockrow"><nav class="dock" aria-label="Main">
     <button class="dockbtn" aria-label="Today"><i data-lucide="sun"></i>Today</button>
     <button class="dockbtn on" aria-label="To-dos"><i data-lucide="list-checks"></i>To-dos</button>
-    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><i data-lucide="smile"></i></button>
     <button class="dockbtn" aria-label="Goals"><i data-lucide="target"></i>Goals</button>
     <button class="dockbtn" aria-label="Check-in"><i data-lucide="receipt"></i>Check-in</button>
+    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><svg class="face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></button>
   </nav></div>
 </div>
 <figcaption><b>Habits.</b> Green rounded squares and a week of dots. Counts times per week, so a missed
@@ -317,9 +320,9 @@ day resets nothing, and there is no streak pressure.</figcaption>
     <div class="dockrow"><nav class="dock" aria-label="Main">
     <button class="dockbtn" aria-label="Today"><i data-lucide="sun"></i>Today</button>
     <button class="dockbtn on" aria-label="To-dos"><i data-lucide="list-checks"></i>To-dos</button>
-    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><i data-lucide="smile"></i></button>
     <button class="dockbtn" aria-label="Goals"><i data-lucide="target"></i>Goals</button>
     <button class="dockbtn" aria-label="Check-in"><i data-lucide="receipt"></i>Check-in</button>
+    <button class="dockmood" aria-label="Mood check-in" title="Mood check-in"><svg class="face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></button>
   </nav></div>
 </div>
 <figcaption><b>Last done.</b> Amber, with the days ago in big type and a fat "Did it" pill. Once past the

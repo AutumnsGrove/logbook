@@ -73,6 +73,9 @@ or goal from the session is written down here.
 - Autumn: asked for desktop mockups and one big interactive explorer to click through everything.
 - Autumn: icons can come from Lucide, so the mockups use Lucide icons and the new app icon (decision 42)
   as the brand mark.
+- Autumn: the Mood button should sit at the right end of the dock, and its face should start
+  blank (no mouth), smile for a good rating and frown for a low one (decision 48). The mood check-in
+  now shows a big face that updates live while sliding.
 - Autumn: asked for full navigation around the app (no way to reach settings before) and for the mood
   check-in to be re-summonable on demand. First tried a 4-tab bottom bar; both said it felt strange,
   so four options were drawn in `navigation.html` and they picked the floating dock (decision 45)
