@@ -103,8 +103,8 @@ func checkSeed(t *testing.T, path string) {
 			done++
 		}
 	}
-	if len(todos) != len(sampleTodos) || done != 1 {
-		t.Fatalf("got %d to-dos, %d done; want %d and 1", len(todos), done, len(sampleTodos))
+	if len(todos) != len(sampleTodos) || done != 2 {
+		t.Fatalf("got %d to-dos, %d done; want %d and 2", len(todos), done, len(sampleTodos))
 	}
 	habits, err := s.Habits(t.Context())
 	if err != nil || len(habits) != len(sampleHabits) {
@@ -123,6 +123,26 @@ func checkSeed(t *testing.T, path string) {
 		if len(item.Days) != 1 {
 			t.Fatalf("last-done item %q days %v, want 1", item.Title, item.Days)
 		}
+	}
+}
+
+func TestSeedDevShowsEveryScreen(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "logbook.db")
+	if err := seedDev(t.Context(), path); err != nil {
+		t.Fatal(err)
+	}
+	s, err := store.Open(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = s.Close() }()
+	goals, err := s.Goals(t.Context())
+	if err != nil || len(goals) != len(sampleGoals) || len(goals[0].Entries) == 0 {
+		t.Fatalf("goals %v %v", goals, err)
+	}
+	moods, err := s.Moods(t.Context(), "0001-01-01", "9999-12-31")
+	if err != nil || len(moods) != len(sampleMoods) {
+		t.Fatalf("moods %v %v", moods, err)
 	}
 }
 
