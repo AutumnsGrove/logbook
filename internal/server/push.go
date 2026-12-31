@@ -113,7 +113,9 @@ func pushRoutes(mux *http.ServeMux, push Pusher, db PushStore) {
 				slog.Error("send notification", "err", err)
 			}
 		}
-		if len(subs) > 0 && sent == 0 && failed == len(subs) {
+		// Every attempt failing is a problem the person should hear about. Subscriptions the push
+		// service says are gone have been forgotten and do not count as failures.
+		if sent == 0 && failed > 0 {
 			http.Error(w, "Could not reach the push service.", http.StatusBadGateway)
 			return
 		}
