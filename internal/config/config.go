@@ -13,6 +13,8 @@ type Config struct {
 	Addr      string
 	DataDir   string
 	UpdateDir string
+	// LogFile takes the log when there is no console to read it from. Empty means standard error.
+	LogFile string
 	// AllowedHosts are names accepted besides loopback, without ports.
 	AllowedHosts []string
 	// FrameOrigins may show this app in a frame, for example Atrium. Empty means nobody.
@@ -34,6 +36,7 @@ func From(getenv func(string) string) (Config, error) {
 		Addr:      or("LOGBOOK_ADDR", "127.0.0.1:8906"),
 		DataDir:   or("LOGBOOK_DATA_DIR", "data"),
 		UpdateDir: or("LOGBOOK_UPDATE_DIR", "update-signal"),
+		LogFile:   getenv("LOGBOOK_LOG_FILE"),
 	}
 	host, _, err := net.SplitHostPort(c.Addr)
 	if ip := net.ParseIP(host); err != nil || (host != "localhost" && (ip == nil || !ip.IsLoopback())) {

@@ -1,6 +1,7 @@
 // Command logbook serves Logbook. "serve" runs it, "healthcheck" asks a running one whether it is up
 // (a distroless image has no curl), "snapshot" copies the database before an update and "doctor"
-// checks the install.
+// checks the install and "version" prints the build. "--env-file <path>" before the command reads
+// settings from a file.
 package main
 
 import (
@@ -37,6 +38,21 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+	if len(args) > 0 && args[0] == "--env-file" {
+		if len(args) < 2 {
+			return errors.New("--env-file needs a path")
+		}
+		withFile, err := config.WithFile(getenv, args[1])
+		if err != nil {
+			return err
+		}
+		getenv, args = withFile, args[2:]
+	}
+	// Before the settings are checked: the updater asks a build for its version whatever they say.
+	if len(args) > 0 && args[0] == "version" {
+		_, err := fmt.Fprintln(out, version.Version)
+		return err
+	}
 	cfg, err := config.From(getenv)
 	if err != nil {
 		return err
@@ -47,7 +63,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	}
 	switch cmd {
 	case "serve":
-		return serve(ctx, cfg)
+		return serveLogged(ctx, cfg)
 	case "healthcheck":
 		return healthcheck(ctx, cfg.Addr)
 	case "snapshot":
@@ -55,8 +71,39 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	case "doctor":
 		return doctor(ctx, cfg, time.Now(), out)
 	default:
-		return fmt.Errorf("unknown command %q: use serve, healthcheck, snapshot or doctor", cmd)
+		return fmt.Errorf("unknown command %q: use serve, healthcheck, snapshot, doctor or version", cmd)
 	}
+}
+
+// The log is kept from one start to the next, up to about this size twice over.
+const maxLog = 5 << 20
+
+// serveLogged sends the log, and the reason serving stopped, to the log file when there is one.
+func serveLogged(ctx context.Context, cfg config.Config) error {
+	if cfg.LogFile == "" {
+		return serve(ctx, cfg)
+	}
+	if err := os.MkdirAll(filepath.Dir(cfg.LogFile), 0o700); err != nil {
+		return fmt.Errorf("make log directory: %w", err)
+	}
+	if info, err := os.Stat(cfg.LogFile); err == nil && info.Size() > maxLog {
+		if err := os.Rename(cfg.LogFile, cfg.LogFile+".1"); err != nil {
+			return fmt.Errorf("rotate log: %w", err)
+		}
+	}
+	f, err := os.OpenFile(cfg.LogFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return fmt.Errorf("open log file: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	previous := slog.Default()
+	defer slog.SetDefault(previous)
+	slog.SetDefault(slog.New(slog.NewTextHandler(f, nil)))
+	if err := serve(ctx, cfg); err != nil {
+		slog.Error("logbook stopped", "err", err)
+		return err
+	}
+	return nil
 }
 
 func serve(ctx context.Context, cfg config.Config) error {
