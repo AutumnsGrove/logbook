@@ -83,6 +83,60 @@ var migrations = []string{
 		created_at TEXT NOT NULL,
 		UNIQUE (item_id, done_on)
 	) STRICT`,
+	// The rest of the pitch (mockups/2026-12-30): what a to-do can carry, mood, goals, the monthly
+	// line and settings. Deletes stay soft, so sharing between installs stays possible.
+	`ALTER TABLE todos ADD COLUMN due_on TEXT NOT NULL DEFAULT '';
+	ALTER TABLE todos ADD COLUMN weight INTEGER NOT NULL DEFAULT 0 CHECK (weight BETWEEN 0 AND 3);
+	ALTER TABLE todos ADD COLUMN weight_suggested INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE todos ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE todos ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+	ALTER TABLE todos ADD COLUMN first_step TEXT NOT NULL DEFAULT '';
+	CREATE TABLE moods (
+		id         TEXT PRIMARY KEY,
+		day        TEXT NOT NULL,
+		halves     INTEGER NOT NULL CHECK (halves BETWEEN 2 AND 10),
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL
+	) STRICT;
+	CREATE INDEX moods_day ON moods (day);
+	CREATE TABLE goals (
+		id         TEXT PRIMARY KEY,
+		kind       TEXT NOT NULL CHECK (kind IN ('yearly', 'project')),
+		title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		year       INTEGER NOT NULL DEFAULT 0,
+		note       TEXT NOT NULL DEFAULT '',
+		loop       TEXT NOT NULL DEFAULT '[]',
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL,
+		deleted_at TEXT
+	) STRICT;
+	CREATE TABLE goal_steps (
+		id         TEXT PRIMARY KEY,
+		goal_id    TEXT NOT NULL REFERENCES goals(id),
+		title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL,
+		done_at    TEXT,
+		deleted_at TEXT
+	) STRICT;
+	CREATE TABLE goal_entries (
+		id         TEXT PRIMARY KEY,
+		goal_id    TEXT NOT NULL REFERENCES goals(id),
+		title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+		day        TEXT NOT NULL,
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		deleted_at TEXT
+	) STRICT;
+	CREATE TABLE checkins (
+		month      TEXT PRIMARY KEY,
+		note       TEXT NOT NULL,
+		origin     TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	) STRICT`,
 }
 
 // Open creates the file private to its owner and brings it up to date.

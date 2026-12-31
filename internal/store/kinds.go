@@ -352,3 +352,47 @@ func scanLastDone(row interface{ Scan(...any) error }) (LastDone, error) {
 	it.Days = []string{}
 	return it, nil
 }
+
+// EditHabit renames a habit or changes how often it is meant to be done.
+func (s *Store) EditHabit(ctx context.Context, id, title string, perWeek int) (Habit, error) {
+	title, err := CleanTitle(title)
+	if err != nil {
+		return Habit{}, err
+	}
+	if perWeek < 1 || perWeek > 7 {
+		return Habit{}, ErrBadPerWeek
+	}
+	if _, err := s.db.ExecContext(ctx,
+		"UPDATE habits SET title = ?, per_week = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL",
+		title, perWeek, time.Now().UTC().Format(stamp), id); err != nil {
+		return Habit{}, fmt.Errorf("edit habit: %w", err)
+	}
+	return s.habit(ctx, id)
+}
+
+// DeleteHabit removes a habit from view.
+func (s *Store) DeleteHabit(ctx context.Context, id string) error {
+	return s.softDelete(ctx, "habits", id, ErrNoHabit)
+}
+
+// EditLastDone renames an item or changes its usual gap.
+func (s *Store) EditLastDone(ctx context.Context, id, title string, usualDays int) (LastDone, error) {
+	title, err := CleanTitle(title)
+	if err != nil {
+		return LastDone{}, err
+	}
+	if usualDays < 0 || usualDays > 3650 {
+		return LastDone{}, ErrBadUsualGap
+	}
+	if _, err := s.db.ExecContext(ctx,
+		"UPDATE last_dones SET title = ?, usual_days = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL",
+		title, usualDays, time.Now().UTC().Format(stamp), id); err != nil {
+		return LastDone{}, fmt.Errorf("edit last-done item: %w", err)
+	}
+	return s.lastDone(ctx, id)
+}
+
+// DeleteLastDone removes an item from view.
+func (s *Store) DeleteLastDone(ctx context.Context, id string) error {
+	return s.softDelete(ctx, "last_dones", id, ErrNoLastDone)
+}
