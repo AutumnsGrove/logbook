@@ -31,7 +31,7 @@ const fallback: Settings = {
   quiet_from: '22:00',
   quiet_to: '08:00',
   timezone: 'UTC',
-  widgets: ['pinned', 'week', 'first', 'today', 'again', 'suggestion'],
+  widgets: ['pinned', 'week', 'first', 'today', 'again', 'suggestion', 'goal', 'checkin'],
 };
 
 class App {

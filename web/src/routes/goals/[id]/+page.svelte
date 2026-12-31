@@ -14,7 +14,7 @@
   } from '../../../lib/api';
   import { ago } from '../../../lib/dates';
   import { app } from '../../../lib/store.svelte';
-  import { nextInLoop } from '../../../lib/view';
+  import { nextInLoop, splitTitle } from '../../../lib/view';
   import BackBar from '../../../lib/components/BackBar.svelte';
   import ConfirmDelete from '../../../lib/components/ConfirmDelete.svelte';
   import Sheet from '../../../lib/components/Sheet.svelte';
@@ -35,6 +35,7 @@
   );
 
   let confirming = $state(false);
+  let editing = $state(false);
   let logging = $state(false);
   let thing = $state('');
   let newStep = $state('');
@@ -73,9 +74,9 @@
   {#if goal}
     <div class="head">
       <div class="grow">
-        <h1 class="headline">{goal.title}</h1>
-        {#if goal.note}<p class="sub">{goal.note}</p>
-        {:else if goal.loop.length}<p class="sub">
+        {const head = $derived(splitTitle(goal.title))}
+        <h1 class="headline">{head[0]} <span>{head[1]}</span></h1>
+        {#if goal.loop.length}<p class="sub">
             A loop of things that count. Pick up wherever you are.
           </p>{/if}
       </div>
@@ -206,59 +207,82 @@
           </form>
         </section>
 
-        <section class="card" aria-label="About this goal">
-          <label class="field">
-            Name
-            <input
-              class="input"
-              maxlength="500"
-              value={goal.title}
-              onchange={(event) => {
-                const title = event.currentTarget.value;
-                void change((id) => editGoal(id, { title }));
-              }}
-            />
-          </label>
-          <label class="field">
-            Why it counts
-            <textarea
-              class="input"
-              rows="3"
-              maxlength="2000"
-              value={goal.note ?? ''}
-              onchange={(event) => {
-                const note = event.currentTarget.value;
-                void change((id) => editGoal(id, { note }));
-              }}></textarea>
-          </label>
-          {#if goal.kind === 'yearly'}
-            <label class="field">
-              The loop, one activity per line
-              <textarea
-                class="input"
-                rows="3"
-                value={goal.loop.join('\n')}
-                onchange={(event) => {
-                  const loop = event.currentTarget.value
-                    .split('\n')
-                    .map((line) => line.trim())
-                    .filter(Boolean);
-                  void change((id) => editGoal(id, { loop }));
-                }}></textarea>
-            </label>
-          {/if}
+        <section class="card" aria-label="Why it counts">
+          <div class="cardhead">
+            <h2 class="kicker">Why it counts</h2>
+            <button type="button" class="linkbtn" onclick={() => (editing = true)}>
+              Edit goal
+            </button>
+          </div>
+          <p class="sub">
+            {goal.note ||
+              'No badge, no streak. It is here when you want to pick it up, and the log shows what happened.'}
+          </p>
         </section>
-        <div>
-          <button type="button" class="textbtn coral" onclick={() => (confirming = true)}>
-            Delete this goal
-          </button>
-        </div>
       </div>
     </div>
 
     <div class="spacer"></div>
     <button type="button" class="primary phone-only log" onclick={open}>I did a thing</button>
 
+    {#if editing}
+      <Sheet label="Edit goal" onclose={() => (editing = false)}>
+        <h2 class="headline">Edit <span>goal</span></h2>
+        <label class="field">
+          Name
+          <input
+            class="input"
+            maxlength="500"
+            value={goal.title}
+            onchange={(event) => {
+              const title = event.currentTarget.value;
+              void change((id) => editGoal(id, { title }));
+            }}
+          />
+        </label>
+        <label class="field">
+          Why it counts
+          <textarea
+            class="input"
+            rows="3"
+            maxlength="2000"
+            value={goal.note ?? ''}
+            onchange={(event) => {
+              const note = event.currentTarget.value;
+              void change((id) => editGoal(id, { note }));
+            }}></textarea>
+        </label>
+        {#if goal.kind === 'yearly'}
+          <label class="field">
+            The loop, one activity per line
+            <textarea
+              class="input"
+              rows="3"
+              value={goal.loop.join('\n')}
+              onchange={(event) => {
+                const loop = event.currentTarget.value
+                  .split('\n')
+                  .map((line) => line.trim())
+                  .filter(Boolean);
+                void change((id) => editGoal(id, { loop }));
+              }}></textarea>
+          </label>
+        {/if}
+        <div class="actions">
+          <button type="button" class="primary" onclick={() => (editing = false)}>Done</button>
+          <button
+            type="button"
+            class="textbtn coral"
+            onclick={() => {
+              editing = false;
+              confirming = true;
+            }}
+          >
+            Delete this goal
+          </button>
+        </div>
+      </Sheet>
+    {/if}
     {#if logging}
       <Sheet label="I did a thing" onclose={() => (logging = false)}>
         <form onsubmit={log}>
@@ -418,9 +442,6 @@
   .struck {
     text-decoration: line-through;
     color: var(--muted);
-  }
-  .field + .field {
-    margin-top: 8px;
   }
   .log {
     align-self: flex-start;

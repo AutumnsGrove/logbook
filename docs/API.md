@@ -212,12 +212,12 @@ One set per install, shared by every device that opens it.
 ```json
 { "appearance": "auto", "accent": "ink", "suggest_weights": true, "mood_on_open": true,
   "reminders": false, "quiet_from": "22:00", "quiet_to": "08:00", "timezone": "UTC",
-  "widgets": ["pinned", "week", "first", "today", "again", "suggestion"] }
+  "widgets": ["pinned", "week", "first", "today", "again", "suggestion", "goal", "checkin"] }
 ```
 
 `appearance` is `light`, `dark` or `auto`; `accent` is `ink`, `indigo`, `violet`, `teal`, `coral` or
-`amber`; `widgets` is the dashboard in order, from the names above plus `goal`, `checkin` and `mood`,
-each at most once. `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
+`amber`; `widgets` is the dashboard in order, from the names above plus `mood`,
+each at most once (`mood` is off until added). `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
 
 ## `GET /api/backup`
 

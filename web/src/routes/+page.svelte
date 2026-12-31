@@ -168,7 +168,7 @@
                 undo: () => setDone(todo.id, false),
               })}
           >
-            <Check size={18} aria-hidden="true" />
+            <span><Check size={15} aria-hidden="true" /></span>
           </button>
         </div>
         {@render ticks(Math.round(((todo.weight ?? 0) * 8) / 3))}
@@ -559,16 +559,24 @@
   .gradbtn {
     width: 44px;
     height: 44px;
-    margin: 0 -4px -4px 0;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
+    margin: -20px -8px -12px 0;
+    border: 0;
+    background: transparent;
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0;
     flex: none;
+  }
+  .gradbtn span {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .ticks {
     display: flex;

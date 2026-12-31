@@ -6,7 +6,6 @@
   import { app } from '../store.svelte';
   import { groupTodos } from '../view';
   import Brand from './Brand.svelte';
-  import MoodFace from './MoodFace.svelte';
 
   const path = $derived(page.url.pathname);
   const under = (prefix: string) =>
@@ -23,6 +22,18 @@
 
 <aside>
   <Brand />
+  <div class="switch" role="group" aria-label="Theme">
+    {#each ['light', 'dark'] as const as theme (theme)}
+      <button
+        type="button"
+        class={{ on: app.settings.appearance === theme }}
+        aria-pressed={app.settings.appearance === theme}
+        onclick={() => app.change({ appearance: theme })}
+      >
+        {theme === 'light' ? 'Light' : 'Dark'}
+      </button>
+    {/each}
+  </div>
   <nav aria-label="Main">
     {#each items as item (item.href)}
       {const on = $derived(item.at.some(under))}
@@ -34,9 +45,6 @@
     <a href={resolve('/settings')} class={{ on: under('/settings') }}>
       <span class="inline"><Settings size={16} aria-hidden="true" />Settings</span>
     </a>
-    <button type="button" onclick={() => (app.askingMood = true)}>
-      <span class="inline"><MoodFace value={app.mood} size={16} />Mood check-in</span>
-    </button>
   </nav>
   <div class="spacer"></div>
   {#if app.settings.reminders}
@@ -70,8 +78,7 @@
     flex-direction: column;
     gap: 4px;
   }
-  a,
-  button {
+  a {
     min-height: 44px;
     padding: 0 14px;
     border: 0;
@@ -86,6 +93,24 @@
     text-align: left;
     text-decoration: none;
   }
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  button {
+    min-height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #a9aab3;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  button.on,
   a.on {
     background: #f2f2f5;
     color: #141416;

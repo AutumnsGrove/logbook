@@ -8,6 +8,7 @@ import {
   openForToday,
   pinnedTodo,
   receipt,
+  splitTitle,
   suggestion,
   weekCount,
 } from './view';
@@ -109,6 +110,12 @@ describe('the rest of the day', () => {
       id: 'g',
     });
     expect(suggestion(todos, [], undefined)).toBeUndefined();
+  });
+
+  it('splits a headline', () => {
+    expect(splitTitle('Renew the car registration')).toEqual(['Renew the', 'car registration']);
+    expect(splitTitle('Bake more bread')).toEqual(['Bake more', 'bread']);
+    expect(splitTitle('Stretch')).toEqual(['Stretch', '']);
   });
 
   it('writes the month receipt', () => {

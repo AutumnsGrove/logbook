@@ -18,24 +18,30 @@
     { href: resolve('/check-in'), text: 'Check-in', icon: ReceiptText, at: ['/check-in'] },
   ];
   const here = (at: string[]) => at.includes(page.url.pathname);
+  // A detail screen and settings have their own way back, as drawn.
+  const shown = $derived(
+    !/^\/(settings|(todos|habits|last-done|goals)\/.)/.test(page.url.pathname),
+  );
 </script>
 
-<div class="row phone-only">
-  <nav aria-label="Main">
-    {#each items as item (item.href)}
-      <a
-        href={item.href}
-        class={{ on: here(item.at) }}
-        aria-current={here(item.at) ? 'page' : undefined}
-      >
-        <item.icon size={19} aria-hidden="true" />{item.text}
-      </a>
-    {/each}
-    <button type="button" aria-label="Mood check-in" onclick={() => (app.askingMood = true)}>
-      <MoodFace value={app.mood} size={26} />
-    </button>
-  </nav>
-</div>
+{#if shown}
+  <div class="row phone-only">
+    <nav aria-label="Main">
+      {#each items as item (item.href)}
+        <a
+          href={item.href}
+          class={{ on: here(item.at) }}
+          aria-current={here(item.at) ? 'page' : undefined}
+        >
+          <item.icon size={19} aria-hidden="true" />{item.text}
+        </a>
+      {/each}
+      <button type="button" aria-label="Mood check-in" onclick={() => (app.askingMood = true)}>
+        <MoodFace value={app.mood} size={26} />
+      </button>
+    </nav>
+  </div>
+{/if}
 
 <style>
   .row {

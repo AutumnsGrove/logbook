@@ -5,6 +5,7 @@
   import { deleteTodo, editTodo, setDone, type TodoFields } from '../../../lib/api';
   import { addDays, dueLabel } from '../../../lib/dates';
   import { app } from '../../../lib/store.svelte';
+  import { splitTitle } from '../../../lib/view';
   import BackBar from '../../../lib/components/BackBar.svelte';
   import ConfirmDelete from '../../../lib/components/ConfirmDelete.svelte';
   import Segmented from '../../../lib/components/Segmented.svelte';
@@ -48,8 +49,15 @@
 <div class="page narrow">
   <BackBar to="/todos" label="To-do" />
   {#if todo}
-    <h1 class="headline">{todo.title}</h1>
-    <p class="sub">{todo.done_at ? 'Done' : dueLabel(todo.due_on, app.today)}</p>
+    {const head = $derived(splitTitle(todo.title))}
+    <h1 class="headline">{head[0]} <span>{head[1]}</span></h1>
+    <p class="sub">
+      {todo.done_at
+        ? 'Done'
+        : todo.due_on && todo.due_on > addDays(app.today, 1)
+          ? `Due ${dueLabel(todo.due_on, app.today)}`
+          : dueLabel(todo.due_on, app.today)}
+    </p>
 
     <div class="card">
       <label class="field">
