@@ -129,7 +129,7 @@
 <svelte:head><title>Settings · Logbook</title></svelte:head>
 
 <div class="page">
-  <div class="phone-only"><BackBar to="/" label="Settings" /></div>
+  <BackBar to="/" label="Settings" />
   <PageHead lead="Make it" tail="yours" />
 
   <div class="columns">
@@ -192,11 +192,9 @@
           checked={app.settings.reminders}
           onchange={(reminders) => app.change({ reminders, timezone: zone() })}
         />
+        <div class="tt">Quiet hours</div>
+        <div class="meta">Nothing between these</div>
         <div class="rowitem">
-          <div class="grow">
-            <div class="tt">Quiet hours</div>
-            <div class="meta">Nothing between these</div>
-          </div>
           <input
             class="time"
             type="time"

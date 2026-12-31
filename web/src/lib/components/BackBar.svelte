@@ -6,7 +6,7 @@
     $props();
 </script>
 
-<div class="toprow">
+<div class="toprow phone-only">
   <a class="iconbtn" href={resolve(to)} aria-label="Back"><ArrowLeft size={20} /></a>
   <span class="kicker">{label}</span>
   <span style="width: 44px"></span>

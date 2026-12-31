@@ -116,29 +116,38 @@ export function suggestion(
   return undefined;
 }
 
+/** The headline's two weights: the first words bold, the rest soft (mockups). */
+export function splitTitle(title: string): [string, string] {
+  const words = title.split(' ');
+  const lead = words.length > 2 ? 2 : 1;
+  return [words.slice(0, lead).join(' '), words.slice(lead).join(' ')];
+}
+
 const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
 
 /** The month as a receipt. `todos` must hold everything finished in that month. */
 export function receipt(month: string, data: Data) {
   const { from, to } = monthDays(month);
-  const count = (days: string[]) => days.filter((d) => within(d, from, to)).length;
-  const rows: { title: string; value: string }[] = data.todos
-    .filter((t) => t.done_at && within(doneDay(t)!, from, to))
-    .map((t) => ({ title: t.title, value: 'done' }));
-  let total = rows.length;
+  const counts = new Map<string, number>();
   const tally = (title: string, n: number) => {
-    if (!n) return;
-    total += n;
-    rows.push({ title, value: times(n) });
+    if (n) counts.set(title, (counts.get(title) ?? 0) + n);
   };
+  const count = (days: string[]) => days.filter((d) => within(d, from, to)).length;
+  const finished = new Set<string>();
+  for (const t of data.todos) {
+    if (!t.done_at || !within(doneDay(t)!, from, to)) continue;
+    finished.add(t.title);
+    tally(t.title, 1);
+  }
   for (const h of data.habits) tally(h.title, count(h.days));
   for (const l of data.lastDones) tally(l.title, count(l.days));
   for (const g of data.goals) {
-    const titles = new Map<string, number>();
-    for (const e of g.entries) {
-      if (within(e.day, from, to)) titles.set(e.title, (titles.get(e.title) ?? 0) + 1);
-    }
-    for (const [title, n] of titles) tally(title, n);
+    for (const e of g.entries) if (within(e.day, from, to)) tally(e.title, 1);
   }
+  const rows = [...counts].map(([title, n]) => ({
+    title,
+    value: n === 1 && finished.has(title) ? 'done' : times(n),
+  }));
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
   return { rows, total };
 }

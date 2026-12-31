@@ -6,6 +6,7 @@
   import { deleteLastDone, editLastDone, setLastDoneDay } from '../../../lib/api';
   import { ago, longDate } from '../../../lib/dates';
   import { app } from '../../../lib/store.svelte';
+  import { splitTitle } from '../../../lib/view';
   import BackBar from '../../../lib/components/BackBar.svelte';
   import ConfirmDelete from '../../../lib/components/ConfirmDelete.svelte';
   import LastCard from '../../../lib/components/LastCard.svelte';
@@ -41,7 +42,8 @@
 <div class="page narrow">
   <BackBar to="/last-done" label="Last done" />
   {#if item}
-    <h1 class="headline">{item.title}</h1>
+    {const head = $derived(splitTitle(item.title))}
+    <h1 class="headline">{head[0]} <span>{head[1]}</span></h1>
     <LastCard {item} />
     <div class="card">
       <label class="field">

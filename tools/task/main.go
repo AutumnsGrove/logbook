@@ -360,7 +360,7 @@ var sampleTodos = []struct {
 	{"Call the plumber", in(0), 2, false, false},
 	{"Renew the car registration", in(15), 3, false, false},
 	{"Sort the photo box", nil, 1, false, false},
-	{"Water the plants", nil, 1, false, true},
+	{"Buy the stamps", nil, 1, false, true},
 	{"Order the new filters", nil, 1, false, true},
 }
 

@@ -4,6 +4,7 @@
   import { page } from '$app/state';
   import { deleteHabit, editHabit } from '../../../lib/api';
   import { app } from '../../../lib/store.svelte';
+  import { splitTitle } from '../../../lib/view';
   import BackBar from '../../../lib/components/BackBar.svelte';
   import ConfirmDelete from '../../../lib/components/ConfirmDelete.svelte';
   import HabitRow from '../../../lib/components/HabitRow.svelte';
@@ -30,7 +31,8 @@
 <div class="page narrow">
   <BackBar to="/habits" label="Habit" />
   {#if habit}
-    <h1 class="headline">{habit.title}</h1>
+    {const head = $derived(splitTitle(habit.title))}
+    <h1 class="headline">{head[0]} <span>{head[1]}</span></h1>
     <p class="sub">
       Done {habit.days.length}
       {habit.days.length === 1 ? 'day' : 'days'} in all. A missed day resets nothing.

@@ -149,7 +149,7 @@ func defaultSettings() Settings {
 	return Settings{
 		Appearance: "auto", Accent: "ink", SuggestWeights: true, MoodOnOpen: true,
 		QuietFrom: "22:00", QuietTo: "08:00", Timezone: "UTC",
-		Widgets: []string{"pinned", "week", "first", "today", "again", "suggestion"},
+		Widgets: []string{"pinned", "week", "first", "today", "again", "suggestion", "goal", "checkin"},
 	}
 }
 

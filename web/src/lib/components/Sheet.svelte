@@ -11,12 +11,15 @@
 
   function open(dialog: HTMLDialogElement) {
     dialog.showModal();
+    // Focus the sheet itself, so no control looks chosen before it is.
+    dialog.focus();
     return () => dialog.close();
   }
 </script>
 
 <dialog
   {@attach open}
+  tabindex="-1"
   class={{ full }}
   aria-label={label}
   oncancel={(event) => {
@@ -47,6 +50,9 @@
     color: var(--ink);
     box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.25);
     overscroll-behavior: contain;
+  }
+  dialog:focus-visible {
+    outline: none;
   }
   dialog::backdrop {
     background: rgba(8, 8, 10, 0.5);

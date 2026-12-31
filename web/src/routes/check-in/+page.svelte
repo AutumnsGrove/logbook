@@ -83,35 +83,32 @@
     tail="got done"
     sub="Like a receipt for the month. What happened, not a score."
   />
-  <div class="months">
-    <button
-      type="button"
-      class="iconbtn"
-      aria-label="The month before"
-      onclick={() => (month = addMonths(month, -1))}
-    >
-      <ChevronLeft size={20} />
-    </button>
-    <span class="tt">{monthName(month)}</span>
-    <button
-      type="button"
-      class="iconbtn"
-      aria-label="The month after"
-      disabled={current}
-      onclick={() => (month = addMonths(month, 1))}
-    >
-      <ChevronRight size={20} />
-    </button>
-  </div>
-
   {#if ready !== month || !app.loaded}
     <p class="empty">Loading.</p>
   {:else}
     <div class="columns">
       <div class="column">
         <section class="card receipt" aria-label="Receipt">
-          <div class="split">
-            <span class="kicker">Logbook</span><span class="kicker">{monthName(month)}</span>
+          <div class="months">
+            <span class="kicker grow">Logbook</span>
+            <button
+              type="button"
+              class="textbtn"
+              aria-label="The month before"
+              onclick={() => (month = addMonths(month, -1))}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <span class="kicker">{monthName(month)}</span>
+            <button
+              type="button"
+              class="textbtn"
+              aria-label="The month after"
+              disabled={current}
+              onclick={() => (month = addMonths(month, 1))}
+            >
+              <ChevronRight size={16} />
+            </button>
           </div>
           <hr />
           <ul class="rows">
@@ -178,9 +175,7 @@
   .months {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    max-width: 20rem;
+    margin: -10px -12px -6px 0;
   }
   .receipt {
     padding: 16px 18px;
