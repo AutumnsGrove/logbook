@@ -200,6 +200,16 @@ try {
     Invoke-Signals -Update
     Assert-That 'updates anyway' ((Read-Json 'result').status -eq 'ok' -and (Get-Health).version -eq $v2)
 
+    Write-Host 'bringing back a dead app'
+    Stop-App
+    $held = [IO.File]::Open((Join-Path $install '.update.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    try {
+        Restart-DeadApp
+        Assert-That 'waits while an update holds the lock' (-not (Get-AppProcess))
+    } finally { $held.Dispose() }
+    Restart-DeadApp
+    Assert-That 'starts it once the lock is free' (Wait-Healthy $v2)
+
     Write-Host 'the watch loop'
     Remove-Item -Recurse -Force $signals
     $script = Join-Path $PSScriptRoot 'update.ps1'
@@ -211,7 +221,8 @@ try {
         Assert-That 'writes a heartbeat the app can read' ($beat -match '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$') $beat
         Send-Signal 'requested' 'something else'
         for ($i = 0; $i -lt 30 -and (Test-Path (Join-Path $signals 'requested')); $i++) { Start-Sleep 1 }
-        Assert-That 'picks up a signal' ((Read-Json 'result').status -eq 'failed')
+        Assert-That 'picks up a signal' (-not (Test-Path (Join-Path $signals 'requested')) -and
+            (Read-Json 'result').detail -like '*refusing*')
     } finally {
         $watcher | Stop-Process -Force
     }
