@@ -37,3 +37,25 @@ Appended, never edited.
     cannot watch location in the background.
 20. 2026-12-30 (Autumn): a working version first, today, with basic to-dos, install on both devices
     and updates from inside the app. Iterate from there.
+21. 2026-12-30 (Autumn): the name stays Logbook. Closes the open question raised the same day.
+22. 2026-12-30 (Arturo): yearly goals, OKR style. A goal for the year with a timeline and in-depth
+    steps ("here is what I need to do to get to this objective"), and a way to log "I did a thing on
+    this" so you can see where to go next. Optional: you can use it, nothing forces it.
+23. 2026-12-30 (Arturo): the assistant is a light, interview-style helper, not an agent. A text box
+    asks openly what you want to get done, you talk it through, and it asks follow-up questions.
+    Like Lattice's Fireside editor: it organizes your own words and invents very little. There is
+    not a lot of generated text, and it suggests rather than forces.
+24. 2026-12-30 (Arturo): the dashboard is made of widgets you can move and add from inside the UI,
+    with pinned items for things that must stay in front of you (his filing example) and tiers of
+    stuff.
+25. 2026-12-30 (Arturo): a monthly check-in, like the receipts in the Chick-fil-A app: a way to see
+    what you have actually got done and check in.
+26. 2026-12-30 (Arturo): motivation is a core need. Gamify it and give a reason why to do the thing.
+27. 2026-12-30 (Autumn): autonomy. The assistant suggests, never acts: nothing is saved or changed
+    without a tap, suggestions are optional, and anything done can be undone.
+28. 2026-12-30 (Autumn): privacy. Everything may go to the model provider. No per-item keep-off
+    switch.
+29. 2026-12-30 (Autumn): cost. $5 a month per key. At the cap, model features stop until the next
+    month; adding by hand always works.
+30. 2026-12-30 (Autumn): offline. The app always works by hand. When the model is down or slow, what
+    was typed is kept as a plain item, never lost.
