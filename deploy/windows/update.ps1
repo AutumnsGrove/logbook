@@ -130,8 +130,9 @@ function Stop-App {
 
 # Only a listener the app would collide with. tailscale serve uses the same port on other addresses.
 function Test-PortTaken([int]$Port) {
+    $own = (Get-Setting 'LOGBOOK_ADDR' '127.0.0.1:8906') -replace ':[^:]*$' -replace '[\[\]]'
     [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue |
-            Where-Object { $_.LocalAddress -in '127.0.0.1', '0.0.0.0', '::' })
+            Where-Object { $_.LocalAddress -in $own, '127.0.0.1', '0.0.0.0', '::' })
 }
 
 # --- the update ---
