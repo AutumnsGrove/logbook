@@ -193,8 +193,8 @@ func (a *Assistant) Read(ctx context.Context, text, today string) (Reading, erro
 	if err != nil {
 		return Reading{}, err
 	}
-	if err := a.ready(ctx); err != nil {
-		return Reading{}, err
+	if ready := a.ready(ctx); ready != nil {
+		return Reading{}, ready
 	}
 	examples, err := a.cfg.Store.WeightExamples(ctx, maxExamples)
 	if err != nil {
