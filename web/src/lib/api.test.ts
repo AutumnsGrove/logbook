@@ -16,6 +16,31 @@ import {
   setHabitDay,
   setLastDoneDay,
   updateState,
+  addEntry,
+  addGoal,
+  addMood,
+  addStep,
+  backupState,
+  createTodo,
+  deleteEntry,
+  deleteGoal,
+  deleteHabit,
+  deleteLastDone,
+  deleteStep,
+  deleteTodo,
+  doneBetween,
+  editGoal,
+  editHabit,
+  editLastDone,
+  editTodo,
+  getCheckin,
+  getSettings,
+  listGoals,
+  listMoods,
+  saveCheckin,
+  saveSettings,
+  setStep,
+  type Settings,
 } from './api';
 
 const answer = (status: number, body = '{}') =>
@@ -151,5 +176,82 @@ describe('notifications', () => {
     await expect(pushTest(get(502, 'Could not reach the push service.\n'))).rejects.toThrow(
       'Could not reach the push service.',
     );
+  });
+});
+
+describe('the rest of the pitch', () => {
+  const seen: [string, RequestInit | undefined][] = [];
+  const get = (status: number, body: string | null = '{}') =>
+    (async (url: string, init?: RequestInit) => {
+      seen.push([url, init]);
+      return new Response(body, { status });
+    }) as typeof fetch;
+  const calls = () => seen.map(([url, init]) => `${init?.method ?? 'GET'} ${url}`);
+
+  it('edits and deletes with the right verbs, and reads an empty reply', async () => {
+    seen.length = 0;
+    await createTodo({ title: 'a', weight: 2 }, get(201));
+    await editTodo('a/b', { pinned: true }, get(200));
+    await expect(deleteTodo('1', get(204, null))).resolves.toBeUndefined();
+    await editHabit('h', 'x', 3, get(200));
+    await deleteHabit('h', get(204, null));
+    await editLastDone('l', 'x', 0, get(200));
+    await deleteLastDone('l', get(204, null));
+    expect(calls()).toEqual([
+      'POST /api/todos',
+      'PATCH /api/todos/a%2Fb',
+      'DELETE /api/todos/1',
+      'PATCH /api/habits/h',
+      'DELETE /api/habits/h',
+      'PATCH /api/last-done/l',
+      'DELETE /api/last-done/l',
+    ]);
+    expect(seen[1]?.[1]?.body).toBe('{"pinned":true}');
+  });
+
+  it('asks for a span of days', async () => {
+    seen.length = 0;
+    await doneBetween(new Date('2031-01-01T00:00:00Z'), new Date('2031-02-01T00:00:00Z'), get(200));
+    await listMoods('2031-01-01', '2031-01-31', get(200));
+    expect(calls()).toEqual([
+      'GET /api/todos/done?since=2031-01-01T00%3A00%3A00.000Z&until=2031-02-01T00%3A00%3A00.000Z',
+      'GET /api/moods?from=2031-01-01&to=2031-01-31',
+    ]);
+  });
+
+  it('works goals, check-ins and settings', async () => {
+    seen.length = 0;
+    await listGoals(get(200, '[]'));
+    await addGoal({ kind: 'project', title: 'x' }, get(201));
+    await editGoal('g', { note: 'n' }, get(200));
+    await addEntry('g', 'did', '2031-01-01', get(201));
+    await deleteEntry('g', 'e', get(200));
+    await addStep('g', 's', get(201));
+    await setStep('g', 's', true, get(200));
+    await deleteStep('g', 's', get(200));
+    await deleteGoal('g', get(204, null));
+    await addMood('2031-01-01', 4.5, get(201));
+    await getCheckin('2031-01', get(200));
+    await saveCheckin('2031-01', 'n', get(200));
+    await getSettings(get(200));
+    await saveSettings({ accent: 'ink' } as Settings, get(200));
+    await backupState(get(200));
+    expect(calls()).toEqual([
+      'GET /api/goals',
+      'POST /api/goals',
+      'PATCH /api/goals/g',
+      'POST /api/goals/g/entries',
+      'DELETE /api/goals/g/entries/e',
+      'POST /api/goals/g/steps',
+      'POST /api/goals/g/steps/s',
+      'DELETE /api/goals/g/steps/s',
+      'DELETE /api/goals/g',
+      'POST /api/moods',
+      'GET /api/checkins/2031-01',
+      'PUT /api/checkins/2031-01',
+      'GET /api/settings',
+      'PUT /api/settings',
+      'GET /api/backup',
+    ]);
   });
 });

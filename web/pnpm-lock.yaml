@@ -11,6 +11,15 @@ importers:
       '@autumnsgrove/shell':
         specifier: github:AutumnsGrove/shared-shell#aa3b5be3442839e930939f428af79d79dbfc155c
         version: https://codeload.github.com/AutumnsGrove/shared-shell/tar.gz/aa3b5be3442839e930939f428af79d79dbfc155c
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: ^6.0.3
+        version: 6.0.3
+      '@fontsource-variable/schibsted-grotesk':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@lucide/svelte':
+        specifier: ^1.98.0
+        version: 1.98.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       '@sveltejs/adapter-static':
         specifier: ^4.0.1
         version: 4.0.2(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))
@@ -99,6 +108,12 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  '@fontsource-variable/bricolage-grotesque@6.0.3':
+    resolution: {integrity: sha512-vaPBb1TRsju5c9G6yrDN/ALR3qn3TTZYCl7SqBS0Z8kxi4Fok8N8UQWs6kPwExitAiYR+T6Mjz7RzxmQ2nUntg==}
+
+  '@fontsource-variable/schibsted-grotesk@6.0.2':
+    resolution: {integrity: sha512-5KmO9us4Dx7dEb8pBHOodRlphFLa+ga3XvfWsK7JgPV7FzKcnSv3lshrwUg2Oa/p3mSuEo76ik1bVyijwjYuIg==}
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -146,6 +161,11 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@lucide/svelte@1.98.0':
+    resolution: {integrity: sha512-ZjhxGqgLSJBOMgNWXECksXJJ6fTBPzLYHWDrzClFYaopUTYe+yRX9EKssRsIsoqS9qzt/IEmjuz434xMiJJwmg==}
+    peerDependencies:
+      svelte: ^5
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -1133,6 +1153,10 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
+  '@fontsource-variable/bricolage-grotesque@6.0.3': {}
+
+  '@fontsource-variable/schibsted-grotesk@6.0.2': {}
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -1177,6 +1201,10 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@lucide/svelte@1.98.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))':
+    dependencies:
+      svelte: 5.63.0(@typescript-eslint/types@8.77.0)
 
   '@oxc-project/types@0.164.0': {}
 
