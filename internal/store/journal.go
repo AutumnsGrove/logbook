@@ -214,3 +214,41 @@ func (s *Store) SaveSettings(ctx context.Context, v Settings) (Settings, error) 
 	}
 	return v, nil
 }
+
+// LastNudge is the day the last daily notification went out, or empty.
+func (s *Store) LastNudge(ctx context.Context) (string, error) {
+	var day string
+	err := s.read.QueryRowContext(ctx, "SELECT value FROM meta WHERE key = 'nudged_day'").Scan(&day)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("read the last notification day: %w", err)
+	}
+	return day, nil
+}
+
+// MarkNudge records that a day has had its notification.
+func (s *Store) MarkNudge(ctx context.Context, day string) error {
+	if _, err := s.db.ExecContext(ctx, `INSERT INTO meta (key, value) VALUES ('nudged_day', ?)
+		ON CONFLICT (key) DO UPDATE SET value = excluded.value`, day); err != nil {
+		return fmt.Errorf("mark the notification day: %w", err)
+	}
+	return nil
+}
+
+// DoneSince counts what got done: to-dos finished since an instant, and habit days, last-done days
+// and goal entries from a calendar day on.
+func (s *Store) DoneSince(ctx context.Context, since time.Time, day string) (int, error) {
+	var n int
+	err := s.read.QueryRowContext(ctx, `SELECT
+		(SELECT count(*) FROM todos WHERE deleted_at IS NULL AND done_at >= ?) +
+		(SELECT count(*) FROM habit_checks c JOIN habits h ON h.id = c.habit_id
+			WHERE h.deleted_at IS NULL AND c.day >= ?) +
+		(SELECT count(*) FROM last_done_events e JOIN last_dones l ON l.id = e.item_id
+			WHERE l.deleted_at IS NULL AND e.done_on >= ?) +
+		(SELECT count(*) FROM goal_entries e JOIN goals g ON g.id = e.goal_id
+			WHERE g.deleted_at IS NULL AND e.deleted_at IS NULL AND e.day >= ?)`,
+		since.UTC().Format(stamp), day, day, day).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("count what got done: %w", err)
+	}
+	return n, nil
+}
