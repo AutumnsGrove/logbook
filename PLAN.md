@@ -32,10 +32,11 @@ One place for three kinds of thing: a to-do, a habit you want to keep, and a "la
 as watering the plants. It may take over from the older ProjectReminder project, which is on hold.
 
 ## Direction (2026-12-30, not yet designed)
-An intuitive dashboard where agents act behind the scenes. You describe a task in your own words,
-with its time, place and so on, and the rest flows from that in one gesture. Nova's Go packages
-supply the models: text generation, embeddings and decision models. What the agents may do on their
-own, and what needs a tap, is for the design session.
+An intuitive dashboard where a light assistant helps behind the scenes, one that suggests and never
+acts on its own (`docs/DECISIONS.md` 27). You say what you want to get done in your own words and,
+in an interview, it asks a few questions and arranges your words into the item. Nova's Go packages
+supply the models: text generation, embeddings and decision models. Arturo's direction: yearly
+goals, movable widgets with pinned items, a monthly check-in and motivation (decisions 22 to 26).
 
 ## Slices
 | Slice | State |
