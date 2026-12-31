@@ -83,7 +83,7 @@ export function nextInLoop(goal: Goal): string | undefined {
   return goal.loop[0];
 }
 
-export type Suggestion = { title: string; why: string; href: string };
+export type Suggestion = { title: string; why: string; about: 'todo' | 'goal'; id: string };
 
 export function suggestion(
   todos: Todo[],
@@ -97,7 +97,8 @@ export function suggestion(
       return {
         title: `A good day for an easy one: ${easy.title}`,
         why: 'Only if you feel like it',
-        href: `/todos/${easy.id}`,
+        about: 'todo',
+        id: easy.id,
       };
     }
   }
@@ -107,7 +108,8 @@ export function suggestion(
       return {
         title: `You could ${next.charAt(0).toLowerCase()}${next.slice(1)} today.`,
         why: `For your goal · ${goal.title}`,
-        href: `/goals/${goal.id}`,
+        about: 'goal',
+        id: goal.id,
       };
     }
   }
