@@ -58,6 +58,8 @@ try {
     # It will hold a model key one day.
     Set-Access $EnvFile "${system}:F", "${admins}:F", "${service}:R"
 
+    # Unregistering leaves a running watcher alive, and it could restart the old program mid-repair.
+    Stop-ScheduledTask -TaskName 'Logbook Updater' -ErrorAction SilentlyContinue
     Unregister-ScheduledTask -TaskName 'Logbook Updater' -Confirm:$false -ErrorAction SilentlyContinue
     Stop-App
     $port = [int](Get-Port)
