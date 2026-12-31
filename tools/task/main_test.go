@@ -62,31 +62,31 @@ func TestSeedDevData(t *testing.T) {
 	})
 }
 
-func TestSeedDevTodos(t *testing.T) {
+func TestSeedDev(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "data-dev", "logbook.db")
 	ctx := t.Context()
 
 	t.Run("happy seeds once with open and done rows", func(t *testing.T) {
-		if err := seedDevTodos(ctx, path); err != nil {
+		if err := seedDev(ctx, path); err != nil {
 			t.Fatal(err)
 		}
-		count(t, path, len(sampleTodos), 1)
+		checkSeed(t, path)
 		// A second run leaves what is there alone.
-		if err := seedDevTodos(ctx, path); err != nil {
+		if err := seedDev(ctx, path); err != nil {
 			t.Fatal(err)
 		}
-		count(t, path, len(sampleTodos), 1)
+		checkSeed(t, path)
 	})
 	t.Run("bad refuses when the folder cannot be made", func(t *testing.T) {
 		file := filepath.Join(t.TempDir(), "in the way")
 		write(t, file, "x")
-		if err := seedDevTodos(ctx, filepath.Join(file, "logbook.db")); err == nil {
+		if err := seedDev(ctx, filepath.Join(file, "logbook.db")); err == nil {
 			t.Fatal("want an error")
 		}
 	})
 }
 
-func count(t *testing.T, path string, wantTotal, wantDone int) {
+func checkSeed(t *testing.T, path string) {
 	t.Helper()
 	s, err := store.Open(t.Context(), path)
 	if err != nil {
@@ -103,8 +103,26 @@ func count(t *testing.T, path string, wantTotal, wantDone int) {
 			done++
 		}
 	}
-	if len(todos) != wantTotal || done != wantDone {
-		t.Fatalf("got %d to-dos, %d done; want %d and %d", len(todos), done, wantTotal, wantDone)
+	if len(todos) != len(sampleTodos) || done != 1 {
+		t.Fatalf("got %d to-dos, %d done; want %d and 1", len(todos), done, len(sampleTodos))
+	}
+	habits, err := s.Habits(t.Context())
+	if err != nil || len(habits) != len(sampleHabits) {
+		t.Fatalf("habits %d %v", len(habits), err)
+	}
+	for i, habit := range habits {
+		if len(habit.Days) != len(sampleHabits[i].daysAgo) {
+			t.Fatalf("habit %q days %v, want %d", habit.Title, habit.Days, len(sampleHabits[i].daysAgo))
+		}
+	}
+	lastDones, err := s.LastDones(t.Context())
+	if err != nil || len(lastDones) != len(sampleLastDones) {
+		t.Fatalf("last-done items %d %v", len(lastDones), err)
+	}
+	for _, item := range lastDones {
+		if len(item.Days) != 1 {
+			t.Fatalf("last-done item %q days %v, want 1", item.Title, item.Days)
+		}
 	}
 }
 

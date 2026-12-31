@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addHabit,
+  addLastDone,
   addTodo,
   askUpdate,
   describeUpdate,
+  listHabits,
+  listLastDone,
   listTodos,
   pushInfo,
   pushSubscribe,
   pushTest,
   pushUnsubscribe,
   setDone,
+  setHabitDay,
+  setLastDoneDay,
   updateState,
 } from './api';
 
@@ -61,6 +67,48 @@ describe('to-dos', () => {
   it('passes on what the server refused', async () => {
     await expect(addTodo('x', get(400, 'Give it a title.\n'))).rejects.toThrow('Give it a title.');
     await expect(listTodos(get(500, ''))).rejects.toThrow('500');
+  });
+});
+
+describe('habits and last done', () => {
+  const seen: [string, RequestInit | undefined][] = [];
+  const get = (status: number, body: string) =>
+    (async (url: string, init?: RequestInit) => {
+      seen.push([url, init]);
+      return new Response(body, { status });
+    }) as typeof fetch;
+
+  it('lists, adds and ticks a habit', async () => {
+    await expect(listHabits(get(200, '[]'))).resolves.toEqual([]);
+    await addHabit('Drink water', 7, get(201, '{"id":"h1","days":[]}'));
+    await setHabitDay('a/b', '2026-12-31', true, get(200, '{"id":"a/b","days":["2026-12-31"]}'));
+    expect(seen.map(([url]) => url)).toEqual([
+      '/api/habits',
+      '/api/habits',
+      '/api/habits/a%2Fb/check',
+    ]);
+    expect(seen[1]?.[1]?.body).toBe('{"title":"Drink water","per_week":7}');
+    expect(seen[2]?.[1]?.body).toBe('{"day":"2026-12-31","done":true}');
+  });
+
+  it('lists, adds and marks last done', async () => {
+    seen.length = 0;
+    await expect(listLastDone(get(200, '[]'))).resolves.toEqual([]);
+    await addLastDone('Water the plants', 5, get(201, '{"id":"l1","days":[]}'));
+    await setLastDoneDay('l1', '2026-12-31', false, get(200, '{"id":"l1","days":[]}'));
+    expect(seen.map(([url]) => url)).toEqual([
+      '/api/last-done',
+      '/api/last-done',
+      '/api/last-done/l1/did',
+    ]);
+    expect(seen[1]?.[1]?.body).toBe('{"title":"Water the plants","usual_days":5}');
+    expect(seen[2]?.[1]?.body).toBe('{"day":"2026-12-31","done":false}');
+  });
+
+  it('passes on a refusal sentence', async () => {
+    await expect(
+      addHabit('x', 9, get(400, 'A habit is done 1 to 7 times a week.\n')),
+    ).rejects.toThrow('A habit is done 1 to 7 times a week.');
   });
 });
 

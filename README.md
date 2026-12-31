@@ -16,7 +16,7 @@ test notifications. The rest is in [PLAN.md](PLAN.md).
 | Back it up or restore it | [docs/BACKUP.md](docs/BACKUP.md) |
 
 ## Run it
-    go run ./tools/task dev      # throwaway data with sample to-dos, hot reload, opens http://localhost:5180
+    go run ./tools/task dev      # throwaway data with sample to-dos, habits and last done, hot reload, opens http://localhost:5180
     go run ./tools/task build    # the real binary in bin/, serves http://127.0.0.1:8906
 
 ## Settings
