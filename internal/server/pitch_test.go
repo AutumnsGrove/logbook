@@ -71,12 +71,16 @@ func TestPitchRoutes(t *testing.T) {
 
 	_, habit := send(t, h, http.MethodPost, "/api/habits", `{"title":"Stretch","per_week":5}`, 201)
 	send(t, h, http.MethodPatch, "/api/habits/"+habit, `{"title":"Stretch","per_week":3}`, 200)
-	send(t, h, http.MethodPatch, "/api/habits/"+habit, `{"title":"Stretch"}`, 400)
+	// Only what changed is sent, and nothing at all is a mistake.
+	send(t, h, http.MethodPatch, "/api/habits/"+habit, `{"title":"Stretch"}`, 200)
+	send(t, h, http.MethodPatch, "/api/habits/"+habit, `{}`, 400)
 	send(t, h, http.MethodDelete, "/api/habits/"+habit, "", 204)
 	send(t, h, http.MethodPatch, "/api/habits/"+habit, `{"title":"Stretch","per_week":3}`, 404)
 
 	_, item := send(t, h, http.MethodPost, "/api/last-done", `{"title":"Descale the kettle"}`, 201)
 	send(t, h, http.MethodPatch, "/api/last-done/"+item, `{"title":"Descale","usual_days":30}`, 200)
+	send(t, h, http.MethodPatch, "/api/last-done/"+item, `{"usual_days":14}`, 200)
+	send(t, h, http.MethodPatch, "/api/last-done/"+item, `{}`, 400)
 	send(t, h, http.MethodDelete, "/api/last-done/"+item, "", 204)
 
 	send(t, h, http.MethodPost, "/api/moods", `{"day":"`+day+`","value":4.5}`, 201)

@@ -148,18 +148,20 @@ export const doneBetween = (since: Date, until: Date, get: typeof fetch = fetch)
     `/api/todos/done?since=${part(since.toISOString())}&until=${part(until.toISOString())}`,
   );
 
-export const editHabit = (id: string, title: string, perWeek: number, get: typeof fetch = fetch) =>
-  send<Habit>(get, `/api/habits/${part(id)}`, { title, per_week: perWeek }, 'PATCH');
+export const editHabit = (
+  id: string,
+  fields: { title?: string; per_week?: number },
+  get: typeof fetch = fetch,
+) => send<Habit>(get, `/api/habits/${part(id)}`, fields, 'PATCH');
 
 export const deleteHabit = (id: string, get: typeof fetch = fetch) =>
   send<void>(get, `/api/habits/${part(id)}`, undefined, 'DELETE');
 
 export const editLastDone = (
   id: string,
-  title: string,
-  usualDays: number,
+  fields: { title?: string; usual_days?: number },
   get: typeof fetch = fetch,
-) => send<LastDone>(get, `/api/last-done/${part(id)}`, { title, usual_days: usualDays }, 'PATCH');
+) => send<LastDone>(get, `/api/last-done/${part(id)}`, fields, 'PATCH');
 
 export const deleteLastDone = (id: string, get: typeof fetch = fetch) =>
   send<void>(get, `/api/last-done/${part(id)}`, undefined, 'DELETE');

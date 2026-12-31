@@ -158,6 +158,16 @@ test('a goal takes a logged thing and moves its loop on', async ({ page }) => {
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Buy flour' }).click();
   await expect(page.getByRole('checkbox', { name: 'Buy flour' })).toBeChecked();
+  // Deleting anything confirms first (PLAN.md).
+  await page.getByRole('button', { name: 'Remove Buy flour' }).click();
+  await page.getByRole('button', { name: 'Keep it' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Buy flour' })).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Buy flour' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await toast(page, 'Step removed');
+  await page.getByRole('button', { name: 'Take back Try a loaf' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await toast(page, 'Taken back');
   await accessible(page);
 });
 

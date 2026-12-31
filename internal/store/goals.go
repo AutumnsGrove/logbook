@@ -272,9 +272,24 @@ func (s *Store) exists(ctx context.Context, id string) error {
 
 // EditGoal changes the fields that are set.
 func (s *Store) EditGoal(ctx context.Context, id string, f GoalFields) (Goal, error) {
-	g, err := s.goal(ctx, id)
+	// Read and write in one immediate transaction, so two edits at once both land.
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return Goal{}, err
+		return Goal{}, fmt.Errorf("edit goal: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var g Goal
+	var loop string
+	err = tx.QueryRowContext(ctx, "SELECT title, note, loop FROM goals WHERE id = ? AND deleted_at IS NULL", id).
+		Scan(&g.Title, &g.Note, &loop)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Goal{}, errNoGoal
+	}
+	if err != nil {
+		return Goal{}, fmt.Errorf("edit goal: %w", err)
+	}
+	if err = json.Unmarshal([]byte(loop), &g.Loop); err != nil {
+		return Goal{}, fmt.Errorf("read loop: %w", err)
 	}
 	if f.Title != nil {
 		if g.Title, err = CleanTitle(*f.Title); err != nil {
@@ -295,11 +310,14 @@ func (s *Store) EditGoal(ctx context.Context, id string, f GoalFields) (Goal, er
 	if err != nil {
 		return Goal{}, fmt.Errorf("write loop: %w", err)
 	}
-	if _, err := s.db.ExecContext(ctx, "UPDATE goals SET title = ?, note = ?, loop = ?, updated_at = ? WHERE id = ?",
+	if _, err := tx.ExecContext(ctx, "UPDATE goals SET title = ?, note = ?, loop = ?, updated_at = ? WHERE id = ?",
 		g.Title, g.Note, string(encoded), time.Now().UTC().Format(stamp), id); err != nil {
 		return Goal{}, fmt.Errorf("edit goal: %w", err)
 	}
-	return g, nil
+	if err := tx.Commit(); err != nil {
+		return Goal{}, fmt.Errorf("edit goal: %w", err)
+	}
+	return s.goal(ctx, id)
 }
 
 // DeleteGoal removes a goal from view, along with its steps and entries.
