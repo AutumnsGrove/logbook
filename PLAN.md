@@ -10,8 +10,9 @@
 - Backend: Go
 - Frontend: SvelteKit
 - Data: tasks and their history in SQLite: irreplaceable
-- Backup: none yet, because there is nothing to lose. Before the first real data, each person gets a
-  bucket of their own in their own Cloudflare account (house sheet 8.5)
+- Backup: Autumn's board backs up nightly to its own R2 bucket `logbook-backups` since 2026-12-31
+  (`docs/BACKUP.md`). Arturo's Windows copy still needs its own bucket in his own Cloudflare account
+  (#28); keep to test data until it lands.
 - Exposure: loopback + tailscale serve
 - Identity lock: Host + Origin. Revisit before real data
 - Outbound calls: none today. Planned: model calls, so task text leaves the machine; maybe push
