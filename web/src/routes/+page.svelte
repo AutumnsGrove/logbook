@@ -328,6 +328,8 @@
       <label for="habit-title">New habit</label>
       <div>
         <input id="habit-title" bind:value={habitTitle} maxlength="500" autocomplete="off" />
+      </div>
+      <div class="second">
         <label class="inline" for="habit-per-week">Times a week</label>
         <select id="habit-per-week" bind:value={habitPerWeek}>
           {#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
@@ -363,6 +365,8 @@
       <label for="last-title">New last done</label>
       <div>
         <input id="last-title" bind:value={lastTitle} maxlength="500" autocomplete="off" />
+      </div>
+      <div class="second">
         <label class="inline" for="last-usual">Usually every (days)</label>
         <input
           id="last-usual"
@@ -455,8 +459,12 @@
   }
   form > div {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.25rem;
+  }
+  form > div.second select {
+    flex: 0 0 auto;
   }
   form input,
   form select {
