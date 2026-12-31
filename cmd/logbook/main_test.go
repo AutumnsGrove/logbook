@@ -105,8 +105,9 @@ func TestSnapshotOutAndBackupHeartbeat(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(data, "backups", "logbook-2026-12-31.db")); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "snapshot ok: backups/logbook-2026-12-31.db (1 to-do(s))") {
-		t.Fatalf("got %q", out.String())
+	want := "snapshot ok: " + filepath.Join("backups", "logbook-2026-12-31.db") + " (1 to-do(s))"
+	if !strings.Contains(out.String(), want) {
+		t.Fatalf("got %q, want %q", out.String(), want)
 	}
 	for name, args := range map[string][]string{
 		"escape":    {"snapshot", "-out", "../outside.db"},
