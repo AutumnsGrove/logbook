@@ -1,3 +1,6 @@
 # LF everywhere, so a Windows checkout formats and tests like Linux.
 * text=auto eol=lf
 *.png binary
+
+# Mockups are design reference, not shipped code: keep them out of the GitHub language graph.
+mockups/** linguist-detectable=false
