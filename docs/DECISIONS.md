@@ -118,3 +118,13 @@ Appended, never edited.
 54. 2026-12-31 (the agent, to overrule): the good-news notification (decision 38) is at most one a
     day, from 17:00 in the phone's time zone, outside quiet hours, only with reminders on and
     something done this week. Reminders are off until you turn them on.
+55. 2026-12-31 (Autumn): build all the backend for the assistant, as a pull request stacked on the
+    interface.
+56. 2026-12-31 (the agent, to overrule): `typesafe/jev-1.16` judges weight and whether to ask, and
+    `openai/gpt-6-luna` runs the interview. Both were tried with made-up to-dos; a second chat model
+    tried, `anthropic/claude-haiku-5.5`, lost dates.
+57. 2026-12-31 (the agent, to overrule): only providers with zero data retention are asked, though
+    decision 28 allows any. `LOGBOOK_MODEL_ZDR=false` opens it up.
+58. 2026-12-31 (the agent, to overrule): the helper has no tools and no agent loop (decision 23), no
+    embeddings, and writes nothing. Its drafts are held to the person's own words, and settings has a
+    switch to turn it off. This replaces the stand-in of decision 52 when a key is set.

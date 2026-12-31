@@ -11,16 +11,9 @@
     type GoalKind,
     type Todo,
   } from '../api';
-  import {
-    answer,
-    draft,
-    needsQuestions,
-    readDue,
-    startInterview,
-    suggestWeight,
-    type Interview,
-  } from '../assist';
+  import { draft, readDue, startInterview, suggestWeight, type Interview } from '../assist';
   import { dueLabel } from '../dates';
+  import { begin, judge, reply as respond } from '../helper';
   import { app, type Kind } from '../store.svelte';
   import Segmented from './Segmented.svelte';
   import Sheet from './Sheet.svelte';
@@ -35,6 +28,8 @@
   );
   let step = $state<'ask' | 'talk' | 'draft' | 'added'>(existing ? 'talk' : 'ask');
   let reply = $state('');
+  /** The model's guess at how heavy this is, when there is a model. */
+  let judged = $state<number>();
   let fields = $state({ title: '', due_on: '', first_step: '', notes: '' });
   let editing = $state(false);
   let added = $state<Todo>();
@@ -45,6 +40,12 @@
   let goalKind = $state<GoalKind>('yearly');
   let loop = $state('');
   let steps = $state('');
+
+  if (existing) {
+    void think(async () => {
+      talk = await begin(app.model, existing.title, app.today);
+    });
+  }
 
   function close() {
     app.adding = undefined;
@@ -65,23 +66,47 @@
     return ok;
   }
 
+  const guess = (title: string, due: string | undefined) =>
+    judged ?? suggestWeight(title, due, app.today);
+
   const weightFor = (title: string, due: string | undefined) =>
-    app.settings.suggest_weights
-      ? { weight: suggestWeight(title, due, app.today), weight_suggested: true }
-      : {};
+    app.settings.suggest_weights ? { weight: guess(title, due), weight_suggested: true } : {};
+
+  /** One thing at a time while the model thinks, so a second enter adds nothing twice. */
+  async function think(work: () => Promise<void>) {
+    if (busy) return;
+    busy = true;
+    try {
+      await work();
+    } finally {
+      busy = false;
+    }
+  }
 
   // Pressing enter adds it. Vague words open the few questions first (decision 33).
   async function add() {
     if (!words.trim()) return;
-    if (needsQuestions(words)) return ask();
+    let needs = false;
+    await think(async () => {
+      ({ needs, weight: judged } = await judge(app.model, words, app.today));
+      if (needs) await start();
+    });
+    if (needs) return;
     const { title, due } = readDue(words, app.today);
     await save({ title, ...(due ? { due_on: due } : {}) });
   }
 
-  function ask() {
-    if (!words.trim()) return;
-    talk = startInterview(words, app.today);
+  async function start() {
+    talk = await begin(app.model, words, app.today);
     step = 'talk';
+  }
+
+  async function ask() {
+    if (!words.trim()) return;
+    await think(async () => {
+      ({ weight: judged } = await judge(app.model, words, app.today));
+      await start();
+    });
   }
 
   async function save(found: {
@@ -95,15 +120,18 @@
     if (added) step = 'added';
   }
 
-  function send() {
+  async function send() {
     if (!talk || !reply.trim()) return;
-    talk = answer(talk, reply, app.today);
-    reply = '';
+    const said = reply;
+    await think(async () => {
+      reply = '';
+      talk = await respond(app.model, talk!, said, app.today);
+    });
   }
 
-  function review() {
-    if (!talk) return;
-    if (reply.trim()) send();
+  async function review() {
+    if (!talk || busy) return;
+    if (reply.trim()) await send();
     fields = { due_on: '', first_step: '', notes: '', ...draft(talk) };
     if (existing) {
       // Keep what the to-do already says unless the answers said otherwise.
@@ -268,7 +296,7 @@
         <ArrowLeft size={20} />
       </button>
       <span class="kicker">A few questions</span>
-      <button type="button" class="textbtn" onclick={review}>Skip</button>
+      <button type="button" class="textbtn" onclick={review} disabled={busy}>Skip</button>
     </div>
     <ol class="chat" aria-live="polite">
       {#each talk.bubbles as bubble, i (i)}
@@ -277,6 +305,7 @@
         </li>
       {/each}
     </ol>
+    <p class="tiny" role="status">{busy ? 'Thinking.' : ''}</p>
     <form
       class="reply"
       onsubmit={(event) => {
@@ -285,10 +314,10 @@
       }}
     >
       <input aria-label="Reply" placeholder="Anything else?" maxlength="500" bind:value={reply} />
-      <button type="submit" aria-label="Send"><ArrowRight size={20} /></button>
+      <button type="submit" aria-label="Send" disabled={busy}><ArrowRight size={20} /></button>
     </form>
     <div class="actions">
-      <button type="button" class="primary" onclick={review}>Make it a task</button>
+      <button type="button" class="primary" onclick={review} disabled={busy}>Make it a task</button>
       <button type="button" class="textbtn" onclick={close}>Not now</button>
     </div>
   {:else if step === 'draft'}
@@ -324,7 +353,7 @@
             <div>
               <dt>Weight</dt>
               <dd class="weight">
-                {names[suggestWeight(fields.title, fields.due_on, app.today)]}, suggested
+                {names[guess(fields.title, fields.due_on)]}, suggested
               </dd>
             </div>
           {/if}
@@ -392,6 +421,7 @@
         onclick={() => {
           words = '';
           added = undefined;
+          judged = undefined;
           talk = undefined;
           step = 'ask';
         }}

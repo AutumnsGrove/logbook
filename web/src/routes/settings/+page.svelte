@@ -248,11 +248,32 @@
     <div class="column">
       <section class="card" aria-label="Models and cost">
         <div class="cardhead"><h2 class="kicker">Models and cost</h2></div>
-        <div class="tt">No model is set up</div>
-        <p class="meta">
-          Questions, dates and weights come from simple rules on this device, so nothing you type is
-          sent anywhere. It costs nothing.
-        </p>
+        {#if app.modelStatus?.configured}
+          <Toggle
+            label="Let the model help"
+            detail="What you type when adding, and weights you chose before, go to the model provider through OpenRouter."
+            checked={app.settings.use_model}
+            onchange={(use_model) => app.change({ use_model })}
+          />
+          <div class="rowitem">
+            <div class="grow">
+              <div class="tt">This month</div>
+              <div class="meta">
+                ${app.modelStatus.spent_usd.toFixed(2)} of ${app.modelStatus.cap_usd.toFixed(2)}
+                {#if app.modelStatus.paused}<br />Paused until next month. Adding still works.{/if}
+              </div>
+            </div>
+          </div>
+          <p class="meta">
+            Questions: {app.modelStatus.chat_model}. Weights: {app.modelStatus.decision_model}.
+          </p>
+        {:else}
+          <div class="tt">No model is set up</div>
+          <p class="meta">
+            Questions, dates and weights come from simple rules on this device, so nothing you type
+            is sent anywhere. It costs nothing.
+          </p>
+        {/if}
       </section>
 
       <section class="card" aria-label="Data">

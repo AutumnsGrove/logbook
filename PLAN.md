@@ -16,9 +16,10 @@
 - Exposure: loopback + tailscale serve
 - Identity lock: Host + Origin. Revisit before real data
 - Outbound calls: Web Push to the phone's push service, only when notifications are on (a test,
-  or one a day about what got done). Planned: model calls, so task text leaves the machine
-- Secrets: none yet. Planned: each install's own model key, in `.env`
-- Models/providers: none yet. Planned: Nova (`github.com/AutumnsGrove/nova`), OpenRouter
+  or one a day about what got done). With a model key: what is typed when adding, and weights chosen
+  before, go to OpenRouter
+- Secrets: the Web Push key and each install's own model key, both optional, in `.env`
+- Models/providers: Nova (`github.com/AutumnsGrove/nova`) to OpenRouter, capped at $5 a month
 - Irreversible actions in the UI: deleting anything confirms first
 - Limits: request timeouts 30 s (set); `mem_limit` 128m / `memswap_limit` 192m (a guess, measure on
   the box). Size limits: with the features
@@ -33,7 +34,7 @@
 One place for three kinds of thing: a to-do, a habit you want to keep, and a "last done" item such
 as watering the plants. It may take over from the older ProjectReminder project, which is on hold.
 
-## Direction (2026-12-30, designed; interface built 2026-12-31, models not yet)
+## Direction (2026-12-30, designed; interface and model helper built 2026-12-31)
 An intuitive dashboard where a light assistant helps behind the scenes, one that suggests and never
 acts on its own (`docs/DECISIONS.md` 27). You say what you want to get done in your own words and,
 in an interview, it asks a few questions and arranges your words into the item. Nova's Go packages
@@ -49,7 +50,8 @@ goal, the monthly check-in, settings and the extra states, in light and dark.
 | Working together: two people, Windows, dev stack | done |
 | Web Push in `@autumnsgrove/shell` | merged, not yet tried on a phone |
 | Design session 2026-12-30: add gesture, dashboard, goals, check-in, settings | done, mockups drawn |
-| The interface from the mockups, with its backend (decision 51) | built; no model yet, not tried on a real phone |
+| The interface from the mockups, with its backend (decision 51) | built; not tried on a real phone |
+| The model helper (decisions 55 to 58) | built; needs each install's key |
 
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.

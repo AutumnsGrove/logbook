@@ -1,6 +1,7 @@
 // What the screens share. Every write goes through run(), which reloads afterwards and keeps the
 // server's own sentence when it refuses.
 import {
+  assistStatus,
   doneBetween,
   getSettings,
   listGoals,
@@ -12,11 +13,13 @@ import {
   type Goal,
   type Habit,
   type LastDone,
+  type ModelStatus,
   type Mood,
   type Settings,
   type Todo,
 } from './api';
 import { addDays, dayDate, dayString, monthDays, monthOf, weekDays } from './dates';
+import { models, type Models } from './helper';
 import { applyLook } from './theme';
 
 type Toast = { text: string; undo?: () => Promise<unknown>; bad?: boolean };
@@ -31,6 +34,7 @@ const fallback: Settings = {
   quiet_from: '22:00',
   quiet_to: '08:00',
   timezone: 'UTC',
+  use_model: true,
   widgets: ['pinned', 'week', 'first', 'today', 'again', 'suggestion', 'goal', 'checkin'],
 };
 
@@ -43,6 +47,7 @@ class App {
   goals = $state<Goal[]>([]);
   moods = $state<Mood[]>([]);
   settings = $state<Settings>(fallback);
+  modelStatus = $state<ModelStatus>();
   loaded = $state(false);
   offline = $state(false);
   toast = $state<Toast>();
@@ -55,6 +60,12 @@ class App {
   /** The latest mood given today. */
   get mood(): number | undefined {
     return this.moods.findLast((m) => m.day === this.today)?.value;
+  }
+
+  /** The model to ask when adding, or nothing: the rules on this device do it then. */
+  get model(): Models | undefined {
+    const s = this.modelStatus;
+    return s?.configured && s.on && !s.paused ? models : undefined;
   }
 
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -74,18 +85,30 @@ class App {
     const month = monthDays(monthOf(this.today)).from;
     const since = lastWeek < month ? lastWeek : month;
     try {
-      const [todos, recent, habits, lastDones, goals, moods, settings] = await Promise.all([
-        listTodos(),
-        doneBetween(dayDate(since), dayDate(addDays(this.today, 1))),
-        listHabits(),
-        listLastDone(),
-        listGoals(),
-        listMoods(since, this.today),
-        getSettings(),
-      ]);
+      const [todos, recent, habits, lastDones, goals, moods, settings, modelStatus] =
+        await Promise.all([
+          listTodos(),
+          doneBetween(dayDate(since), dayDate(addDays(this.today, 1))),
+          listHabits(),
+          listLastDone(),
+          listGoals(),
+          listMoods(since, this.today),
+          getSettings(),
+          // The app works without it, so a failure here is not a failure to load.
+          assistStatus().catch(() => undefined),
+        ]);
       // A slower, older load must not overwrite a newer one.
       if (turn !== this.latest) return;
-      Object.assign(this, { todos, recent, habits, lastDones, goals, moods, settings });
+      Object.assign(this, {
+        todos,
+        recent,
+        habits,
+        lastDones,
+        goals,
+        moods,
+        settings,
+        modelStatus,
+      });
       applyLook(settings);
       this.offline = false;
       this.loaded = true;
