@@ -195,6 +195,16 @@ func TestADateTheyNeverGaveIsDropped(t *testing.T) {
 		"sort out the garage before the 15th": true,
 		"sort out the garage in January":      true,
 		"sort out the garage tomorrow":        true,
+		"buy 2 apples":                        false,
+		"clear 3 emails from room 101":        false,
+		"may need to sort out the garage":     false,
+		"May need to sort out the garage":     false,
+		"sort out the garage in May":          true,
+		"sort out the garage by may":          true,
+		"sort out the garage, May 5":          true,
+		"sort out the garage in Aug":          true,
+		"sort out the garage on 15/1":         true,
+		"sort out the garage 2031-01-15":      true,
 	} {
 		got, err := a.Interview(context.Background(), "2031-01-06", []assist.Turn{{Who: "you", Text: words}})
 		if err != nil || (got.DueOn != "") != keep {

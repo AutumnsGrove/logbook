@@ -392,10 +392,15 @@ func parse(reply string) (Draft, error) {
 	return d, nil
 }
 
-// dated finds words that can name a day. Without one, a date from the model is invented.
-var dated = regexp.MustCompile(`(?i)\d|\b(today|tonight|tomorrow|day|days|week|weeks|weekend|fortnight|month|months|year|` +
-	`(mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|june|july|august|` +
-	`september|october|november|december)\b`)
+// dated finds words that can name a day. Without one, a date from the model is invented. A bare
+// number is not one, and "may" only counts where it reads as the month.
+var dated = regexp.MustCompile(`(?i:` +
+	`\b(today|tonight|tomorrow|day|days|week|weeks|weekend|fortnight|month|months|year)\b|` +
+	`\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|` +
+	`\b(january|february|march|april|june|july|august|september|october|november|december)\b|` +
+	`\b(jan|feb|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|` +
+	`\b\d{1,2}(st|nd|rd|th)\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}\b|` +
+	`\b(in|by|before|until|of) may\b|\bmay \d{1,2}\b|\b\d{1,2} may\b)`)
 
 // clean holds a model's draft to the rules, since a prompt is only a request.
 func clean(d Draft, first, own string, asked int) Draft {
