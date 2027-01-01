@@ -227,3 +227,19 @@ func TestCallsInFlightCountAgainstTheCap(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestShortInventedWordsAreDroppedToo(t *testing.T) {
+	f := &fake{chat: `{"question":"","title":"Sort out the garage","first_step":"Buy gas","notes":"Pay tax"}`}
+	a, _ := setup(t, f, 5)
+	turns := []assist.Turn{{Who: "you", Text: "sort out the garage"}}
+	got, err := a.Interview(context.Background(), "2031-01-06", turns)
+	if err != nil || got.FirstStep != "" || got.Notes != "" {
+		t.Fatalf("got %+v %v", got, err)
+	}
+	// Short words they did type are theirs.
+	f.chat = `{"question":"","title":"Sort out the garage","first_step":"Buy gas"}`
+	turns = []assist.Turn{{Who: "you", Text: "sort out the garage, but buy gas"}}
+	if got, err = a.Interview(context.Background(), "2031-01-06", turns); err != nil || got.FirstStep != "Buy gas" {
+		t.Fatalf("got %+v %v", got, err)
+	}
+}
