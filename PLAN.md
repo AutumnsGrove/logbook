@@ -5,7 +5,7 @@
 - One sentence: To-dos, habits and when you last did things.
 - Homelab doc: homelab/docs/logbook.md
 - Port: 8906 (reserved 2026-12-28)
-- People: Autumn and Arturo, each with their own install and data (`docs/COLLABORATION.md`)
+- People: Autumn and Arturo, each with their own install and data (`docs/COLLABORATION.md`); Matt, on the hosted copy (`docs/HOSTED.md`)
 - Platforms: Linux and Windows 11; iPhone and Android (`docs/PLATFORMS.md`)
 - Backend: Go
 - Frontend: SvelteKit
@@ -29,7 +29,7 @@
 - Meridian: everyday, build stamp, restart/stop/start/update
 - Installable app: yes (manifest, icons, shell worker)
 - Post-boot check: check_docker_health + check_http http://localhost:8906/healthz
-- Cloudflare Worker: no
+- Cloudflare Worker: no for the installs on a machine; yes for the hosted copy (`docs/HOSTED.md`)
 - Licence: MIT
 
 ## What it is
@@ -55,6 +55,7 @@ goal, the monthly check-in, settings and the extra states, in light and dark.
 | The interface from the mockups, with its backend (decision 51) | built, browser and accessibility tests in CI, live on the board; a dedicated real-phone pass is still worth doing |
 | The model helper (decisions 55 to 60) | built; key set on the board; weighting prompt v4 live (90.6% dev and 79.3% holdout on the bench, `docs/BENCH.md`); each install still needs its own key |
 | Weighting benchmark and prompt hill climb (decision 61) | built; 93 synthetic cases, scorer, runner and the `weighting-bench` skill; `typesafe/jev-1.16` kept over `liquid/d1.3-ultra` and `morph/reflex` (`bench/weighting/RESULTS.md`) |
+| The hosted copy for Matt: Worker and D1, one-password login, push, helper (decisions 62 to 65) | planned; six slices in `docs/HOSTED.md` |
 
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.
