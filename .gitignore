@@ -24,3 +24,6 @@ node_modules/
 
 # Local dev stack
 /data-dev/
+
+# Benchmark runs; keep the numbers in bench/weighting/RESULTS.md
+/bench/weighting/results/
