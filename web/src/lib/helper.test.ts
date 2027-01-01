@@ -47,6 +47,24 @@ describe('the interview', () => {
     talk = await reply(down, talk, 'by friday', today);
     expect(talk.due).toBe('2031-01-10');
   });
+  it('keeps the first date when a later reply names another day', async () => {
+    // By rules alone: the date came first, so a day in the first step is not the due date.
+    let talk = await begin(undefined, 'plan the trip by friday', today);
+    talk = await reply(down, talk, 'book the train on tuesday', today);
+    expect(talk.due).toBe('2031-01-10');
+    // With the model, too.
+    talk = await begin(up, 'sort out the garage by friday', today);
+    talk = await reply(up, talk, 'move the tins on tuesday', today);
+    expect(talk.due).toBe('2031-01-10');
+    talk = await reply(down, talk, 'and sweep on thursday', today);
+    expect(talk.due).toBe('2031-01-10');
+  });
+  it('takes no date from a rules answer about the first step', async () => {
+    let talk = await begin(undefined, 'plan the trip', today);
+    talk = await reply(down, talk, 'not sure yet', today);
+    talk = await reply(down, talk, 'book the train on tuesday', today);
+    expect(talk.due).toBeUndefined();
+  });
   it('starts by rules when the model is down', async () => {
     const talk = await begin(down, 'sort out the garage', today);
     expect(talk.bubbles.at(-1)?.text).toBe('When do you need it done by?');
