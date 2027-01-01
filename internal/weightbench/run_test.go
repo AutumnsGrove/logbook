@@ -126,6 +126,25 @@ func TestRunCanScoreOneSplit(t *testing.T) {
 	}
 }
 
+func TestRunHoldoutOnlyHasNoDevCut(t *testing.T) {
+	f := &fakeDecider{}
+	report, err := Run(context.Background(), f, testCases(), Options{
+		Model: "vendor/model", Prompt: assist.DefaultPrompt, Split: SplitHoldout, Repeat: 1, Concurrency: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.BestDevCut != nil {
+		t.Fatalf("holdout-only run reported a dev cut: %+v", report.BestDevCut)
+	}
+	if report.Summaries.Holdout == nil || report.Summaries.Dev != nil {
+		t.Fatalf("splits: %+v", report.Summaries)
+	}
+	if f.calls != 1 {
+		t.Fatalf("calls %d", f.calls)
+	}
+}
+
 func TestRunStopsOnABadCall(t *testing.T) {
 	cases := testCases()
 	f := &fakeDecider{err: errors.New("upstream is down")}

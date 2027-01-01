@@ -18,6 +18,7 @@ import (
 	decisions "github.com/AutumnsGrove/nova/decide/openrouter"
 
 	"github.com/AutumnsGrove/logbook/internal/assist"
+	"github.com/AutumnsGrove/logbook/internal/config"
 	"github.com/AutumnsGrove/logbook/internal/weightbench"
 )
 
@@ -58,7 +59,15 @@ func run() error {
 	if fs.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
-	getenv := envLookup(f.envFile)
+	getenv := os.Getenv
+	if _, err := os.Stat(f.envFile); err == nil {
+		getenv, err = config.WithFile(os.Getenv, f.envFile)
+		if err != nil {
+			return err
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("read settings file: %w", err)
+	}
 
 	prompt := assist.DefaultPrompt
 	if f.prompt != "" {
@@ -79,22 +88,16 @@ func run() error {
 		return nil
 	}
 
-	key := strings.TrimSpace(getenv("LOGBOOK_MODEL_KEY"))
-	if key == "" {
-		return errors.New("LOGBOOK_MODEL_KEY is not set in the environment or " + f.envFile)
+	cfg, err := loadConfig(getenv)
+	if err != nil {
+		return err
 	}
-	baseURL := orDefault(getenv("LOGBOOK_MODEL_URL"), "https://openrouter.ai/api/v1")
-	zdr := true
-	if raw := strings.TrimSpace(getenv("LOGBOOK_MODEL_ZDR")); raw != "" {
-		parsed, err := strconv.ParseBool(raw)
-		if err != nil {
-			return errors.New("LOGBOOK_MODEL_ZDR is true or false")
-		}
-		zdr = parsed
+	if cfg.ModelKey == "" {
+		return errors.New("LOGBOOK_MODEL_KEY is not set in the environment or " + f.envFile)
 	}
 	model := f.model
 	if model == "" {
-		model = orDefault(getenv("LOGBOOK_DECISION_MODEL"), "typesafe/jev-1.16")
+		model = cfg.DecisionModel
 	}
 	if f.repeat < 1 {
 		return errors.New("repeat must be at least 1")
@@ -107,7 +110,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	decider := decisions.New(decisions.Config{APIKey: key, BaseURL: baseURL, ZDR: zdr})
+	decider := decisions.New(decisions.Config{APIKey: cfg.ModelKey, BaseURL: cfg.ModelBaseURL, ZDR: cfg.ModelZDR})
 	report, err := weightbench.Run(context.Background(), decider, cases, weightbench.Options{
 		Model: model, Prompt: prompt, Split: f.split, Repeat: f.repeat, Concurrency: f.concurrency,
 	})
@@ -147,41 +150,16 @@ func loadPrompt(path string) (assist.Prompt, error) {
 	return p, nil
 }
 
-// envLookup reads the process environment first, then a .env file. The file is
-// only read for local use; nothing here ever prints a value from it.
-func envLookup(path string) func(string) string {
-	file := map[string]string{}
-	if data, err := os.ReadFile(path); err == nil {
-		for line := range strings.SplitSeq(string(data), "\n") {
-			line = strings.TrimSpace(line)
-			if line == "" || strings.HasPrefix(line, "#") {
-				continue
-			}
-			name, value, ok := strings.Cut(line, "=")
-			if !ok {
-				continue
-			}
-			name = strings.TrimSpace(name)
-			value = strings.TrimSpace(value)
-			value = strings.Trim(value, `"'`)
-			if name != "" {
-				file[name] = value
-			}
+// loadConfig reads the model settings through the app's own config code, so the
+// bench enforces the same rules, including refusing a plain http model address
+// that would send the key in the clear.
+func loadConfig(getenv func(string) string) (config.Config, error) {
+	return config.From(func(name string) string {
+		if name == "LOGBOOK_DECISION_MODEL" || strings.HasPrefix(name, "LOGBOOK_MODEL_") {
+			return getenv(name)
 		}
-	}
-	return func(name string) string {
-		if v := os.Getenv(name); v != "" {
-			return v
-		}
-		return file[name]
-	}
-}
-
-func orDefault(v, fallback string) string {
-	if strings.TrimSpace(v) != "" {
-		return v
-	}
-	return fallback
+		return ""
+	})
 }
 
 func printReport(r weightbench.Report) {
