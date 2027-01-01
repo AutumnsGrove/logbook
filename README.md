@@ -28,6 +28,7 @@ your copy has backups. The rest is in [PLAN.md](PLAN.md).
 | Run your own copy | [docs/INSTALL.md](docs/INSTALL.md) |
 | Know how changes are made | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Back it up or restore it | [docs/BACKUP.md](docs/BACKUP.md) |
+| Measure or improve the weighting prompt | [docs/BENCH.md](docs/BENCH.md) |
 
 ## Run it
     go run ./tools/task dev      # throwaway data with sample to-dos, habits and last done, hot reload, opens http://localhost:5180
@@ -71,6 +72,8 @@ as the tab icon and the Home Screen icon.
 | `mockups/` | screen designs and icon options |
 | `deploy/` | install scripts, update watchers and backup units for Linux and Windows, Meridian snippets |
 | `tools/task/` | checks, builds and the dev stack, on Linux and Windows |
+| `bench/weighting/` | synthetic cases, candidate prompts and results for the weighting benchmark |
+| `tools/bench/` | run a prompt against the real decision model |
 
 ## Check it
     go run ./tools/task check

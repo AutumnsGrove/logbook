@@ -51,7 +51,7 @@ goal, the monthly check-in, settings and the extra states, in light and dark.
 | Web Push in `@autumnsgrove/shell` | merged, not yet tried on a phone |
 | Design session 2026-12-30: add gesture, dashboard, goals, check-in, settings | done, mockups drawn |
 | The interface from the mockups, with its backend (decision 51) | built; not tried on a real phone |
-| The model helper (decisions 55 to 58) | built; needs each install's key |
+| The model helper (decisions 55 to 58) | built; weighting prompt v4 scored 90.6% dev and 79.3% holdout on the bench (`docs/BENCH.md`); needs each install's key |
 
 ## First working version (2026-12-30)
 Tonight's agenda: `docs/handoffs/2026-12-30-tonight.md`.

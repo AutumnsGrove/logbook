@@ -10,6 +10,7 @@ Test first, three routes (happy, bad, sad). No sleeping, no network beyond `http
 | Frontend logic | Vitest |
 | Browser | Playwright with axe in `web/e2e`, against the real binary: `go run ./tools/task e2e`. Chromium at phone and computer size; CI adds WebKit at phone size |
 | Task runner | `tools/task`, beside the code |
+| Weighting benchmark scoring | `internal/weightbench`; the live model run is `tools/bench` and is never part of CI |
 | Repo rules | `internal/invariants` |
 | Fuzz | every parser and validator, with seeds |
 

@@ -132,3 +132,6 @@ Appended, never edited.
     `deepseek/deepseek-v4.1-flash-1214`. This replaces the chat model in decision 56. DeepSeek offers
     no decision model, so `typesafe/jev-1.16` still judges weight and whether to ask.
 60. 2027-01-01 (Autumn): dates are read on the device from your own words, never taken from a model.
+61. 2027-01-01 (Autumn): the weighting prompt is scored against the synthetic case set in
+    `bench/weighting` (dev and holdout), and a new wording is promoted only when both splits improve.
+    The first promoted wording is v4 (`docs/BENCH.md`).
