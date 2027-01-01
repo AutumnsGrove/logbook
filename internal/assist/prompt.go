@@ -22,16 +22,25 @@ type Prompt struct {
 	Levels []string `json:"levels"`
 }
 
-// DefaultPrompt is the wording production uses.
+// DefaultPrompt is the wording production uses. Its name matches its file in
+// bench/weighting/prompts/, and a test keeps the two in step.
 var DefaultPrompt = Prompt{
-	Name: "v0",
-	Ask: "Is the newest to-do so vague or big that one short follow-up question would help " +
-		"before writing it down? A plain, concrete errand needs none.",
-	Weight: "How heavy is the newest to-do? Follow the person's own choices for similar things.",
+	Name: "v4",
+	Ask: "Would one short follow-up question help before this is written down? Answer true when the task " +
+		"is vague about what to do or where to start (for example \"renew the passport\" or \"get fit\"), or " +
+		"when it is a big multi-step job that needs a plan (a wedding, a house move, clearing out a loft) even " +
+		"if the wording sounds concrete. Answer false for a clear, single task or errand, even if it is " +
+		"important or takes some effort.",
+	Weight: "How heavy is the newest to-do? Pick the level that fits best. If the state lists weights this " +
+		"person chose for earlier to-dos, copy the level they used for similar tasks; that overrides your " +
+		"first instinct. Light is for quick or easy things: a small errand, a quick message, a five-minute " +
+		"chore. Medium takes real effort (cleaning, fixing, writing), or has a date that matters a little, " +
+		"but nothing costly rides on it. Heavy is urgent, costly to miss, or a big multi-step job, even when " +
+		"it is a single concrete task. A vague task is not heavy just because it is vague.",
 	Levels: []string{
-		"light: quick or easy, and nothing happens if it waits",
-		"medium: takes some effort, or has a date that matters a little",
-		"heavy: urgent, costly to miss, or a big job",
+		"light: quick or easy, like a small errand, a quick message or a five-minute chore, and nothing happens if it waits",
+		"medium: takes real effort like cleaning, fixing or writing, or has a date that matters a little, but is not urgent or costly to miss",
+		"heavy: urgent, costly to miss, or a big multi-step job, even when it is one concrete task",
 	},
 }
 
@@ -57,7 +66,8 @@ func (p Prompt) Validate() error {
 	return nil
 }
 
-// Above this the person is asked. Leaning high keeps plain errands from being nagged about.
+// AskAt is the probability above which the person is asked. Leaning high keeps plain errands
+// from being nagged about.
 const AskAt = 0.6
 
 var weightNames = []string{"light", "medium", "heavy"}

@@ -121,11 +121,11 @@ func run() error {
 			return err
 		}
 		if dir := filepath.Dir(f.out); dir != "." {
-			if err := os.MkdirAll(dir, 0o755); err != nil {
+			if err := os.MkdirAll(dir, 0o750); err != nil {
 				return fmt.Errorf("make result folder: %w", err)
 			}
 		}
-		if err := os.WriteFile(f.out, append(data, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(f.out, append(data, '\n'), 0o600); err != nil {
 			return fmt.Errorf("write result: %w", err)
 		}
 		fmt.Printf("saved %s\n", f.out)

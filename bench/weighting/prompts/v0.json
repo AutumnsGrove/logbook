@@ -1,0 +1,10 @@
+{
+  "name": "v0",
+  "ask": "Is the newest to-do so vague or big that one short follow-up question would help before writing it down? A plain, concrete errand needs none.",
+  "weight": "How heavy is the newest to-do? Follow the person's own choices for similar things.",
+  "levels": [
+    "light: quick or easy, and nothing happens if it waits",
+    "medium: takes some effort, or has a date that matters a little",
+    "heavy: urgent, costly to miss, or a big job"
+  ]
+}

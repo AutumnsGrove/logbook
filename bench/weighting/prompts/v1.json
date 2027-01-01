@@ -1,0 +1,10 @@
+{
+  "name": "v1",
+  "ask": "Would one short follow-up question help before this is written down? Answer true only when the task is vague about what to do or where to start, or when it is a big multi-step job that needs a plan. Answer false for a clear, concrete task or errand, even if it is important or takes some effort.",
+  "weight": "How heavy is the newest to-do? Pick the level that fits best and follow the person's own choices for earlier to-dos. If it is urgent or costly to miss, it is heavy even when it is a single quick task. If it is a big multi-step job, it is heavy. Medium is for something that takes some effort or has a mild date, with nothing costly riding on it.",
+  "levels": [
+    "light: quick or easy, and nothing happens if it waits",
+    "medium: takes some effort, or has a date that matters a little, but is not urgent or costly to miss",
+    "heavy: urgent, costly to miss, or a big job, even when it is one concrete task"
+  ]
+}
