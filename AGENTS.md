@@ -29,7 +29,9 @@ pull request, watch it, fix what CI and the review find, and merge once the pers
 request. Merging needs a yes each time.
 
 ## Hard constraints
-- Loopback only. No accounts. Keep the Host and Origin guards.
+- Loopback only. No accounts. Keep the Host and Origin guards. The one deliberate exception is the
+  hosted copy for Matt (`docs/HOSTED.md`, decision 62): a Cloudflare Worker on a public hostname with
+  a single password login, which every route must check. It never holds the board's data.
 - `/healthz` returns exactly `status` and `version`.
 - Components never call `fetch`; `web/src/lib/api.ts` is the client. `internal/invariants` enforces it.
 - Never cache `/api` or `/healthz`. The worker is `@autumnsgrove/shell`, never hand-written.

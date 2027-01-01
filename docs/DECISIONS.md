@@ -151,3 +151,7 @@ Appended, never edited.
 65. 2027-01-01 (Autumn): the hosted copy's first build is complete: push notifications and the model
     helper included. The helper calls OpenRouter directly from the Worker, no Nova and no Lyra, and
     stays a helper with no tools and no agent loop (decisions 23 and 58).
+66. 2027-01-01 (Autumn): the hosted copy's login stays a small implementation of its own rather than
+    Better Auth. It is one password field with no sign-up, so most of Better Auth's surface would be
+    switched off, and what is left to own is small enough to test. Only the derived password hash is
+    ever stored.

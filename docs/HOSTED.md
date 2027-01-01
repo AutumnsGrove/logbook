@@ -47,8 +47,11 @@ stay anonymous.
 Kept as simple as it can be while still being safe on the public internet.
 
 - One password field, no username. One person, one credential.
-- The password is hashed with PBKDF2-SHA256 through WebCrypto (Workers has no native argon2) and the
-  hash lives in a Worker secret. It is set at setup, never in the repo or in a log.
+- The password is hashed with PBKDF2-SHA256 through WebCrypto (Workers has no native argon2) and
+  only that hash lives in a Worker secret. A small script in `worker/` reads the password from a
+  prompt and prints the hash; the plaintext is never stored, written down or committed.
+- Better Auth was weighed and not taken (decision 66): it expects an email and would have almost
+  everything switched off for one password field and no sign-up.
 - A correct password issues an opaque random token, stored as a row in D1. The cookie is
   `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=31536000`.
 - Because the token is a row, deleting it logs Matt out. Settings gets a **Log out** button that
@@ -91,8 +94,12 @@ backend for this: `internal/`, `cmd/` and the Docker deploy stay as they are.
 ## Open
 
 - The hostname, and the Worker and D1 names, chosen with `cf` at setup and kept out of the repo.
-- Which phone Matt has. An iPhone only gets push from a Home Screen install and needs the
-  close-and-reopen-twice refresh; Android Chrome is more forgiving. This decides how slice 5 is
-  proved.
-- Matt's password. Matt picks it with Autumn, and it goes into a Worker secret, never into a file or
-  a chat message.
+- Matt's password. Matt picks it with Autumn and types it into the hash script, so only the
+  derived hash reaches a Worker secret. The plaintext is never stored in a file or pasted into a chat
+  message.
+
+## Known
+
+- Matt's phone is an iPhone. Push only works from a Home Screen install, and a new deploy needs the
+  app closed and reopened twice before the new shell shows. Slice 5's proof and the setup checklist
+  both say so.

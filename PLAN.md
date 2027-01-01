@@ -7,19 +7,25 @@
 - Port: 8906 (reserved 2026-12-28)
 - People: Autumn and Arturo, each with their own install and data (`docs/COLLABORATION.md`); Matt, on the hosted copy (`docs/HOSTED.md`)
 - Platforms: Linux and Windows 11; iPhone and Android (`docs/PLATFORMS.md`)
-- Backend: Go
-- Frontend: SvelteKit
-- Data: tasks and their history in SQLite: irreplaceable
+- Backend: Go for the installs on a machine; TypeScript on a Cloudflare Worker for the hosted copy
+  (`docs/HOSTED.md`)
+- Frontend: SvelteKit, shared by both
+- Data: tasks and their history in SQLite on the installs and in D1 on the hosted copy: irreplaceable
 - Backup: Autumn's board backs up nightly to its own R2 bucket `logbook-backups` since 2026-12-31
   (`docs/BACKUP.md`). Arturo's Windows copy still needs its own bucket in his own Cloudflare account
-  (#28); keep to test data until it lands.
-- Exposure: loopback + tailscale serve
-- Identity lock: Host + Origin. Revisit before real data
+  (#28); keep to test data until it lands. The hosted copy backs up nightly to its own R2 bucket
+  (`docs/HOSTED.md`).
+- Exposure: loopback + tailscale serve for the installs; a custom Cloudflare hostname behind a single
+  password login for the hosted copy
+- Identity lock: Host + Origin on the installs, plus the session cookie on the hosted copy. Revisit
+  before real data
 - Outbound calls: Web Push to the phone's push service, only when notifications are on (a test,
   or one a day about what got done). With a model key: what is typed when adding, and weights chosen
   before, go to OpenRouter
-- Secrets: the Web Push key and each install's own model key, both optional, in `.env`
-- Models/providers: Nova (`github.com/AutumnsGrove/nova`) to OpenRouter, capped at $5 a month;
+- Secrets: the Web Push key and each install's own model key, both optional, in `.env` on the
+  installs; Worker secrets (including one password hash) on the hosted copy
+- Models/providers: Nova (`github.com/AutumnsGrove/nova`) to OpenRouter on the installs, direct
+  OpenRouter calls on the hosted copy, capped at $5 a month each;
   `typesafe/jev-1.16` judges weight and whether to ask (decision 56),
   `deepseek/deepseek-v4.1-flash-1214` runs the interview (decision 59)
 - Irreversible actions in the UI: deleting anything confirms first

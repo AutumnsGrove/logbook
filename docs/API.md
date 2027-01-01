@@ -7,7 +7,9 @@ its row here.
 
 Rules for all of them:
 
-- Loopback and the tailnet only. The Host and Origin guards apply to everything except `/healthz`.
+- Loopback and the tailnet only for the installs on a machine. The hosted copy (`docs/HOSTED.md`)
+  serves this same contract on a public hostname behind its one password login, checked on every
+  route but `/healthz`. The Host and Origin guards apply to everything except `/healthz`.
 - Nothing under `/api` or `/healthz` is ever cached (`Cache-Control: no-store`).
 - Times are UTC ISO 8601 strings. Ids are unique across installs, never a bare row counter.
 - A refused request replies plain text saying how to fix it; the client shows that text as the
