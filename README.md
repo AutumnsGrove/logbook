@@ -74,6 +74,7 @@ as the tab icon and the Home Screen icon.
 | `tools/task/` | checks, builds and the dev stack, on Linux and Windows |
 | `bench/weighting/` | synthetic cases, candidate prompts and results for the weighting benchmark |
 | `tools/bench/` | run a prompt against the real decision model |
+| `.agents/skills/` | project skills, including `weighting-bench` for the hill climb |
 
 ## Check it
     go run ./tools/task check
