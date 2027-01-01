@@ -193,15 +193,6 @@ type Reading struct {
 	Weight int `json:"weight"`
 }
 
-var levels = []string{
-	"light: quick or easy, and nothing happens if it waits",
-	"medium: takes some effort, or has a date that matters a little",
-	"heavy: urgent, costly to miss, or a big job",
-}
-
-// Above this the person is asked. Leaning high keeps plain errands from being nagged about.
-const askAt = 0.6
-
 // Read judges one new to-do.
 func (a *Assistant) Read(ctx context.Context, text, today string) (Reading, error) {
 	if a == nil {
@@ -220,32 +211,9 @@ func (a *Assistant) Read(ctx context.Context, text, today string) (Reading, erro
 	if err != nil {
 		return Reading{}, err
 	}
-	state := fmt.Sprintf("Today is %s %s. A person is adding this to their own to-do list:\n%s",
-		day.Weekday(), today, strings.TrimSpace(text))
-	if len(examples) > 0 {
-		state += "\n\nWeights this person chose for earlier to-dos:"
-		for _, e := range examples {
-			state += fmt.Sprintf("\n- %q: %s", e.Title, strings.SplitN(levels[min(e.Weight, 3)-1], ":", 2)[0])
-		}
-	}
 	ctx, cancel := context.WithTimeout(ctx, decideTimeout)
 	defer cancel()
-	res, err := a.decider.Decide(ctx, decide.Request{
-		Model: a.cfg.DecisionModel,
-		State: state,
-		Questions: map[string]decide.Question{
-			"needs_questions": {
-				Kind: decide.KindNoul,
-				Instructions: "Is the newest to-do so vague or big that one short follow-up question would help " +
-					"before writing it down? A plain, concrete errand needs none.",
-			},
-			"weight": {
-				Kind:         decide.KindScore,
-				Instructions: "How heavy is the newest to-do? Follow the person's own choices for similar things.",
-				Levels:       levels,
-			},
-		},
-	})
+	res, err := a.decider.Decide(ctx, BuildRead(a.cfg.DecisionModel, DefaultPrompt, text, day, examples))
 	if res != nil {
 		a.record(ctx, "read", a.cfg.DecisionModel, res.Usage)
 	}
@@ -253,10 +221,7 @@ func (a *Assistant) Read(ctx context.Context, text, today string) (Reading, erro
 		slog.Warn("decision model", "err", err)
 		return Reading{}, ErrModel
 	}
-	return Reading{
-		NeedsQuestions: res.Answers["needs_questions"].Noul >= askAt,
-		Weight:         1 + int(res.Answers["weight"].Score+0.5),
-	}, nil
+	return ParseReading(res), nil
 }
 
 // Turn is one line of the interview: "you" is the person, "app" is Logbook.
