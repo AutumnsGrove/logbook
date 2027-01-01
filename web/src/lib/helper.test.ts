@@ -42,6 +42,11 @@ describe('the interview', () => {
     expect(talk.notes).toContain('The tins are heavy');
     expect(talk.bubbles).toHaveLength(4);
   });
+  it('still reads a date typed just as the model drops out', async () => {
+    let talk = await begin(up, 'sort out the garage', today);
+    talk = await reply(down, talk, 'by friday', today);
+    expect(talk.due).toBe('2031-01-10');
+  });
   it('starts by rules when the model is down', async () => {
     const talk = await begin(down, 'sort out the garage', today);
     expect(talk.bubbles.at(-1)?.text).toBe('When do you need it done by?');

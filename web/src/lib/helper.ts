@@ -87,5 +87,7 @@ export async function reply(
       // The rules take the reply instead.
     }
   }
-  return answer(talk, said, today);
+  const next = answer(talk, said, today);
+  // After a model's turn the rules cannot tell what was asked, so look for a date in any reply.
+  return { ...next, due: readDue(said, today).due ?? next.due };
 }

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -433,5 +434,14 @@ func mostlySaid(text string, said []string) bool {
 			}
 		}
 	}
-	return total == 0 || found*3 >= total*2
+	if total > 0 {
+		return found*3 >= total*2
+	}
+	// Nothing long to judge by, so every word has to be one they typed.
+	for _, w := range words(text) {
+		if !slices.Contains(said, w) {
+			return false
+		}
+	}
+	return true
 }
