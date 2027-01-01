@@ -42,12 +42,14 @@ async function modelTurn(model: Models, talk: Interview, today: string): Promise
   const got = await model.interview(today, turns);
   const said = talk.bubbles.filter((b) => b.who === 'you').map((b) => b.text);
   // Dates come from the words, read here, so a model can never invent one.
-  const read = said.map((text) => readDue(text, today).due).findLast(Boolean);
+  const read = said.map((text) => readDue(text, today).due).find(Boolean);
   return {
     ...talk,
     asked: 'more',
+    byModel: true,
     title: got.title,
-    due: read || talk.due,
+    // The first date given stays: a later one is usually about a step.
+    due: talk.due || read,
     first: got.first_step || talk.first,
     notes: got.notes ? got.notes.split('\n') : talk.notes,
     bubbles: [...talk.bubbles, { who: 'app', text: got.question || enough }],
@@ -88,6 +90,7 @@ export async function reply(
     }
   }
   const next = answer(talk, said, today);
-  // After a model's turn the rules cannot tell what was asked, so look for a date in any reply.
-  return { ...next, due: readDue(said, today).due ?? next.due };
+  if (!talk.byModel) return next;
+  // The model may have asked when, which the rules cannot tell, so look for a date if none is set.
+  return { ...next, byModel: false, due: next.due ?? readDue(said, today).due };
 }

@@ -112,6 +112,8 @@ export type Bubble = { who: 'you' | 'app'; text: string };
 export type Interview = {
   bubbles: Bubble[];
   asked: 'due' | 'first' | 'more';
+  /** The last question was the model's, so the rules do not know what it asked. */
+  byModel?: boolean;
   title: string;
   due?: string;
   first?: string;
