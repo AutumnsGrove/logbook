@@ -139,12 +139,12 @@ func Run(ctx context.Context, decider decide.Decider, cases []Case, opt Options)
 		Predictions:     preds,
 		Cases:           selected,
 	}
-	devPreds := filterSplit(preds, SplitDev)
-	if len(devPreds) == 0 {
-		devPreds = preds
-	}
-	if best, ok := BestThreshold(Thresholds(devPreds)); ok {
-		report.BestDevCut = &best
+	// Only a run with dev cases may suggest a dev calibration cut. A holdout-only
+	// run must not leak its sweep into a field named for dev.
+	if devPreds := filterSplit(preds, SplitDev); len(devPreds) > 0 {
+		if best, ok := BestThreshold(Thresholds(devPreds)); ok {
+			report.BestDevCut = &best
+		}
 	}
 	return report, nil
 }
