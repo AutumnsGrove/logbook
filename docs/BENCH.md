@@ -102,6 +102,13 @@ model. It is never part of CI. The scoring and loader tests are:
 When the case set changes, row scores are not comparable with older rows. Record the case count in
 the table.
 
+## Bringing another agent
+
+Point it at `.agents/skills/weighting-bench/SKILL.md` (Claude Code finds the same skill through
+`.claude/skills/weighting-bench/SKILL.md`). The skill covers the inputs, key handling, the numbered
+steps, keep or drop rule, and promotion. Give it the model id and prompt file to start from when
+they differ from production.
+
 ## Adding cases or another prompt
 
 - Cases: add to `bench/weighting/cases.json` and run `go test ./internal/weightbench`. It checks
