@@ -1,6 +1,10 @@
 package assist_test
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +21,23 @@ func TestDefaultPromptIsUsable(t *testing.T) {
 	}
 	if len(assist.DefaultPrompt.Levels) != 3 {
 		t.Fatalf("levels: %d", len(assist.DefaultPrompt.Levels))
+	}
+}
+
+// The promoted prompt is also a file in the benchmark, so the same wording can be
+// copied and changed as the next candidate.
+func TestDefaultPromptMatchesItsBenchmarkFile(t *testing.T) {
+	path := filepath.Join("..", "..", "bench", "weighting", "prompts", assist.DefaultPrompt.Name+".json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	var fromFile assist.Prompt
+	if err := json.Unmarshal(data, &fromFile); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(fromFile, assist.DefaultPrompt) {
+		t.Fatalf("DefaultPrompt and %s differ:\nfile: %+v\ncode: %+v", path, fromFile, assist.DefaultPrompt)
 	}
 }
 

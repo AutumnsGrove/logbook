@@ -138,30 +138,24 @@ func TestRunStopsOnABadCall(t *testing.T) {
 
 func TestRunRefusesBadOptions(t *testing.T) {
 	good := Options{Model: "vendor/model", Prompt: assist.DefaultPrompt, Repeat: 1, Concurrency: 1}
-	cases := testCases()
+	all := testCases()
+	devOnly := []Case{{ID: "only-dev", Split: SplitDev, Today: "2027-01-04", Text: "x", Weight: 1, Because: "y"}}
 	for _, tc := range []struct {
-		name string
-		edit func(*Options)
+		name  string
+		cases []Case
+		edit  func(*Options)
 	}{
-		{"no model", func(o *Options) { o.Model = "" }},
-		{"bad prompt", func(o *Options) { o.Prompt.Levels = nil }},
-		{"no repeat", func(o *Options) { o.Repeat = 0 }},
-		{"no concurrency", func(o *Options) { o.Concurrency = 0 }},
-		{"bad split", func(o *Options) { o.Split = "train" }},
-		{"empty split", func(o *Options) { o.Split = SplitHoldout }},
+		{"no model", all, func(o *Options) { o.Model = "" }},
+		{"bad prompt", all, func(o *Options) { o.Prompt.Levels = nil }},
+		{"no repeat", all, func(o *Options) { o.Repeat = 0 }},
+		{"no concurrency", all, func(o *Options) { o.Concurrency = 0 }},
+		{"bad split", all, func(o *Options) { o.Split = "train" }},
+		{"empty split", devOnly, func(o *Options) { o.Split = SplitHoldout }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			o := good
 			tc.edit(&o)
-			if tc.name == "empty split" {
-				o.Split = SplitHoldout
-				cases := []Case{{ID: "only-dev", Split: SplitDev, Today: "2027-01-04", Text: "x", Weight: 1, Because: "y"}}
-				if _, err := Run(context.Background(), &fakeDecider{}, cases, o); err == nil {
-					t.Fatal("accepted an empty split")
-				}
-				return
-			}
-			if _, err := Run(context.Background(), &fakeDecider{}, cases, o); err == nil {
+			if _, err := Run(context.Background(), &fakeDecider{}, tc.cases, o); err == nil {
 				t.Fatal("accepted")
 			}
 		})
