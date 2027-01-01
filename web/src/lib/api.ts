@@ -274,7 +274,6 @@ export type Turn = { who: 'you' | 'app'; text: string };
 export type Draft = {
   question: string;
   title: string;
-  due_on?: string;
   first_step?: string;
   notes?: string;
 };

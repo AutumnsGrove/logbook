@@ -236,9 +236,10 @@ Body `{"text": "...", "today": "YYYY-MM-DD"}`, text up to 500 characters. Replie
 
 ### `POST /api/assist/interview`
 Body `{"today", "turns": [{"who": "you", "text": "..."}]}`: up to 12 lines, the first yours, the
-rest `you` or `app`. Replies `{"question", "title", "due_on", "first_step", "notes"}`. An empty
+rest `you` or `app`. Replies `{"question", "title", "first_step", "notes"}`. An empty
 `question` means there is nothing more to ask; after three it is always empty. Title, step and notes
-are held to the words you typed, and a date is dropped when those words name no day.
+are held to the words you typed. It never gives a date: the browser reads
+dates from your words.
 
 Errors: 400 bad input; 503 no key, switched off, or the cap is spent; 502 the model failed.
 

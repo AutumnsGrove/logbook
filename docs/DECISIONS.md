@@ -128,3 +128,7 @@ Appended, never edited.
 58. 2026-12-31 (the agent, to overrule): the helper has no tools and no agent loop (decision 23), no
     embeddings, and writes nothing. Its drafts are held to the person's own words, and settings has a
     switch to turn it off. This replaces the stand-in of decision 52 when a key is set.
+59. 2027-01-01 (Autumn): the interview uses the latest DeepSeek model, today
+    `deepseek/deepseek-v4.1-flash-1214`. This replaces the chat model in decision 56. DeepSeek offers
+    no decision model, so `typesafe/jev-1.16` still judges weight and whether to ask.
+60. 2027-01-01 (Autumn): dates are read on the device from your own words, never taken from a model.
