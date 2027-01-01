@@ -8,7 +8,7 @@ his can host anything. This is the plan for a third deployment, the **hosted cop
 Cloudflare in Autumn's account and that she looks after. It is his own logbook: his data, his login,
 his address. He never sees Autumn's.
 
-Decisions 62 to 65 record the choices below.
+Decisions 62 to 66 record the choices below.
 
 ## What this is and is not
 
@@ -102,4 +102,4 @@ backend for this: `internal/`, `cmd/` and the Docker deploy stay as they are.
 
 - Matt's phone is an iPhone. Push only works from a Home Screen install, and a new deploy needs the
   app closed and reopened twice before the new shell shows. Slice 5's proof and the setup checklist
-  both say so.
+  (slice 1 adds it as `docs/HOSTED-SETUP.md`) both say so.
