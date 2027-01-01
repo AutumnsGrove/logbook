@@ -33,7 +33,7 @@ describe('the interview', () => {
     talk = await reply(up, talk, 'by friday, after I move the tins', today);
     expect(talk.bubbles.at(-1)?.text).toBe('Got it. Ready when you are.');
     expect(talk.first).toBe('move the tins');
-    // The model missed the date, so the words are read on the device.
+    // The date is read from the words on the device, never from the model.
     expect(talk.due).toBe('2031-01-10');
   });
   it('carries on by rules when the model drops out, losing nothing', async () => {

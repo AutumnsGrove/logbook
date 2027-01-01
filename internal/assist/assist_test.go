@@ -153,7 +153,7 @@ func TestInterviewKeepsThePersonsOwnWords(t *testing.T) {
 	if !strings.Contains(f.sent[0], "2031-01-06") || !strings.Contains(f.sent[0], "Monday") {
 		t.Fatal("the model needs today's date")
 	}
-	// Invented words and a date that is not one are dropped (decision 23).
+	// Invented words are dropped (decision 23).
 	f.chat = `{"question":"","title":"Declutter and reorganize your workshop space","due_on":"soon",` +
 		`"first_step":"Buy shelving units","notes":"the old paint tins"}`
 	turns = append(turns, assist.Turn{Who: "app", Text: "Anything first?"}, assist.Turn{Who: "you", Text: "move the old paint tins"})
@@ -161,7 +161,7 @@ func TestInterviewKeepsThePersonsOwnWords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Title != "Sort out the garage" || got.DueOn != "" || got.FirstStep != "" || got.Notes != "the old paint tins" {
+	if got.Title != "Sort out the garage" || got.FirstStep != "" || got.Notes != "the old paint tins" {
 		t.Fatalf("got %+v", got)
 	}
 }
@@ -184,49 +184,18 @@ func TestInterviewStopsAskingAfterThreeQuestions(t *testing.T) {
 	}
 }
 
-func TestADateTheyNeverGaveIsDropped(t *testing.T) {
+// The device reads dates from the words, so a model can never invent one.
+func TestTheModelsDateIsNeverUsed(t *testing.T) {
 	f := &fake{chat: `{"question":"","title":"Sort out the garage","due_on":"2031-01-15"}`}
 	a, _ := setup(t, f, 5)
-	for words, keep := range map[string]bool{
-		"sort out the garage":                 false,
-		"sort out the garage, it is a mess":   false,
-		"sort out the garage by wednesday":    true,
-		"sort out the garage in two weeks":    true,
-		"sort out the garage before the 15th": true,
-		"sort out the garage in January":      true,
-		"sort out the garage tomorrow":        true,
-		"buy 2 apples":                        false,
-		"clear 3 emails from room 101":        false,
-		"may need to sort out the garage":     false,
-		"May need to sort out the garage":     false,
-		"sort out the garage in May":          true,
-		"sort out the garage by may":          true,
-		"sort out the garage, May 5":          true,
-		"sort out the garage in Aug":          true,
-		"sort out the garage on 15/1":         true,
-		"sort out the garage 2031-01-15":      true,
-		"sort out the garage by the 15":       true,
-		"sort out the garage on 15":           true,
-		"this may take me 2 days off":         true,
-		"this may be a mess":                  false,
-		"sort out the garage in Mar":          true,
-		"sort out the garage next May":        true,
-		"sort out the garage, due May":        true,
-		"sort out the garage May 2031":        true,
-		"clear the 3 shelves from room 101":   false,
-		"put the boxes on 2 shelves":          false,
-		"get it lifted by 3 people":           false,
-		"sort out the garage by the 15, ok":   true,
-		"sort out the garage next may":        true,
-		"sort out the garage, due may":        true,
-		"sort out the garage early May":       true,
-		"sort out the garage late may":        true,
-		"sort out the garage mid-May":         true,
-	} {
-		got, err := a.Interview(context.Background(), "2031-01-06", []assist.Turn{{Who: "you", Text: words}})
-		if err != nil || (got.DueOn != "") != keep {
-			t.Errorf("%q: got %q %v", words, got.DueOn, err)
-		}
+	got, err := a.Interview(context.Background(), "2031-01-06",
+		[]assist.Turn{{Who: "you", Text: "sort out the garage by friday"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(got)
+	if err != nil || strings.Contains(string(body), "2031") {
+		t.Fatalf("got %s %v", body, err)
 	}
 }
 
@@ -256,18 +225,5 @@ func TestCallsInFlightCountAgainstTheCap(t *testing.T) {
 	close(release)
 	if err := <-first; err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestADayAtTheEndOfAnEarlierReplyStillCounts(t *testing.T) {
-	a, _ := setup(t, &fake{chat: `{"question":"","title":"Sort out the garage","due_on":"2031-01-15"}`}, 5)
-	turns := []assist.Turn{
-		{Who: "you", Text: "sort out the garage by the 15"},
-		{Who: "app", Text: "Anything first?"},
-		{Who: "you", Text: "move the tins"},
-	}
-	got, err := a.Interview(context.Background(), "2031-01-06", turns)
-	if err != nil || got.DueOn != "2031-01-15" {
-		t.Fatalf("got %+v %v", got, err)
 	}
 }

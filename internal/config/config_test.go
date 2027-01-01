@@ -93,7 +93,7 @@ func TestWithFileRefuses(t *testing.T) {
 func TestModelSettings(t *testing.T) {
 	c, err := from(nil)
 	if err != nil || c.ModelKey != "" || c.ModelCapUSD != 5 || !c.ModelZDR ||
-		c.DecisionModel != "typesafe/jev-1.16" || c.ChatModel != "openai/gpt-6-luna" ||
+		c.DecisionModel != "typesafe/jev-1.16" || c.ChatModel != "deepseek/deepseek-v4.1-flash-1214" ||
 		c.ModelBaseURL != "https://openrouter.ai/api/v1" {
 		t.Fatalf("got %+v %v", c, err)
 	}

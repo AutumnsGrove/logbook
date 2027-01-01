@@ -59,7 +59,7 @@ func From(getenv func(string) string) (Config, error) {
 		ModelKey:      strings.TrimSpace(getenv("LOGBOOK_MODEL_KEY")),
 		ModelBaseURL:  or("LOGBOOK_MODEL_URL", "https://openrouter.ai/api/v1"),
 		DecisionModel: or("LOGBOOK_DECISION_MODEL", "typesafe/jev-1.16"),
-		ChatModel:     or("LOGBOOK_CHAT_MODEL", "openai/gpt-6-luna"),
+		ChatModel:     or("LOGBOOK_CHAT_MODEL", "deepseek/deepseek-v4.1-flash-1214"),
 	}
 	var err error
 	c.ModelCapUSD, err = strconv.ParseFloat(or("LOGBOOK_MODEL_CAP_USD", "5"), 64)

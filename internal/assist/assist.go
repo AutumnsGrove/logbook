@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -269,7 +268,6 @@ type Turn struct {
 type Draft struct {
 	Question  string `json:"question"`
 	Title     string `json:"title"`
-	DueOn     string `json:"due_on,omitempty"`
 	FirstStep string `json:"first_step,omitempty"`
 	Notes     string `json:"notes,omitempty"`
 }
@@ -278,10 +276,9 @@ const system = `You help one person turn their own words into one to-do. You nev
 Reply with one JSON object and nothing else, with these string fields:
 "question": one short, plain follow-up question, or "" when you have enough. Ask about one thing at a time: when it is due, or what has to happen first.
 "title": a short title made from the person's own words.
-"due_on": the date as YYYY-MM-DD if they gave one, else "".
 "first_step": what they said has to happen first, in their words, else "".
 "notes": anything else worth keeping, in their words, else "".
-Never invent a date, a step or a detail. No em dashes and no emoji.`
+Never invent a date, a step or a detail. Dates are read elsewhere: never work one out. No em dashes and no emoji.`
 
 var draftSchema = map[string]any{
 	"type": "json_schema",
@@ -291,27 +288,15 @@ var draftSchema = map[string]any{
 		"schema": map[string]any{
 			"type":                 "object",
 			"additionalProperties": false,
-			"required":             []string{"question", "title", "due_on", "first_step", "notes"},
+			"required":             []string{"question", "title", "first_step", "notes"},
 			"properties": map[string]any{
 				"question":   map[string]any{"type": "string"},
 				"title":      map[string]any{"type": "string"},
-				"due_on":     map[string]any{"type": "string"},
 				"first_step": map[string]any{"type": "string"},
 				"notes":      map[string]any{"type": "string"},
 			},
 		},
 	},
-}
-
-// calendar spells out the coming days, because small models are poor at counting them.
-func calendar(day time.Time) string {
-	var b strings.Builder
-	b.WriteString("The coming days, for reading dates:\n")
-	for i := 1; i <= 14; i++ {
-		d := day.AddDate(0, 0, i)
-		fmt.Fprintf(&b, "%s %s\n", d.Weekday(), d.Format("2006-01-02"))
-	}
-	return b.String()
 }
 
 // Interview takes the talk so far and returns the draft and the next question.
@@ -340,15 +325,14 @@ func (a *Assistant) Interview(ctx context.Context, today string, turns []Turn) (
 			continue
 		}
 		fmt.Fprintf(&talk, "Person: %s\n", line)
-		// One reply to a line, so where each ends is still known.
-		own.WriteString(line + "\n")
+		own.WriteString(line + " ")
 	}
 	release, refused := a.reserve(ctx, chatHold)
 	if refused != nil {
 		return Draft{}, refused
 	}
 	defer release()
-	prompt := fmt.Sprintf("Today is %s %s.\n%s\n%s", day.Weekday(), today, calendar(day), talk.String())
+	prompt := fmt.Sprintf("Today is %s %s.\n\n%s", day.Weekday(), today, talk.String())
 	if asked >= maxQuestions {
 		prompt += "\nYou have asked enough. Leave \"question\" empty."
 	}
@@ -393,21 +377,6 @@ func parse(reply string) (Draft, error) {
 	return d, nil
 }
 
-// dated finds words that can name a day. Without one, a date from the model is invented. A bare
-// number is not one, and "may" only counts where it reads as the month.
-var dated = regexp.MustCompile(`(?im:` +
-	`\b(today|tonight|tomorrow|day|days|week|weeks|weekend|fortnight|month|months|year)\b|` +
-	`\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|` +
-	`\b(january|february|march|april|june|july|august|september|october|november|december)\b|` +
-	`\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|` +
-	`\b\d{1,2}(st|nd|rd|th)\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}\b|` +
-	`\b(in|by|before|until|of|next|due|from|on|early|late|mid)[ -]may\b|` +
-	`\bmay (\d{1,2}|\d{4})\b|\b\d{1,2} may\b|` +
-	// Capitalized here, so "this may be a mess" is still not a month.
-	`\bthis (?-i:May)\b|` +
-	// A bare day of the month, only where the phrase ends: "on 2 shelves" is a count.
-	`\b(by|on|before|until) (the )?\d{1,2}[ \t]*($|[.,;!?)]))`)
-
 // clean holds a model's draft to the rules, since a prompt is only a request.
 func clean(d Draft, first, own string, asked int) Draft {
 	line := func(s string, limit int) string {
@@ -431,9 +400,6 @@ func clean(d Draft, first, own string, asked int) Draft {
 	d.Title = sentence(d.Title)
 	d.FirstStep = ownWords(line(d.FirstStep, 500))
 	d.Notes = ownWords(line(d.Notes, 2000))
-	if _, err := time.Parse("2006-01-02", d.DueOn); err != nil || !dated.MatchString(own) {
-		d.DueOn = ""
-	}
 	return d
 }
 

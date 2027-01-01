@@ -47,7 +47,7 @@ your copy has backups. The rest is in [PLAN.md](PLAN.md).
 | `LOGBOOK_MODEL_KEY` | none | this install's own OpenRouter key; empty means no model |
 | `LOGBOOK_MODEL_CAP_USD` | `5` | most the models may cost in a month (UTC), then they pause |
 | `LOGBOOK_DECISION_MODEL` | `typesafe/jev-1.16` | judges weight and whether to ask a question |
-| `LOGBOOK_CHAT_MODEL` | `openai/gpt-6-luna` | runs the short interview |
+| `LOGBOOK_CHAT_MODEL` | `deepseek/deepseek-v4.1-flash-1214` | runs the short interview |
 | `LOGBOOK_MODEL_ZDR` | `true` | only providers that keep no data |
 | `LOGBOOK_MODEL_URL` | `https://openrouter.ai/api/v1` | another OpenRouter-compatible address |
 | `LOGBOOK_BACKUP_REMOTE` | `r2logbook:logbook-backups` | nightly backup target (an rclone remote; its credentials stay in rclone's config) |

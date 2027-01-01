@@ -41,13 +41,13 @@ async function modelTurn(model: Models, talk: Interview, today: string): Promise
   const turns: Turn[] = talk.bubbles.map(({ who, text }) => ({ who, text }));
   const got = await model.interview(today, turns);
   const said = talk.bubbles.filter((b) => b.who === 'you').map((b) => b.text);
-  // Small models are poor at dates, so the words are read here when it finds none.
+  // Dates come from the words, read here, so a model can never invent one.
   const read = said.map((text) => readDue(text, today).due).findLast(Boolean);
   return {
     ...talk,
     asked: 'more',
     title: got.title,
-    due: got.due_on || read || talk.due,
+    due: read || talk.due,
     first: got.first_step || talk.first,
     notes: got.notes ? got.notes.split('\n') : talk.notes,
     bubbles: [...talk.bubbles, { who: 'app', text: got.question || enough }],
