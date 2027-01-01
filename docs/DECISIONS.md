@@ -135,3 +135,19 @@ Appended, never edited.
 61. 2027-01-01 (Autumn): the weighting prompt is scored against the synthetic case set in
     `bench/weighting` (dev and holdout), and a new wording is promoted only when both splits improve.
     The first promoted wording is v4 (`docs/BENCH.md`).
+62. 2027-01-01 (Autumn): a third deployment, the hosted copy for Matt, in this repo: a Cloudflare
+    Worker with D1 in Autumn's account, and a second implementation of `docs/API.md` in TypeScript
+    rather than a port of the Go backend. Matt has no always-on machine and is not a developer, so
+    nothing of his can host it. He gets his own data, login and address, never Autumn's logbook. The
+    installs on a machine stay loopback, `tailscale serve` and no accounts (`docs/HOSTED.md`).
+63. 2027-01-01 (Autumn): the hosted copy's login is one password field, no username. A
+    PBKDF2-SHA256 hash through WebCrypto in a Worker secret, and a one-year cookie carrying an opaque
+    session token whose D1 row is what revokes it. Rate-limited, with the same-origin check kept on
+    state-changing requests.
+64. 2027-01-01 (Autumn): the hosted copy lives on a custom hostname in Autumn's Cloudflare zone,
+    every Cloudflare step goes through the `cf` CLI, and GitHub Actions deploys the Worker on each
+    merge to `main`. Its model key is Autumn's, separate from the board's, with its own monthly cap.
+    Backups are a nightly Cron Trigger export to R2; D1 Time Travel is a second line, not the backup.
+65. 2027-01-01 (Autumn): the hosted copy's first build is complete: push notifications and the model
+    helper included. The helper calls OpenRouter directly from the Worker, no Nova and no Lyra, and
+    stays a helper with no tools and no agent loop (decisions 23 and 58).
