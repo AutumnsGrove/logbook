@@ -1,0 +1,21 @@
+{
+  "name": "logbook-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "dry-run": "wrangler deploy --dry-run --outdir dist",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261229.1",
+    "typescript": "~6.0.3",
+    "vitest": "~5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "packageManager": "pnpm@10.32.1"
+}
