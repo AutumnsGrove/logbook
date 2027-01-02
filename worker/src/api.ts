@@ -1,6 +1,6 @@
 // Everything under /api. Only /api/login is open: the rest needs a live session (decision 63).
+import { assistRoutes } from './assist/routes';
 import { backupRoutes } from './backup';
-import { absentRoutes } from './data/absent';
 import { goalRoutes } from './data/goals';
 import { journalRoutes } from './data/journal';
 import { kindRoutes } from './data/kinds';
@@ -11,6 +11,7 @@ import { pushRoutes } from './push/routes';
 import { notAllowed, plain, reads, withHeaders } from './reply';
 import { route, type Route } from './router';
 import { clearedCookie, endSession, session } from './session';
+import { updateRoutes } from './update';
 
 /** Host and port, as in internal/server: another port is another app. */
 function sameOrigin(request: Request): boolean {
@@ -35,7 +36,8 @@ const signedInRoutes = (key: string): Route[] => [
   ...journalRoutes,
   ...backupRoutes,
   ...pushRoutes,
-  ...absentRoutes,
+  ...assistRoutes,
+  ...updateRoutes,
 ];
 
 export async function api(request: Request, env: Env, now: Date): Promise<Response> {

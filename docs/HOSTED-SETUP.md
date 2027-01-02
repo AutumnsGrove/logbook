@@ -145,6 +145,25 @@ An iPhone only sends notifications to an app on the Home Screen.
 
 After a deploy, close the app completely and open it **twice** before the new version shows.
 
+## 10. Turn the model helper on
+Make a **new OpenRouter key for this copy**, not the board's, so its use has its own bill. Give it a
+credit limit at OpenRouter as a second stop. Then:
+
+    cf workers secrets update LOGBOOK_MODEL_KEY --worker <worker name> --type secret_text --text "$(
+      read -rs -p 'OpenRouter key: ' key; printf %s "$key")"
+
+The Worker stops at **$5 a month** (UTC) by its own count; adding by hand goes on working. To change
+that or a model, set `LOGBOOK_MODEL_CAP_USD`, `LOGBOOK_DECISION_MODEL` or `LOGBOOK_CHAT_MODEL` as
+secrets the same way (a plain variable set in the dashboard is lost at the next deploy).
+
+**What goes to the provider** (tell Matt): what he types when adding a to-do, today's date, up to
+eight titles with weights he chose before, and the lines of a short interview if he takes one. Only
+providers that keep no data are used (`LOGBOOK_MODEL_ZDR`, on unless set to `false`). **Settings**,
+"Let the model help", turns it all off.
+
+Then add something vague such as "sort out the garage" and check that a question comes back, and that
+**Settings** shows a few tenths of a cent spent.
+
 ## Try it on your own machine first
 No account is needed:
 

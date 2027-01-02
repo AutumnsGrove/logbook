@@ -16,6 +16,12 @@ declare namespace Cloudflare {
     VERSION: string;
     LOGBOOK_PASSWORD_HASH?: string;
     LOGBOOK_VAPID_KEY?: string;
+    LOGBOOK_MODEL_KEY?: string;
+    LOGBOOK_MODEL_CAP_USD?: string;
+    LOGBOOK_MODEL_ZDR?: string;
+    LOGBOOK_MODEL_URL?: string;
+    LOGBOOK_DECISION_MODEL?: string;
+    LOGBOOK_CHAT_MODEL?: string;
     TEST_MIGRATIONS: import('cloudflare:test').D1Migration[];
   }
 }

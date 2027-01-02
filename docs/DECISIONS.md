@@ -192,3 +192,11 @@ Appended, never edited.
     The Worker secret is `private.public`, because WebCrypto cannot derive the public half, so it is
     not interchangeable with the board's key. A Cron Trigger every quarter hour applies the board's
     nudge rules (decision 54), so a notification can be up to 15 minutes later than the board's.
+72. 2027-01-02 (the agent, for Autumn to overrule): details of the hosted helper. The cap is held
+    in D1, because Worker instances share no memory: a call's likely cost is a row made only while
+    the month is under the cap, then replaced by the real cost or removed if the provider did not
+    answer. The interview is one plain request rather than a stream. Models, cap and ZDR are
+    optional secrets with the board's names and defaults. Parity with the board is held by tests:
+    the prompt byte for byte, and the weighting request compared with what Nova sends. The
+    weighting bench was not replayed against a real model, which would have spent money on a real
+    account; since the request is the same, its scores should carry over.
