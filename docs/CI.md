@@ -1,8 +1,9 @@
 # CI
 
-`ci.yml` on pushes to `main` and pull requests: `go`, `web`, `e2e`, `guard`, `windows`. Each step
+`ci.yml` on pushes to `main` and pull requests: `go`, `web`, `worker`, `e2e`, `guard`, `windows`. Each step
 calls `tools/task`, except the lint action, staticcheck and installing the test browsers. `docker-publish.yml` on `main`
-builds both architectures, scans with Trivy and only then moves `:latest`. `pi-review.yml` reviews
+builds both architectures, scans with Trivy and only then moves `:latest`. `worker-deploy.yml` on
+`main` deploys the hosted copy, and does nothing while its Cloudflare token is missing. `pi-review.yml` reviews
 pull requests and needs its API key secret. It reviews any non-bot author's branch in this repo,
 not forks or drafts.
 
