@@ -25,5 +25,11 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Where the nightly backup goes (src/backup.ts): this copy's own bucket.
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "logbook-hosted-backups" }],
+  // Every night at 08:20 UTC, the small hours in the Americas.
+  "triggers": { "crons": ["20 8 * * *"] },
+  // So that a failed night can be read in the dashboard's logs. Errors only, never what was typed.
+  "observability": { "enabled": true },
   "vars": { "VERSION": "dev" }
 }

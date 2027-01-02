@@ -17,7 +17,6 @@ export const absentRoutes: Route[] = [
   ['GET', '/api/update', async () => ok({ hosted: true, installed: false, pending: false })],
   ['POST', '/api/update/check', noUpdating],
   ['POST', '/api/update/apply', noUpdating],
-  ['GET', '/api/backup', async () => ok({})],
   ['GET', '/api/push', async () => ok({ enabled: false })],
   ['POST', '/api/push/subscribe', noPush],
   ['POST', '/api/push/unsubscribe', noPush],

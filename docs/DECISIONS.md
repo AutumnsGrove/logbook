@@ -179,3 +179,11 @@ Appended, never edited.
     the app hides it. The board's browser journeys also run against the Worker
     (`go run ./tools/task e2e-hosted`, over local HTTPS), so the two backends cannot drift apart
     unnoticed.
+70. 2027-01-02 (the agent, for Autumn to overrule): details of the hosted backup. A Worker cannot
+    ask D1 for an export without an account token, so it writes the SQL itself through its binding:
+    the schema (with the migration record, so a restored copy is not migrated twice), every row from
+    one batch, and the indexes. Sessions and password-try counts are left out. One file a day at
+    08:20 UTC, newest 30 kept, counted only after it reads back with the same size and SHA-256; a
+    file that does not is deleted. A database with no tables is refused. Restoring loads the file
+    with `wrangler d1 execute --file`, the one step `cf` has no command for. Nothing alerts on a
+    failed night beyond the Worker's logs (turned on for this) and the date in Settings.

@@ -27,7 +27,7 @@ bodies, status codes and sentences, on D1. Only these answer differently:
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | only here |
 | `GET /api/update` | `{"hosted": true, "installed": false, "pending": false}` |
 | `POST /api/update/check`, `POST /api/update/apply` | 409, in plain words: it updates itself |
-| `GET /api/backup` | `{}` until the hosted backups are built |
+| `GET /api/backup` | the last night the Worker's own export was read back from its bucket |
 | `GET /api/push`, `POST /api/push/*` | `{"enabled": false}` and 503 until hosted notifications are built |
 | `GET /api/assist`, `POST /api/assist/*` | not configured and 503 until the hosted helper is built |
 
@@ -286,7 +286,8 @@ Errors: 400 bad input; 503 no key, switched off, or the cap is spent; 502 the mo
 
 ## `GET /api/backup`
 
-`{"last": "<time>"}` when the nightly backup has run, otherwise `{}`.
+`{"last": "<time>"}` when the nightly backup has run, otherwise `{}`. On the hosted copy the time is
+set by the Worker's Cron Trigger, only after the file in R2 read back the same (`docs/HOSTED.md`).
 
 ## Notifications
 

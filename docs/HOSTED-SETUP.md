@@ -19,17 +19,25 @@ Replace `example.test` with your zone, here and below.
 
 Keep the `uuid` it prints. The tables are created by the deploy, from `worker/migrations/`.
 
+Make the bucket for the nightly backups in the same sitting:
+
+    cf r2 buckets create --name <bucket name>
+
+The Worker writes to it through its own binding, so the backups need no token or key of their own.
+Leave the bucket private: no custom domain and no `r2.dev` address.
+
 ## 3. Make the deploy token
 Look up the three permission group ids:
 
     cf accounts tokens permission-groups list --name "Workers%20Scripts%20Write"
     cf accounts tokens permission-groups list --name "D1%20Write"
     cf accounts tokens permission-groups list --name "Workers%20Routes%20Write"
+    cf accounts tokens permission-groups list --name "Workers%20R2%20Storage%20Write"
 
 Then make a token scoped to your account and the one zone:
 
     cf accounts tokens create --name logbook-hosted-deploy --policies '[
-      {"effect":"allow","permission_groups":[{"id":"<scripts id>"},{"id":"<d1 id>"}],
+      {"effect":"allow","permission_groups":[{"id":"<scripts id>"},{"id":"<d1 id>"},{"id":"<r2 id>"}],
        "resources":{"com.cloudflare.api.account.<account id>":"*"}},
       {"effect":"allow","permission_groups":[{"id":"<routes id>"}],
        "resources":{"com.cloudflare.api.account.zone.<zone id>":"*"}}
@@ -46,6 +54,7 @@ Each command asks for the value, so nothing lands in your shell history.
     gh secret set LOGBOOK_D1_NAME         # the database name from step 2
     gh secret set LOGBOOK_D1_ID           # its uuid
     gh secret set LOGBOOK_HOSTNAME        # such as logbook.example.test
+    gh secret set LOGBOOK_R2_BUCKET       # the bucket name from step 2
     gh secret set CLOUDFLARE_API_TOKEN    # last: this one turns deploys on
 
 ## 5. Deploy
@@ -80,6 +89,37 @@ Then open `https://<hostname>` and sign in.
 - **Signing every browser out:** `cf d1 query <database uuid> --sql "DELETE FROM sessions"`.
 - The Worker limits password tries itself. A Cloudflare rate-limiting rule on `POST /api/login` is
   an optional second layer.
+
+## 7. Drill a restore before Matt puts anything real in
+The Worker backs up every night at 08:20 UTC. The morning after the first deploy, **Settings** shows
+the time of the last good backup. A restore goes into a **scratch** database, never over his.
+
+    cf r2 objects list --bucket-name <bucket name> --prefix db/
+    cf r2 objects get db/logbook-<date>.sql --bucket-name <bucket name> --text > restore.sql
+    head -n 1 restore.sql                  # starts with: CREATE TABLE
+    cf d1 create --name logbook-scratch    # keep its uuid
+
+`cf` has no command that loads a SQL file, so this one step uses the wrangler that is in `worker/`,
+signed in with `pnpm exec wrangler login`:
+
+    cd worker
+    printf '{"name":"scratch","d1_databases":[{"binding":"SCRATCH",
+      "database_name":"logbook-scratch","database_id":"<scratch uuid>"}]}' > ../scratch.jsonc
+    pnpm exec wrangler d1 execute SCRATCH --remote -c ../scratch.jsonc --file ../restore.sql
+
+Compare what came back with what you expect, then remove the scratch copy and the file, which holds
+everything Matt has typed:
+
+    cf d1 query <scratch uuid> --sql "SELECT count(*) FROM todos"
+    cf d1 delete <scratch uuid>
+    rm ../restore.sql ../scratch.jsonc
+
+- **A real restore** is the same load into a **new** database, then point `LOGBOOK_D1_NAME` and
+  `LOGBOOK_D1_ID` at it and deploy. The old one stays until you are sure. Everyone signs in again.
+- **A night that fails** shows in the Worker's logs and leaves the time in Settings where it was.
+  Look at that time now and then: nothing sends an alert.
+- **D1 Time Travel** (7 days on Workers Free, 30 on Paid; `cf d1 time-travel`) is a second line, not
+  the backup: it restores in place and goes when the database does.
 
 ## Try it on your own machine first
 No account is needed:

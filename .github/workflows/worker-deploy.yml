@@ -61,6 +61,7 @@ jobs:
           LOGBOOK_WORKER_NAME: ${{ secrets.LOGBOOK_WORKER_NAME }}
           LOGBOOK_D1_NAME: ${{ secrets.LOGBOOK_D1_NAME }}
           LOGBOOK_D1_ID: ${{ secrets.LOGBOOK_D1_ID }}
+          LOGBOOK_R2_BUCKET: ${{ secrets.LOGBOOK_R2_BUCKET }}
           LOGBOOK_HOSTNAME: ${{ secrets.LOGBOOK_HOSTNAME }}
         run: go run ./tools/task worker-deploy-config
       - name: Apply migrations, then deploy
