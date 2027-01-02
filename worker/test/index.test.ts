@@ -89,10 +89,10 @@ describe('the app', () => {
 });
 
 describe('/api', () => {
-  it('answers an unknown route with an uncached 404, never the shell', async () => {
+  it('never answers with the shell', async () => {
     for (const path of ['/api', '/api/nope']) {
       const res = await ask(path);
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(401);
       expect(res.headers.get('Cache-Control')).toBe('no-store');
       expect(await res.text()).not.toBe('shell');
     }

@@ -15,7 +15,7 @@ import (
 )
 
 // Tables only the hosted copy needs, such as its login (docs/HOSTED.md).
-var hostedOnly = []string{}
+var hostedOnly = []string{"sessions", "login_attempts"}
 
 // schemaOf reads every table and index as its SQL with the layout taken out, so that a column added
 // by ALTER TABLE compares equal to one written in CREATE TABLE.
