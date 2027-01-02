@@ -11,6 +11,7 @@ import {
   listTodos,
   saveSettings,
   SignedOut,
+  whenSignedOut,
   type Goal,
   type Habit,
   type LastDone,
@@ -118,7 +119,8 @@ class App {
       this.loaded = true;
     } catch (error) {
       if (turn !== this.latest) return;
-      this.signedOut = error instanceof SignedOut;
+      // Only a load that works ends it: losing the network must not uncover the app again.
+      this.signedOut ||= error instanceof SignedOut;
       this.offline = !this.signedOut;
     }
   }
@@ -151,3 +153,4 @@ class App {
 }
 
 export const app = new App();
+whenSignedOut(() => (app.signedOut = true));

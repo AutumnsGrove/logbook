@@ -18,6 +18,18 @@ export type Todo = TodoFields & {
 /** A 401: only the hosted copy answers it, and the app then shows its sign-in screen. */
 export class SignedOut extends Error {}
 
+let lapsed = () => {};
+
+/** Called on any 401 that means the session is over, so no screen has to notice for itself. */
+export const whenSignedOut = (tell: () => void) => {
+  lapsed = tell;
+};
+
+function signedOut(why: string): SignedOut {
+  lapsed();
+  return new SignedOut(why);
+}
+
 type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 async function send<T>(
@@ -40,8 +52,10 @@ async function send<T>(
   if (!res.ok) {
     // A refused request comes with a sentence saying what to do; anything else falls back to the status.
     const why = (await res.text()).trim();
-    const Refusal = res.status === 401 ? SignedOut : Error;
-    throw new Refusal(why || `The server answered ${res.status}.`);
+    const said = why || `The server answered ${res.status}.`;
+    // A 401 from the login itself is a wrong password, not a session that ended.
+    if (res.status === 401 && url !== '/api/login') throw signedOut(said);
+    throw new Error(said);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -128,15 +142,22 @@ export type UpdateState = {
   result?: { status: 'ok' | 'failed' | 'skipped'; detail: string };
 };
 
+// The update routes keep their own words for a refusal (docs/API.md).
+function checkUpdate(res: Response): void {
+  const said = `The server answered ${res.status}.`;
+  if (res.status === 401) throw signedOut(said);
+  if (!res.ok) throw new Error(said);
+}
+
 export async function updateState(get: typeof fetch = fetch): Promise<UpdateState> {
   const res = await get('/api/update');
-  if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+  checkUpdate(res);
   return (await res.json()) as UpdateState;
 }
 
 export async function askUpdate(what: 'check' | 'apply', get: typeof fetch = fetch): Promise<void> {
   const res = await get(`/api/update/${what}`, { method: 'POST' });
-  if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+  checkUpdate(res);
 }
 
 export function describeUpdate(s: UpdateState): string {

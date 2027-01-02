@@ -7,6 +7,7 @@
     backupState,
     describeUpdate,
     logout,
+    SignedOut,
     pushInfo,
     pushSubscribe,
     pushTest,
@@ -35,9 +36,12 @@
     leaving = '';
     try {
       await logout();
-    } catch {
-      leaving = 'Could not log out. Try again.';
-      return;
+    } catch (error) {
+      // A session that is already over is what was asked for.
+      if (!(error instanceof SignedOut)) {
+        leaving = 'Could not log out. Try again.';
+        return;
+      }
     }
     // A fresh load, so nothing of the session is left on the screen.
     location.assign('/');
