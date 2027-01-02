@@ -170,3 +170,12 @@ Appended, never edited.
     minutes. Plain http is redirected to https and browsers are told to stay there. The app learns
     that it is the hosted copy from `hosted` in `GET /api/update`, not from `GET /api/me`, so the
     board is never asked for a route it does not have.
+69. 2027-01-02 (the agent, for Autumn to overrule): how the hosted copy's data endpoints differ
+    underneath. D1 has no interactive transactions, so writes that must land together go in one
+    batch and an edit writes only the columns that were sent. Times are written with all nine
+    fraction digits, where the board trims trailing zeros; both are the same RFC 3339. The check and
+    apply update routes answer 409 with a sentence, since nothing can be applied from inside. What is
+    not built yet (backups, notifications, the model helper) answers like an install without it, so
+    the app hides it. The board's browser journeys also run against the Worker
+    (`go run ./tools/task e2e-hosted`, over local HTTPS), so the two backends cannot drift apart
+    unnoticed.
