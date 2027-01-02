@@ -155,3 +155,9 @@ Appended, never edited.
     Better Auth. It is one password field with no sign-up, so most of Better Auth's surface would be
     switched off, and what is left to own is small enough to test. Only the derived password hash is
     ever stored.
+67. 2027-01-02 (the agent, for Autumn to overrule): the hosted copy's Worker is a `wrangler.jsonc`
+    project, deployed and run locally with wrangler, because #42 asks for that and `cf` wants another
+    config format. The steps a person runs stay `cf` (decision 64). `cf` has no command for a Worker's
+    custom domain, so the deploy attaches it. The Worker's name, the database's name and id and the
+    hostname are repository secrets that `go run ./tools/task worker-deploy-config` fills in, so none
+    of them is in the repo. The `workers.dev` address and preview addresses are off.
