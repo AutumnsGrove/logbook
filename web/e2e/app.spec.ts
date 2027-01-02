@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
-const origin = 'http://127.0.0.1:18907';
+const origin = process.env.E2E_ORIGIN ?? 'http://127.0.0.1:18907';
 const headers = { Origin: origin };
 
 type Item = { id: string };
@@ -197,12 +197,29 @@ test('widgets can be moved, removed and added back', async ({ page }) => {
   await page.getByRole('button', { name: 'Move Today up' }).click();
   await accessible(page);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
+  // The arrange screen closes once the save has landed; reloading sooner would cut it off.
+  await expect(page.getByRole('button', { name: /^Arrange( widgets)?$/ })).toBeVisible();
   await expect(page.getByRole('region', { name: 'First things first' })).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: /^Arrange( widgets)?$/ }).click();
   await page.getByRole('button', { name: 'First things first', exact: true }).click();
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByRole('region', { name: 'First things first' })).toBeVisible();
+});
+
+test('widgets cannot be arranged before the saved ones have arrived', async ({ page }) => {
+  // A slow connection: arranging the defaults meanwhile would save over what was chosen.
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route('**/api/settings', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  const arrange = page.getByRole('button', { name: /^Arrange( widgets)?$/ });
+  await expect(arrange).toBeDisabled();
+  arrive();
+  await expect(arrange).toBeEnabled();
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -322,7 +339,7 @@ test('a session that ends while the app is open brings the sign-in screen back',
   await expect(password).toBeVisible();
 });
 
-test('a copy on a machine has no login anywhere', async ({ page }) => {
+test('a copy on a machine has no login anywhere', { tag: '@board' }, async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(0);
