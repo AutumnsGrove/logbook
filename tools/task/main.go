@@ -42,7 +42,8 @@ const usage = `usage: go run ./tools/task <command>
   dev          run the app locally with throwaway data [--from <snapshot.db>] [--no-open]
   build        build the web app and the binary into bin/
   fmt          format Go and web files
-  fmt-check, vet, test, lint, vuln, web-check, web, guard, watcher-test, backup-test`
+  fmt-check, vet, test, lint, vuln, web-check, web, guard, watcher-test, backup-test
+  worker-check, worker-dry-run, worker-deploy-config (the hosted copy, docs/HOSTED.md)`
 
 type step func(context.Context) error
 
@@ -80,24 +81,28 @@ func run(ctx context.Context, args []string) error {
 }
 
 func stepsFor(cmd string) ([]step, error) {
-	fast := []step{fmtCheck, vet, test, webCheck, guard, watcherTest, backupTest}
+	fast := []step{fmtCheck, vet, test, webCheck, workerCheck, guard, watcherTest, backupTest}
 	all := map[string][]step{
-		"setup":        {setup},
-		"check":        append(append([]step{}, fast...), lint, vuln, build),
-		"check-fast":   fast,
-		"fmt":          {format},
-		"fmt-check":    {fmtCheck},
-		"vet":          {vet},
-		"test":         {test},
-		"lint":         {lint},
-		"vuln":         {vuln},
-		"web-check":    {webCheck},
-		"web":          {web},
-		"guard":        {guard},
-		"watcher-test": {watcherTest},
-		"backup-test":  {backupTest},
-		"build":        {build},
-		"e2e":          {build, e2e},
+		"setup":      {setup},
+		"check":      append(append([]step{}, fast...), lint, vuln, build, workerDryRun),
+		"check-fast": fast,
+		"fmt":        {format},
+		"fmt-check":  {fmtCheck},
+		"vet":        {vet},
+		"test":       {test},
+		"lint":       {lint},
+		"vuln":       {vuln},
+		"web-check":  {webCheck},
+		"web":        {web},
+		// The hosted copy's Worker, and the config its deploy workflow writes.
+		"worker-check":         {workerCheck},
+		"worker-dry-run":       {workerDryRun},
+		"worker-deploy-config": {workerDeployConfig},
+		"guard":                {guard},
+		"watcher-test":         {watcherTest},
+		"backup-test":          {backupTest},
+		"build":                {build},
+		"e2e":                  {build, e2e},
 	}
 	steps, ok := all[cmd]
 	if !ok {
@@ -252,19 +257,28 @@ func gitOutput(ctx context.Context, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// buildVersion names a build by its commit count and short sha, such as r105.b27bd72.
+func buildVersion(ctx context.Context) (string, error) {
+	count, err := gitOutput(ctx, "rev-list", "--count", "HEAD")
+	if err != nil {
+		return "", err
+	}
+	sha, err := gitOutput(ctx, "rev-parse", "--short", "HEAD")
+	if err != nil {
+		return "", err
+	}
+	return "r" + count + "." + sha, nil
+}
+
 func build(ctx context.Context) error {
 	if err := web(ctx); err != nil {
 		return err
 	}
-	count, err := gitOutput(ctx, "rev-list", "--count", "HEAD")
+	version, err := buildVersion(ctx)
 	if err != nil {
 		return err
 	}
-	sha, err := gitOutput(ctx, "rev-parse", "--short", "HEAD")
-	if err != nil {
-		return err
-	}
-	ldflags := "-s -w -X github.com/AutumnsGrove/logbook/internal/version.Version=r" + count + "." + sha
+	ldflags := "-s -w -X github.com/AutumnsGrove/logbook/internal/version.Version=" + version
 	c := command(ctx, "", "go", "build", "-trimpath", "-buildvcs=false", "-ldflags", ldflags,
 		"-o", filepath.Join("bin", exe("logbook")), "./cmd/logbook")
 	c.Env = append(os.Environ(), "CGO_ENABLED=0")
@@ -324,7 +338,10 @@ func setup(ctx context.Context) error {
 			return fmt.Errorf("git %s is not set: see docs/GETTING-STARTED.md", key)
 		}
 	}
-	return install(ctx)
+	if err := install(ctx); err != nil {
+		return err
+	}
+	return workerInstall(ctx)
 }
 
 // seedDevData copies a snapshot over the dev database. It never opens the source, so a build with
