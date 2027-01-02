@@ -17,6 +17,20 @@ Rules for all of them:
 - A write is JSON with `Content-Type: application/json`; anything else is 415. An oversized body
   is 413.
 
+## What is different on the hosted copy
+
+Every route below the sign-in ones is served by the hosted copy's Worker (`worker/`) with the same
+bodies, status codes and sentences, on D1. Only these answer differently:
+
+| Route | Hosted copy |
+|---|---|
+| `POST /api/login`, `POST /api/logout`, `GET /api/me` | only here |
+| `GET /api/update` | `{"hosted": true, "installed": false, "pending": false}` |
+| `POST /api/update/check`, `POST /api/update/apply` | 409, in plain words: it updates itself |
+| `GET /api/backup` | `{}` until the hosted backups are built |
+| `GET /api/push`, `POST /api/push/*` | `{"enabled": false}` and 503 until hosted notifications are built |
+| `GET /api/assist`, `POST /api/assist/*` | not configured and 503 until the hosted helper is built |
+
 ## Signing in (hosted copy only)
 
 The installs on a machine have no accounts and none of these routes, and never answer 401. On the
