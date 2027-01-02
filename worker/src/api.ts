@@ -1,5 +1,6 @@
 // Everything under /api. Only /api/login is open: the rest needs a live session (decision 63).
 import { absentRoutes } from './data/absent';
+import { todoRoutes } from './data/todos';
 import type { Env } from './env';
 import { login } from './login';
 import { notAllowed, plain, reads, withHeaders } from './reply';
@@ -23,6 +24,7 @@ const signedInRoutes = (key: string): Route[] => [
       return withHeaders(new Response(null, { status: 204 }), { 'Set-Cookie': clearedCookie });
     },
   ],
+  ...todoRoutes,
   ...absentRoutes,
 ];
 
