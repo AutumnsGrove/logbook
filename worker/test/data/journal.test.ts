@@ -84,20 +84,7 @@ describe('settings', () => {
   });
 });
 
-describe('what this copy does not have yet, or ever', () => {
-  it('answers like an install without it', async () => {
-    expect(await send('GET', '/api/backup', undefined, 200)).toStrictEqual({});
-    expect(await send('GET', '/api/assist', undefined, 200)).toStrictEqual({
-      configured: false,
-      on: false,
-      paused: false,
-      spent_usd: 0,
-      cap_usd: 0,
-    });
-    await send('POST', '/api/assist/read', {}, 503);
-    await send('POST', '/api/assist/interview', {}, 503);
-  });
-
+describe('what this copy never does', () => {
   it('does not pretend to update', async () => {
     const why = 'This copy updates itself. Every change is deployed for you.\n';
     expect(await send('POST', '/api/update/check', undefined, 409)).toBe(why);

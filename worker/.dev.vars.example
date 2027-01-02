@@ -6,3 +6,6 @@ LOGBOOK_PASSWORD_HASH=''
 
 # Notifications: what `node scripts/vapid-key.mjs` prints. Leave empty to turn them off.
 LOGBOOK_VAPID_KEY=''
+
+# The model helper. Empty means no model. A stand-in on 127.0.0.1 may be named in LOGBOOK_MODEL_URL.
+LOGBOOK_MODEL_KEY=''

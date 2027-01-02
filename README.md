@@ -61,8 +61,9 @@ being built.
 
 The hosted copy's settings are Worker secrets (`worker/.dev.vars.example`):
 `LOGBOOK_PASSWORD_HASH`, what `node worker/scripts/hash-password.mjs` prints (without it nobody can
-sign in), and `LOGBOOK_VAPID_KEY`, what `node worker/scripts/vapid-key.mjs` prints (without it there
-are no notifications).
+sign in), `LOGBOOK_VAPID_KEY`, what `node worker/scripts/vapid-key.mjs` prints (without it there
+are no notifications), and `LOGBOOK_MODEL_KEY` with the other `LOGBOOK_MODEL_*`,
+`LOGBOOK_DECISION_MODEL` and `LOGBOOK_CHAT_MODEL` settings above, which mean the same there.
 
 Make a notification key for a new install with `go run ./cmd/logbook pushkey` (in the image,
 `/logbook pushkey`), and keep the output only in `.env`.

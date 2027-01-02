@@ -77,7 +77,8 @@ Kept as simple as it can be while still being safe on the public internet.
 - Push subscriptions are per origin, so Matt's phone subscribes to his address, not Autumn's.
 
 ## Slices
-Slices 1 to 5 are built. No real phone has received a notification yet. What Autumn has to run is in `docs/HOSTED-SETUP.md`.
+All six slices are built. Nothing has run on a real Cloudflare account, no real phone has received a
+notification, and the helper has only talked to a stand-in model. What Autumn has to run is in `docs/HOSTED-SETUP.md`.
 
 
 Each slice is its own branch, issue and pull request. Deploy early so there is something real to look

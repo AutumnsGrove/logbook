@@ -22,3 +22,4 @@ Every dependency, licence and reason. Go: standard library first.
 | @cloudflare/workers-types | MIT OR Apache-2.0 | types for the Worker |
 | @cloudflare/vitest-plugin | MIT | the Worker's tests run inside workerd, with a real local D1 |
 | github.com/AutumnsGrove/nova | MIT | the model calls (decision 13): its provider and decision packages, standard library only |
+| OpenRouter API | service | the hosted copy calls it with `fetch` for the same two models; no Nova and no new library (decision 65). Web Push there is WebCrypto, also no library |

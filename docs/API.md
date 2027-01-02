@@ -28,7 +28,6 @@ bodies, status codes and sentences, on D1. Only these answer differently:
 | `GET /api/update` | `{"hosted": true, "installed": false, "pending": false}` |
 | `POST /api/update/check`, `POST /api/update/apply` | 409, in plain words: it updates itself |
 | `GET /api/backup` | the last night the Worker's own export was read back from its bucket |
-| `GET /api/assist`, `POST /api/assist/*` | not configured and 503 until the hosted helper is built |
 
 ## Signing in (hosted copy only)
 
@@ -263,7 +262,7 @@ each at most once (`mood` is off until added). `use_model` (default true) lets a
 model help. `GET /api/settings` reads them; `PUT` replaces them all. A bad value is 400.
 
 ## The model helper
-Only when the install has `LOGBOOK_MODEL_KEY`. Nothing here writes a to-do: the browser saves through
+Only when the install has `LOGBOOK_MODEL_KEY` (on the hosted copy a Worker secret, with its own cap). Nothing here writes a to-do: the browser saves through
 the to-do routes after a tap, and uses its own rules whenever these fail.
 
 ### `GET /api/assist`
