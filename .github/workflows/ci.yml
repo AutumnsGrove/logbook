@@ -103,6 +103,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
         working-directory: web
       - run: go run ./tools/task e2e
+      # The same journeys again, with the hosted copy's Worker answering.
+      - run: go run ./tools/task e2e-hosted
 
   guard:
     runs-on: ubuntu-latest
