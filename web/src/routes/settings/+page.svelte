@@ -6,6 +6,7 @@
     askUpdate,
     backupState,
     describeUpdate,
+    logout,
     pushInfo,
     pushSubscribe,
     pushTest,
@@ -28,6 +29,19 @@
   let updates = $state<UpdateState>();
   let problem = $state('');
   let backup = $state<Backup>();
+  let leaving = $state('');
+
+  async function logOut() {
+    leaving = '';
+    try {
+      await logout();
+    } catch {
+      leaving = 'Could not log out. Try again.';
+      return;
+    }
+    // A fresh load, so nothing of the session is left on the screen.
+    location.assign('/');
+  }
 
   async function loadUpdates() {
     try {
@@ -294,23 +308,34 @@
               {problem || (updates ? describeUpdate(updates) : 'Loading.')}
             </div>
           </div>
-          <button
-            type="button"
-            class="ghost"
-            onclick={() => ask('check')}
-            disabled={!updates?.installed}
-          >
-            Check
-          </button>
-          <button
-            type="button"
-            class="primary"
-            onclick={() => ask('apply')}
-            disabled={!updates?.installed || !updates.available?.update_available}
-          >
-            Update
-          </button>
+          {#if !updates?.hosted}
+            <button
+              type="button"
+              class="ghost"
+              onclick={() => ask('check')}
+              disabled={!updates?.installed}
+            >
+              Check
+            </button>
+            <button
+              type="button"
+              class="primary"
+              onclick={() => ask('apply')}
+              disabled={!updates?.installed || !updates.available?.update_available}
+            >
+              Update
+            </button>
+          {/if}
         </div>
+        {#if updates?.hosted}
+          <div class="rowitem">
+            <div class="grow">
+              <div class="tt">This browser</div>
+              <div class="meta" role="status">{leaving || 'You stay signed in for a year.'}</div>
+            </div>
+            <button type="button" class="ghost" onclick={logOut}>Log out</button>
+          </div>
+        {/if}
       </section>
       <p class="tiny">Logbook · build {version}</p>
     </div>

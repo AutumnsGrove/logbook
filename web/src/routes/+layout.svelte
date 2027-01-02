@@ -7,6 +7,7 @@
   import Dock from '../lib/components/Dock.svelte';
   import MoodSheet from '../lib/components/MoodSheet.svelte';
   import Rail from '../lib/components/Rail.svelte';
+  import SignIn from '../lib/components/SignIn.svelte';
   import Toast from '../lib/components/Toast.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -17,7 +18,7 @@
   onMount(() => {
     void app.load().then(() => {
       // Opening the app offers the check-in, once; coming back to it does not (decision 36).
-      const asked = app.settings.mood_on_open && app.mood === undefined;
+      const asked = app.loaded && app.settings.mood_on_open && app.mood === undefined;
       if (asked && !sessionStorage.getItem('logbook-mood-asked')) {
         sessionStorage.setItem('logbook-mood-asked', 'yes');
         app.askingMood = true;
@@ -38,24 +39,28 @@
   });
 </script>
 
-<div class="shell">
-  <Rail />
-  <main>
-    {#if app.offline}
-      <p class="offline" role="alert">
-        Could not reach the server.
-        <button type="button" class="textbtn" onclick={() => app.load()}>Try again</button>
-      </p>
-    {/if}
-    {@render children()}
-  </main>
-</div>
-<Dock />
-{#if app.adding || app.detailing}
-  {#key app.detailing?.id}<AddFlow />{/key}
+{#if app.signedOut}
+  <SignIn />
+{:else}
+  <div class="shell">
+    <Rail />
+    <main>
+      {#if app.offline}
+        <p class="offline" role="alert">
+          Could not reach the server.
+          <button type="button" class="textbtn" onclick={() => app.load()}>Try again</button>
+        </p>
+      {/if}
+      {@render children()}
+    </main>
+  </div>
+  <Dock />
+  {#if app.adding || app.detailing}
+    {#key app.detailing?.id}<AddFlow />{/key}
+  {/if}
+  {#if app.askingMood}<MoodSheet />{/if}
+  <Toast />
 {/if}
-{#if app.askingMood}<MoodSheet />{/if}
-<Toast />
 
 <style>
   .shell {

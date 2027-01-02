@@ -237,3 +237,54 @@ for (const theme of ['light', 'dark'] as const) {
     expect(problems).toEqual([]);
   });
 }
+
+// The hosted copy's login. The binary here has none, so its answers are stood in for.
+test('a 401 shows the sign-in screen, and the password opens the app', async ({ page }) => {
+  let signedIn = false;
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/login') {
+      if (route.request().postDataJSON().password !== 'a made up passphrase') {
+        return route.fulfill({ status: 401, body: 'That is not the password.\n' });
+      }
+      signedIn = true;
+      return route.fulfill({ json: { signed_in: true } });
+    }
+    if (url.pathname === '/api/logout') {
+      signedIn = false;
+      return route.fulfill({ status: 204 });
+    }
+    if (!signedIn) return route.fulfill({ status: 401, body: 'Sign in first.\n' });
+    if (url.pathname === '/api/update') {
+      return route.fulfill({ json: { hosted: true, installed: false, pending: false } });
+    }
+    return route.continue();
+  });
+
+  await page.goto('/settings');
+  const password = page.getByLabel('Your password');
+  await expect(password).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await accessible(page);
+
+  await password.fill('not it');
+  await password.press('Enter');
+  await expect(page.getByRole('alert')).toHaveText('That is not the password.');
+  await accessible(page);
+
+  await password.fill('a made up passphrase');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('This copy updates itself.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Update' })).toHaveCount(0);
+  await accessible(page);
+
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(password).toBeVisible();
+});
+
+test('a copy on a machine has no login anywhere', async ({ page }) => {
+  await page.goto('/settings');
+  await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(0);
+  await expect(page.getByLabel('Your password')).toHaveCount(0);
+});

@@ -10,6 +10,7 @@ import {
   listMoods,
   listTodos,
   saveSettings,
+  SignedOut,
   type Goal,
   type Habit,
   type LastDone,
@@ -50,6 +51,8 @@ class App {
   modelStatus = $state<ModelStatus>();
   loaded = $state(false);
   offline = $state(false);
+  /** The hosted copy refused us, so the sign-in screen takes the page. */
+  signedOut = $state(false);
   toast = $state<Toast>();
   today = $state(dayString(new Date()));
   adding = $state<Kind>();
@@ -111,9 +114,12 @@ class App {
       });
       applyLook(settings);
       this.offline = false;
+      this.signedOut = false;
       this.loaded = true;
-    } catch {
-      if (turn === this.latest) this.offline = true;
+    } catch (error) {
+      if (turn !== this.latest) return;
+      this.signedOut = error instanceof SignedOut;
+      this.offline = !this.signedOut;
     }
   }
 
@@ -123,7 +129,9 @@ class App {
       await write();
     } catch (error) {
       const why = error instanceof TypeError ? 'Could not reach the server.' : undefined;
-      this.say({ text: why ?? (error as Error).message, bad: true });
+      // A lapsed login needs no message of its own: the reload below shows the sign-in screen.
+      if (!(error instanceof SignedOut))
+        this.say({ text: why ?? (error as Error).message, bad: true });
       await this.load();
       return false;
     }

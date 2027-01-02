@@ -15,6 +15,9 @@ export type Todo = TodoFields & {
   done_at?: string;
 };
 
+/** A 401: only the hosted copy answers it, and the app then shows its sign-in screen. */
+export class SignedOut extends Error {}
+
 type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 async function send<T>(
@@ -37,7 +40,8 @@ async function send<T>(
   if (!res.ok) {
     // A refused request comes with a sentence saying what to do; anything else falls back to the status.
     const why = (await res.text()).trim();
-    throw new Error(why || `The server answered ${res.status}.`);
+    const Refusal = res.status === 401 ? SignedOut : Error;
+    throw new Refusal(why || `The server answered ${res.status}.`);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -106,7 +110,18 @@ export const pushUnsubscribe = (endpoint: string, get: typeof fetch = fetch) =>
 
 export const pushTest = (get: typeof fetch = fetch) =>
   send<PushSent>(get, '/api/push/test', undefined, 'POST');
+// The hosted copy's one-password login (docs/HOSTED.md). The installs on a machine have none.
+export const login = (password: string, get: typeof fetch = fetch) =>
+  send<{ signed_in: boolean }>(get, '/api/login', { password });
+
+export const logout = (get: typeof fetch = fetch) =>
+  send<void>(get, '/api/logout', undefined, 'POST');
+
+export const me = (get: typeof fetch = fetch) => send<{ signed_in: boolean }>(get, '/api/me');
+
 export type UpdateState = {
+  /** True on the hosted copy, which is deployed for you and has a login. */
+  hosted?: boolean;
   installed: boolean;
   pending: boolean;
   available?: { update_available: boolean; latest: string };
@@ -125,6 +140,7 @@ export async function askUpdate(what: 'check' | 'apply', get: typeof fetch = fet
 }
 
 export function describeUpdate(s: UpdateState): string {
+  if (s.hosted) return 'This copy updates itself.';
   if (!s.installed) return 'The updater is not installed.';
   if (s.pending) return 'An update is waiting to run.';
   if (s.result?.status === 'failed') return `The last update failed: ${s.result.detail}`;
