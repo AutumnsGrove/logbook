@@ -161,3 +161,12 @@ Appended, never edited.
     custom domain, so the deploy attaches it. The Worker's name, the database's name and id and the
     hostname are repository secrets that `go run ./tools/task worker-deploy-config` fills in, so none
     of them is in the repo. The `workers.dev` address and preview addresses are off.
+68. 2027-01-02 (the agent, for Autumn to overrule): details of the hosted login that the plan left
+    open. The app's files are public, because they hold no data and draw the sign-in screen; every
+    `/api` route but the login is guarded. D1 keeps a SHA-256 digest of each session token, so a copy
+    of the database (a backup) signs nobody in. The password hash uses 100,000 PBKDF2 rounds, the
+    most the Workers runtime allows, so the script asks for at least 12 characters. Password tries
+    are counted in D1: five per address (an IPv6 /64 counts as one) and fifty in all, each 15
+    minutes. Plain http is redirected to https and browsers are told to stay there. The app learns
+    that it is the hosted copy from `hosted` in `GET /api/update`, not from `GET /api/me`, so the
+    board is never asked for a route it does not have.

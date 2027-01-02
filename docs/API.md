@@ -17,6 +17,28 @@ Rules for all of them:
 - A write is JSON with `Content-Type: application/json`; anything else is 415. An oversized body
   is 413.
 
+## Signing in (hosted copy only)
+
+The installs on a machine have no accounts and none of these routes, and never answer 401. On the
+hosted copy every `/api` route but `POST /api/login` needs a live session, and without one replies
+401 `Sign in first.`. A write whose `Origin` is not the app's own is 403 `unknown origin`. The app
+shows its sign-in screen on a 401.
+
+### `POST /api/login`
+
+Body `{"password": "..."}`. A right password replies 200 `{"signed_in": true}` and sets the session
+cookie (`HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=31536000`). A wrong one is 401
+`That is not the password.`. After five tries from one address, or fifty from everywhere, within 15
+minutes it is 429. With no password set up it is 503.
+
+### `POST /api/logout`
+
+Ends this session and clears the cookie. Replies 204.
+
+### `GET /api/me`
+
+`{"signed_in": true}`, or the 401 above.
+
 ## `GET /healthz`
 
 Outside the guards, so Meridian and the post-boot check always reach it. Exactly two fields:
@@ -38,6 +60,9 @@ Outside the guards, so Meridian and the post-boot check always reach it. Exactly
 
 `available` and `result` are absent until there is something to say. `result.status` is `ok`,
 `failed` or `skipped`.
+
+The hosted copy is deployed for you, so it replies `{"hosted": true, "installed": false,
+"pending": false}` and the app shows no update buttons.
 
 ## `POST /api/update/check`
 
