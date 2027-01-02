@@ -1,0 +1,5 @@
+# For `pnpm run dev`: copy to .dev.vars, which git ignores. In the deployed copy these are Worker
+# secrets (docs/HOSTED-SETUP.md).
+# What `node scripts/hash-password.mjs` prints. Use a throwaway password on your own machine.
+# Keep the single quotes: the value has $ signs in it.
+LOGBOOK_PASSWORD_HASH=''

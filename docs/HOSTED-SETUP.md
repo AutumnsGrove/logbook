@@ -63,10 +63,29 @@ Check it:
 
 That answers `{"status":"ok","version":"r..."}`.
 
+## 6. Give it Matt's password
+Do this after the first deploy, which creates the Worker. Matt picks the password with you and types
+it into the script (twice, at least 12 characters, never shown). Only the hash leaves your machine.
+It needs Node 22.18 or newer.
+
+    cf workers secrets update LOGBOOK_PASSWORD_HASH --worker <worker name> --type secret_text \
+      --text "$(node worker/scripts/hash-password.mjs)"
+
+Then open `https://<hostname>` and sign in.
+
+- **Error 1102 when signing in** means the password check went over the CPU limit. It takes more
+  than the 10 ms a request gets on Workers Free, which Cloudflare tolerates now and then but does
+  not promise. Workers Paid ($5 a month) settles it.
+- **Changing the password:** run the command again. Browsers already signed in stay signed in.
+- **Signing every browser out:** `cf d1 query <database uuid> --sql "DELETE FROM sessions"`.
+- The Worker limits password tries itself. A Cloudflare rate-limiting rule on `POST /api/login` is
+  an optional second layer.
+
 ## Try it on your own machine first
 No account is needed:
 
     go run ./tools/task web
     cd worker
     pnpm run migrate:local
+    cp .dev.vars.example .dev.vars        # then put a throwaway password's hash in it
     pnpm run dev                          # http://localhost:8787
