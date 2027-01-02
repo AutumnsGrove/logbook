@@ -75,6 +75,8 @@ Kept as simple as it can be while still being safe on the public internet.
 - Push subscriptions are per origin, so Matt's phone subscribes to his address, not Autumn's.
 
 ## Slices
+Slice 1 is built. What Autumn has to run is in `docs/HOSTED-SETUP.md`.
+
 
 Each slice is its own branch, issue and pull request. Deploy early so there is something real to look
 at from slice 1.

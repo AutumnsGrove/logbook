@@ -21,6 +21,10 @@ your copy has backups. The rest is in [PLAN.md](PLAN.md).
 | Check-in | what you got done in a month, and how you felt |
 | Settings | light or dark, accent color, weight guesses, mood check-in, notifications, backup file |
 
+There is also a hosted copy for one person with no computer of their own, on Cloudflare
+([docs/HOSTED.md](docs/HOSTED.md), set up with [docs/HOSTED-SETUP.md](docs/HOSTED-SETUP.md)). It is
+being built.
+
 ## Start here
 | You want to | Read |
 |---|---|
@@ -68,6 +72,7 @@ as the tab icon and the Home Screen icon.
 |---|---|
 | `cmd/`, `internal/` | the Go server |
 | `web/` | the SvelteKit app |
+| `worker/` | the hosted copy: a Cloudflare Worker with D1 |
 | `design/icon/` | the icon masters |
 | `mockups/` | screen designs and icon options |
 | `deploy/` | install scripts, update watchers and backup units for Linux and Windows, Meridian snippets |
