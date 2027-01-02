@@ -282,6 +282,46 @@ test('a 401 shows the sign-in screen, and the password opens the app', async ({ 
   await expect(password).toBeVisible();
 });
 
+test('a session that ends while the app is open brings the sign-in screen back', async ({
+  page,
+}) => {
+  let state: 'in' | 'out' | 'unreachable' = 'in';
+  await page.route('**/api/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (state === 'unreachable') return route.abort();
+    if (state === 'out') return route.fulfill({ status: 401, body: 'Sign in first.\n' });
+    if (pathname === '/api/update') {
+      return route.fulfill({ json: { hosted: true, installed: false, pending: false } });
+    }
+    return route.continue();
+  });
+  const password = page.getByLabel('Your password');
+
+  // Only the settings screen's own calls see it: nothing reloads the rest on the way there.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Today overview' })).toBeVisible();
+  state = 'out';
+  await page.getByRole('link', { name: 'Settings' }).first().click();
+  await expect(password).toBeVisible();
+
+  // Losing the network must not uncover the app again.
+  state = 'unreachable';
+  const retried = page.waitForEvent('requestfailed');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await retried;
+  await page.waitForTimeout(200);
+  await expect(password).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+
+  // Logging out of a session that is already gone ends up signed out, not in an error.
+  state = 'in';
+  await page.goto('/settings');
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+  state = 'out';
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(password).toBeVisible();
+});
+
 test('a copy on a machine has no login anywhere', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
