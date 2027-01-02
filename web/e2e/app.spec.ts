@@ -124,6 +124,8 @@ test('a habit and a last-done item are added, counted and deleted', async ({ pag
   await accessible(page);
 
   await page.getByRole('link', { name: 'Last done' }).click();
+  // The habits page stays up until the next one's code arrives, and it has an Add button too.
+  await expect(page.getByRole('heading', { name: 'Last done', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: /^Add( one)?$/ }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Descale the kettle');
   await page.getByRole('button', { name: 'Add it' }).click();
