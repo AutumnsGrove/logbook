@@ -2,6 +2,7 @@
 import { api } from './api';
 import { serveApp } from './assets';
 import type { Env } from './env';
+import { Refused } from './refused';
 import { notAllowed, plain, reads, withHeaders } from './reply';
 
 const guardHeaders = {
@@ -30,6 +31,7 @@ export async function handle(request: Request, env: Env, now = new Date()): Prom
     // The app itself is open: it holds no data, and it draws the sign-in screen.
     return withHeaders(await serveApp(request, env), guardHeaders);
   } catch (err) {
+    if (err instanceof Refused) return withHeaders(plain(err.status, err.message), uncached);
     console.error('request failed', err);
     return withHeaders(plain(500, 'something went wrong, try again'), uncached);
   }
