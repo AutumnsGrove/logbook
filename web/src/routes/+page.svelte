@@ -365,7 +365,13 @@
   {:else}
     <TopBar add="todo">
       {#snippet extra()}
-        <button type="button" class="iconbtn" aria-label="Arrange widgets" onclick={arrange}>
+        <button
+          type="button"
+          class="iconbtn"
+          aria-label="Arrange widgets"
+          disabled={!app.loaded}
+          onclick={arrange}
+        >
           <GripVertical size={20} />
         </button>
       {/snippet}
@@ -376,7 +382,9 @@
       tail={full ? 'day' : 'overview'}
     >
       {#snippet actions()}
-        <button type="button" class="ghost" onclick={arrange}>Arrange</button>
+        <button type="button" class="ghost" disabled={!app.loaded} onclick={arrange}>
+          Arrange
+        </button>
         <button type="button" class="primary" onclick={() => (app.adding = 'todo')}>
           <Plus size={16} />Add
         </button>
