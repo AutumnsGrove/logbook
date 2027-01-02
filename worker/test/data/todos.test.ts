@@ -84,6 +84,12 @@ describe('to-dos', () => {
     expect(within.map((t: any) => t.id)).toStrictEqual([made.id]);
     const before = await send('GET', `/api/todos/done?since=${at(-2 * hour)}&until=${at(-hour)}`, undefined, 200);
     expect(before).toStrictEqual([]);
+    const until = '&until=2031-01-03T00:00:00Z';
+    for (const time of ['24:00:00Z', '12:60:00Z', '12:00:60Z', '12:00:00+24:00', '12:00:00-01:60']) {
+      const query = `?since=${encodeURIComponent(`2031-01-01T${time}`)}${until}`;
+      expect(await send('GET', `/api/todos/done${query}`, undefined, 400)).toBe('Say from when until when.\n');
+    }
+    await send('GET', `/api/todos/done?since=2031-01-01T23:59:59.999999999-23:59${until}`, undefined, 200);
     for (const bad of ['', '?since=yesterday', `?since=${at(0)}`, `?since=2031-02-30T00:00:00Z&until=${at(0)}`]) {
       expect(await send('GET', `/api/todos/done${bad}`, undefined, 400)).toBe('Say from when until when.\n');
     }

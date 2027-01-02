@@ -43,9 +43,15 @@ export function cleanDay(day: string, now = new Date()): string {
 /** RFC 3339 in UTC with the board's fixed width, so that text order is time order. */
 export const stamp = (at = new Date()) => at.toISOString().replace('Z', '000000Z');
 
+// Each part in its range: Date would roll 24:00 over to the next day, where the board refuses it.
+const hhmm = '([01]\\d|2[0-3]):[0-5]\\d';
+const rfc3339 = new RegExp(
+  `^(\\d{4}-\\d{2}-\\d{2})T${hhmm}:[0-5]\\d(\\.\\d+)?(Z|[+-]${hhmm})$`,
+);
+
 /** An RFC 3339 time, or nothing. */
 export function parseTime(text: string): Date | undefined {
-  const shape = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.exec(text);
+  const shape = rfc3339.exec(text);
   if (!shape || !isDay(shape[1]!)) return undefined;
   const at = new Date(text);
   return Number.isNaN(at.getTime()) ? undefined : at;
