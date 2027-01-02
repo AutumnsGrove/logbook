@@ -88,5 +88,6 @@ as the tab icon and the Home Screen icon.
 ## Check it
     go run ./tools/task check
     go run ./tools/task e2e      # builds, then drives the real binary in a browser
+    go run ./tools/task e2e-hosted  # the same journeys against the hosted copy's Worker
 Needs Go, Node, pnpm and golangci-lint. The browser tests also need Playwright's Chromium, once:
 `pnpm --dir web exec playwright install chromium`. MIT licence.
