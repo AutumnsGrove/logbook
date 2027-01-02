@@ -12,6 +12,7 @@ func deployEnv(over map[string]string) func(string) string {
 		"LOGBOOK_D1_NAME":     "database-name",
 		"LOGBOOK_D1_ID":       "11111111-2222-3333-4444-555555555555",
 		"LOGBOOK_HOSTNAME":    "logbook.example.test",
+		"LOGBOOK_R2_BUCKET":   "bucket-name",
 	}
 	for k, v := range over {
 		env[k] = v
@@ -35,6 +36,7 @@ func TestDeployConfig(t *testing.T) {
 			`"database_id": "11111111-2222-3333-4444-555555555555"`,
 			`"routes": [{ "pattern": "logbook.example.test", "custom_domain": true }]`,
 			`"VERSION": "r7.abc1234"`,
+			`"bucket_name": "bucket-name"`,
 		} {
 			if !strings.Contains(got, want) {
 				t.Errorf("missing %s", want)

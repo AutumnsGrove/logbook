@@ -10,6 +10,8 @@ export default defineConfig(async () => ({
     cloudflareTest({
       wrangler: { configPath: './wrangler.jsonc' },
       miniflare: {
+        // Two more databases: one to restore into, one that was never built.
+        d1Databases: ['SCRATCH', 'EMPTY'],
         assets: { directory: fileURLToPath(new URL('test/assets', import.meta.url)) },
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations(

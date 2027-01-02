@@ -56,6 +56,7 @@ func deployConfig(config string, env func(string) string, version string) (strin
 			`"workers_dev": false,`,
 			`"workers_dev": false,` + "\n  " + `"routes": [{ "pattern": ` + value("LOGBOOK_HOSTNAME") + `, "custom_domain": true }],`,
 		},
+		{`"bucket_name": "logbook-hosted-backups"`, `"bucket_name": ` + value("LOGBOOK_R2_BUCKET")},
 		{`"VERSION": "dev"`, `"VERSION": ` + quoted(version)},
 	}
 	if len(missing) > 0 {

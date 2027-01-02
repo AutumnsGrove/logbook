@@ -1,6 +1,7 @@
 // The hosted copy of Logbook (docs/HOSTED.md): the same contract as the Go server, on Workers and D1.
 import { api } from './api';
 import { serveApp } from './assets';
+import { backup } from './backup';
 import type { Env } from './env';
 import { Refused } from './refused';
 import { notAllowed, plain, reads, withHeaders } from './reply';
@@ -48,4 +49,6 @@ function health(request: Request, env: Env): Response {
 
 export default {
   fetch: (request, env) => handle(request, env),
+  // A night that fails is thrown, so that Cloudflare records the run as failed.
+  scheduled: (controller, env) => backup(env, new Date(controller.scheduledTime)),
 } satisfies ExportedHandler<Env>;

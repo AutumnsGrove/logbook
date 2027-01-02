@@ -1,4 +1,5 @@
 // Everything under /api. Only /api/login is open: the rest needs a live session (decision 63).
+import { backupRoutes } from './backup';
 import { absentRoutes } from './data/absent';
 import { goalRoutes } from './data/goals';
 import { journalRoutes } from './data/journal';
@@ -31,6 +32,7 @@ const signedInRoutes = (key: string): Route[] => [
   ...kindRoutes,
   ...goalRoutes,
   ...journalRoutes,
+  ...backupRoutes,
   ...absentRoutes,
 ];
 

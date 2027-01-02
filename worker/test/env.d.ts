@@ -5,6 +5,9 @@ declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
     ASSETS: Fetcher;
+    BACKUPS: R2Bucket;
+    SCRATCH: D1Database;
+    EMPTY: D1Database;
     VERSION: string;
     LOGBOOK_PASSWORD_HASH?: string;
     TEST_MIGRATIONS: import('cloudflare:test').D1Migration[];
