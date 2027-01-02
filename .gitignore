@@ -27,3 +27,9 @@ node_modules/
 
 # Benchmark runs; keep the numbers in bench/weighting/RESULTS.md
 /bench/weighting/results/
+
+# The hosted copy's Worker
+/worker/dist/
+/worker/.wrangler/
+/worker/.dev.vars
+/worker/wrangler.deploy.jsonc
