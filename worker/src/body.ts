@@ -1,10 +1,10 @@
 // Reading a write's body, with the same refusals as internal/server.
-import { plain } from './reply';
+import { Refused } from './refused';
 
-const badJSON = () => plain(400, 'that is not the expected JSON');
+const badJSON = () => new Refused(400, 'that is not the expected JSON');
 
-/** At most limit bytes of the body, or nothing when there is more. */
-async function upTo(request: Request, limit: number): Promise<string | undefined> {
+/** At most limit bytes of the body. */
+async function upTo(request: Request, limit: number): Promise<string> {
   const reader = request.body?.getReader();
   if (!reader) return '';
   const decoder = new TextDecoder();
@@ -16,32 +16,64 @@ async function upTo(request: Request, limit: number): Promise<string | undefined
     size += value.byteLength;
     if (size > limit) {
       await reader.cancel();
-      return undefined;
+      throw new Refused(413, 'too large');
     }
     text += decoder.decode(value, { stream: true });
   }
 }
 
+type Kinds = {
+  string: string;
+  number: number;
+  int: number;
+  bool: boolean;
+  strings: string[];
+};
+export type Shape = Record<string, keyof Kinds>;
+/** A field left out, or null, is absent: an edit leaves it as it is. */
+export type Fields<S extends Shape> = { [K in keyof S]?: Kinds[S[K]] };
+
+function fits(value: unknown, kind: keyof Kinds): boolean {
+  switch (kind) {
+    case 'string':
+      return typeof value === 'string';
+    case 'number':
+      return typeof value === 'number';
+    case 'int':
+      return Number.isSafeInteger(value);
+    case 'bool':
+      return typeof value === 'boolean';
+    case 'strings':
+      return Array.isArray(value) && value.every((v) => v === null || typeof v === 'string');
+  }
+}
+
 /**
- * A small JSON object with no other keys than these, or the response that refuses it. Demanding the
- * JSON type also keeps a plain HTML form from writing.
+ * A small JSON object with no other keys than the shape's, each of its type. Demanding the JSON type
+ * also keeps a plain HTML form from writing.
  */
-export async function readObject(
+export async function readFields<S extends Shape>(
   request: Request,
-  keys: readonly string[],
+  shape: S,
   limit = 8 << 10,
-): Promise<Record<string, unknown> | Response> {
+): Promise<Fields<S>> {
   const type = request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
-  if (type !== 'application/json') return plain(415, 'send JSON');
+  if (type !== 'application/json') throw new Refused(415, 'send JSON');
   const text = await upTo(request, limit);
-  if (text === undefined) return plain(413, 'too large');
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return badJSON();
+    throw badJSON();
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return badJSON();
-  if (Object.keys(value).some((key) => !keys.includes(key))) return badJSON();
-  return value as Record<string, unknown>;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw badJSON();
+  const out: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(value)) {
+    const kind = Object.hasOwn(shape, key) ? shape[key] : undefined;
+    if (!kind) throw badJSON();
+    if (field === null) continue;
+    if (!fits(field, kind)) throw badJSON();
+    out[key] = kind === 'strings' ? (field as (string | null)[]).map((v) => v ?? '') : field;
+  }
+  return out as Fields<S>;
 }
