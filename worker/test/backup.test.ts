@@ -42,6 +42,13 @@ function bucket(over: Partial<Record<'put' | 'get', unknown>>): Env {
   };
 }
 
+/** Reads the uploaded file back, but changed on the way. */
+const readBack = (change: (bytes: Uint8Array) => Uint8Array) => async (key: string) => {
+  const stored = await (await env.BACKUPS.get(key))!.arrayBuffer();
+  const bytes = change(new Uint8Array(stored));
+  return { size: bytes.byteLength, arrayBuffer: async () => bytes.slice().buffer };
+};
+
 describe('a good night', () => {
   it('writes a dated file, and only then says so', async () => {
     await fill();
@@ -53,16 +60,16 @@ describe('a good night', () => {
 
   it('restores into an empty database exactly, without anyone signed in', async () => {
     await fill();
+    // Taken before the night, which writes its heartbeat afterwards.
+    const statements = await dump(env.DB);
     await backup(env, night);
     const file = await (await env.BACKUPS.get('db/logbook-2031-03-05.sql'))!.text();
-    const statements = await dump(env.DB);
-    // The file is the statements; the heartbeat written after it is the one thing it lacks.
+    // The uploaded file is exactly what is restored below.
+    expect(file).toBe(`${statements.join('\n')}\n`);
     expect(file).toContain("'Mum''s parcel'");
     expect(file).not.toMatch(/INSERT INTO "(sessions|login_attempts)"/);
 
-    await env.SCRATCH.batch(
-      statements.map((s) => env.SCRATCH.prepare(s)),
-    );
+    await env.SCRATCH.batch(statements.map((s) => env.SCRATCH.prepare(s)));
     for (const table of ['todos', 'habits', 'habit_checks', 'goals', 'goal_steps', 'moods']) {
       const read = (db: D1Database) =>
         db.prepare(`SELECT * FROM ${table} ORDER BY 1, 2`).all().then((r) => r.results);
@@ -107,11 +114,8 @@ describe('a bad night', () => {
   it.each([
     ['the upload fails', { put: async () => Promise.reject(new Error('no room')) }, 'no room'],
     ['nothing reads back', { get: async () => null }, 'read back'],
-    [
-      'what reads back differs',
-      { get: async () => ({ size: 3, arrayBuffer: async () => new ArrayBuffer(3) }) },
-      'read back',
-    ],
+    ['what reads back is cut short', { get: readBack((b) => b.slice(0, -1)) }, 'read back'],
+    ['one byte of it differs', { get: readBack((b) => b.map((v, i) => (i ? v : v ^ 1))) }, 'read back'],
   ])('when %s, nothing old is deleted and no heartbeat is written', async (_, over, why) => {
     await expect(backup(bucket(over), night)).rejects.toThrow(why);
     const left = await keys();
